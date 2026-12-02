@@ -29,31 +29,66 @@ print(df.drop_duplicates())</code></pre>`,
     'import pandas as pd\n\ndef bersihkan(df):\n    d = df.copy()\n    d["kota"] = d["kota"].str.strip().str.lower().fillna("tidak diketahui")\n    d = d.drop_duplicates()\n    d["umur"] = d["umur"].fillna(d["umur"].median())\n    return d.reset_index(drop=True)\n\ndf = pd.DataFrame({"kota": [" Jakarta", "jakarta", "Bandung", None], "umur": [20, 20, None, 30]})\nprint(bersihkan(df))\n',
     'import pandas as pd\ndf = pd.DataFrame({"kota": [" Jakarta", "jakarta", "Bandung", None], "umur": [20, 20, None, 30]})\nh = bersihkan(df)\nassert h["kota"].tolist() == ["jakarta", "bandung", "tidak diketahui"]\nassert h["umur"].tolist() == [20.0, 25.0, 30.0]\nassert len(df) == 4 and df["umur"].isna().sum() == 1'),
 
-  'k7-m2-b3': ART(
-    'Kamu bisa membuat ringkasan eksplorasi data (EDA) otomatis untuk memulai analisis dengan cepat.',
-    `<h3>EDA ringkas</h3>
-<p>Sebelum memodelkan, pahami datamu: berapa baris dan kolom, kolom mana yang numerik, berapa nilai yang hilang, dan bagaimana sebarannya. Fungsi ringkasan yang kamu tulis sekali bisa dipakai di setiap proyek. Pandas menyediakan <code>df.shape</code>, <code>df.isna().sum()</code>, <code>df.select_dtypes("number")</code>, dan <code>df.describe()</code>.</p>
+  'k7-m2-b3': A({
+    judul: 'Clean Code untuk Data Scientist',
+    tujuan: 'Kamu bisa menulis kode analisis yang rapi: fungsi kecil, nama bermakna, tanpa angka ajaib, dan mudah diuji.',
+    isi: `<h3>Dari notebook berantakan ke kode yang bisa dipakai ulang</h3>
+<ul><li><b>Nama bermakna</b>: <code>df_pelanggan_aktif</code> lebih jelas daripada <code>df2</code>.</li>
+<li><b>Fungsi kecil dengan satu tugas</b>: <code>muat_data</code>, <code>bersihkan</code>, <code>hitung_kpi</code>, <code>buat_grafik</code>.</li>
+<li><b>Tanpa angka ajaib</b>: simpan konstanta bernama (<code>AMBANG_CHURN_HARI = 30</code>) atau di berkas konfigurasi.</li>
+<li><b>DRY</b>: jangan menyalin blok kode yang sama ke banyak sel; jadikan fungsi.</li>
+<li><b>Fungsi murni</b>: tidak mengubah DataFrame masukan; kembalikan salinan.</li>
+<li><b>Alat</b>: black/ruff untuk gaya, type hint, pytest untuk fungsi penting.</li></ul>
 <pre class="run"><code>import pandas as pd
-df = pd.DataFrame({"a": [1, None], "b": ["x", "y"]})
-print(df.shape, int(df.isna().sum().sum()), list(df.select_dtypes("number").columns))</code></pre>`,
-    ['EDA dimulai dari ukuran data, tipe kolom, dan nilai hilang.', 'Fungsi ringkasan yang reusable menghemat waktu tiap proyek.', 'df.describe() memberi gambaran sebaran kolom numerik.'],
-    '<p>Tulis <code>ringkasan_eda(df)</code> yang mengembalikan dict dengan kunci <code>"baris"</code>, <code>"kolom"</code>, <code>"hilang"</code> (total sel kosong, int), dan <code>"numerik"</code> (list nama kolom numerik sesuai urutan).</p>',
-    'import pandas as pd\n\ndef ringkasan_eda(df):\n    return {}\n\nprint(ringkasan_eda(pd.DataFrame({"a": [1, None], "b": ["x", "y"]})))\n',
-    'import pandas as pd\n\ndef ringkasan_eda(df):\n    return {\n        "baris": int(df.shape[0]),\n        "kolom": int(df.shape[1]),\n        "hilang": int(df.isna().sum().sum()),\n        "numerik": list(df.select_dtypes("number").columns),\n    }\n\nprint(ringkasan_eda(pd.DataFrame({"a": [1, None], "b": ["x", "y"]})))\n',
-    'import pandas as pd\ndf = pd.DataFrame({"a": [1, None, 3], "b": ["x", "y", None], "c": [1.5, 2.5, 3.5]})\nassert ringkasan_eda(df) == {"baris": 3, "kolom": 3, "hilang": 2, "numerik": ["a", "c"]}'),
+AMBANG_CHURN_HARI = 30
 
-  'k7-m2-b4': ART(
-    'Kamu bisa membuat fitur waktu dari kolom tanggal untuk membantu analisis dan model.',
-    `<h3>Rekayasa fitur dari tanggal</h3>
-<p>Tanggal mentah jarang berguna langsung. Dari satu kolom tanggal kamu bisa menurunkan bulan, hari dalam pekan, dan penanda akhir pekan, yang sering berkaitan dengan perilaku pembelian. Ubah dulu ke tipe datetime dengan <code>pd.to_datetime</code>, lalu gunakan accessor <code>.dt</code>. Catatan: <code>dayofweek</code> menghitung Senin = 0 sampai Minggu = 6.</p>
-<pre class="run"><code>import pandas as pd
-t = pd.to_datetime(pd.Series(["2024-01-06", "2024-01-08"]))
-print(t.dt.month.tolist(), t.dt.dayofweek.tolist())</code></pre>`,
-    ['Ubah ke datetime lebih dulu, lalu gunakan accessor .dt.', 'Bulan, hari, dan akhir pekan sering menjadi fitur berguna.', 'dayofweek: Senin = 0 sampai Minggu = 6.'],
-    '<p>Tulis <code>tambah_fitur(df)</code> yang menerima DataFrame berkolom <code>tanggal</code> (string) dan mengembalikan salinan dengan kolom tambahan <code>bulan</code>, <code>hari</code> (<code>dayofweek</code>), dan <code>weekend</code> (1 bila Sabtu atau Minggu, selain itu 0).</p>',
-    'import pandas as pd\n\ndef tambah_fitur(df):\n    return df\n\nprint(tambah_fitur(pd.DataFrame({"tanggal": ["2024-01-06", "2024-01-08"]})))\n',
-    'import pandas as pd\n\ndef tambah_fitur(df):\n    d = df.copy()\n    t = pd.to_datetime(d["tanggal"])\n    d["bulan"] = t.dt.month\n    d["hari"] = t.dt.dayofweek\n    d["weekend"] = (t.dt.dayofweek >= 5).astype(int)\n    return d\n\nprint(tambah_fitur(pd.DataFrame({"tanggal": ["2024-01-06", "2024-01-08"]})))\n',
-    'import pandas as pd\nh = tambah_fitur(pd.DataFrame({"tanggal": ["2024-01-06", "2024-01-07", "2024-01-08", "2024-02-14"]}))\nassert h["bulan"].tolist() == [1, 1, 1, 2]\nassert h["hari"].tolist() == [5, 6, 0, 2]\nassert h["weekend"].tolist() == [1, 1, 0, 0]'),
+def tandai_churn(df: pd.DataFrame, tanggal_acuan: str) -> pd.DataFrame:
+    """Menambah kolom churn: 1 bila tidak bertransaksi lebih dari AMBANG_CHURN_HARI hari."""
+    hasil = df.copy()
+    selisih = (pd.Timestamp(tanggal_acuan) - pd.to_datetime(hasil["transaksi_terakhir"])).dt.days
+    hasil["churn"] = (selisih > AMBANG_CHURN_HARI).astype(int)
+    return hasil
+
+data = pd.DataFrame({"id": [1, 2], "transaksi_terakhir": ["2024-05-30", "2024-03-01"]})
+print(tandai_churn(data, "2024-06-01"))
+print("data asli tidak berubah:", list(data.columns))</code></pre>`,
+    ringkasan: ['Nama bermakna, fungsi kecil, dan tanpa angka ajaib.', 'Jangan menyalin kode; jadikan fungsi murni yang mengembalikan salinan.', 'Gunakan formatter, type hint, dan pytest.'],
+    tugas: '<p>Tulis fungsi murni <code>tandai_churn(df, tanggal_acuan, ambang=30)</code> seperti contoh, yang mengembalikan salinan df dengan kolom <code>churn</code> dan tidak mengubah df asli.</p>',
+    starter: 'import pandas as pd\n\ndef tandai_churn(df, tanggal_acuan, ambang=30):\n    df["churn"] = 0\n    return df\n',
+    solution: 'import pandas as pd\n\ndef tandai_churn(df, tanggal_acuan, ambang=30):\n    hasil = df.copy()\n    selisih = (pd.Timestamp(tanggal_acuan) - pd.to_datetime(hasil["transaksi_terakhir"])).dt.days\n    hasil["churn"] = (selisih > ambang).astype(int)\n    return hasil\n',
+    test: 'import pandas as pd\nd = pd.DataFrame({"transaksi_terakhir": ["2024-05-30", "2024-03-01"]})\nh = tandai_churn(d, "2024-06-01")\nassert h["churn"].tolist() == [0, 1] and "churn" not in d.columns',
+  }),
+
+  'k7-m2-b4': A({
+    judul: 'Dasar Deep Learning: Jaringan Saraf untuk Data Tabel dan Citra',
+    tujuan: 'Kamu memahami kapan deep learning dibutuhkan, komponen jaringan saraf, dan bisa melatih jaringan saraf sederhana.',
+    isi: `<h3>Kapan deep learning</h3>
+<p>Untuk data tabel berukuran kecil sampai menengah, model berbasis pohon (random forest, gradient boosting) sering sudah sangat baik. Deep learning unggul untuk data tidak terstruktur: <b>citra</b> (CNN), <b>teks</b> (transformer), <b>suara</b>, dan data yang sangat besar.</p>
+<h3>Komponen</h3>
+<ul><li><b>Layer</b>: masukan, tersembunyi, keluaran. Setiap neuron menghitung kombinasi linear lalu aktivasi (ReLU, sigmoid, softmax).</li>
+<li><b>Loss</b> dan <b>optimizer</b> (SGD, Adam) untuk melatih bobot lewat backpropagation.</li>
+<li><b>Epoch</b>, <b>batch size</b>, <b>early stopping</b>, dan <b>dropout</b> untuk mengendalikan pelatihan.</li>
+<li>Framework: TensorFlow/Keras dan PyTorch; transfer learning memakai model yang sudah dilatih.</li></ul>
+<pre><code># Referensi Keras
+model = keras.Sequential([layers.Input((64,)), layers.Dense(32, activation="relu"), layers.Dense(10, activation="softmax")])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+model.fit(X_latih, y_latih, epochs=20, batch_size=32, validation_split=0.2)</code></pre>
+<pre class="run"><code>from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+X, y = load_digits(return_X_y=True)
+X_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
+nn = make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(64,), early_stopping=True, max_iter=300, random_state=0))
+nn.fit(X_l, y_l)
+print("akurasi uji pengenalan angka:", round(nn.score(X_u, y_u), 3))</code></pre>`,
+    ringkasan: ['Deep learning unggul untuk citra, teks, suara, dan data sangat besar.', 'Jaringan terdiri dari layer, aktivasi, loss, dan optimizer.', 'Untuk data tabel, model pohon sering cukup dan lebih sederhana.'],
+    tugas: '<p>Tulis fungsi <code>jumlah_parameter(layer)</code> yang menerima list ukuran layer, misalnya <code>[64, 32, 10]</code>, dan mengembalikan jumlah bobot dan bias jaringan dense: Σ (masukan × keluaran + keluaran).</p>',
+    starter: 'def jumlah_parameter(layer):\n    return sum(layer)\n',
+    solution: 'def jumlah_parameter(layer):\n    return sum(a * b + b for a, b in zip(layer, layer[1:]))\n',
+    test: 'assert jumlah_parameter([64, 32, 10]) == 64 * 32 + 32 + 32 * 10 + 10 and jumlah_parameter([4, 1]) == 5',
+  }),
 
   'k7-m2-b5': ART(
     'Kamu bisa menghitung precision, recall, dan F1 dari prediksi klasifikasi.',
@@ -111,7 +146,8 @@ print(f"naik {abs(akhir - awal) / awal * 100:.1f}%")</code></pre>`,
   'k7-m2-b9': UJI('Keterampilan Teknis Data Scientist', [
     ['Agregasi data besar sebaiknya dilakukan...', ['Dengan SQL di basis data sebelum memuat ke pandas', 'Setelah memuat semua baris ke memori', 'Secara manual di spreadsheet', 'Tidak perlu dilakukan'], 0, 'Basis data mengagregasi dengan efisien sehingga hanya hasil ringkas yang dipindahkan ke Python.'],
     ['Urutan pembersihan yang tepat untuk teks kota adalah...', ['Hapus duplikat lalu normalkan', 'Normalkan lalu hapus duplikat', 'Hapus kolom', 'Urutan tidak berpengaruh'], 1, 'Duplikat tersembunyi baru terdeteksi setelah penulisan dinormalkan.'],
-    ['Pada pandas, dayofweek = 0 menunjukkan hari...', ['Senin', 'Minggu', 'Sabtu', 'Rabu'], 0, 'Penomoran dimulai dari Senin = 0 sampai Minggu = 6.'],
+    ['Deep learning paling unggul dibanding model pohon untuk data...', ['Tabel kecil', 'Citra, teks, dan suara', 'Satu kolom angka', 'Data tanpa label apa pun'], 1, 'Jaringan saraf mempelajari fitur langsung dari data tidak terstruktur.'],
+    ['Praktik clean code yang tepat adalah...', ['Menyalin blok kode ke banyak sel', 'Memecah langkah menjadi fungsi kecil bernama jelas', 'Memakai nama df2, df3', 'Menulis angka ambang langsung di banyak tempat'], 1, 'Fungsi kecil mudah dibaca, dipakai ulang, dan diuji.'],
     ['Pada deteksi penipuan, metrik yang paling dijaga biasanya...', ['Recall', 'Jumlah fitur', 'Waktu latih', 'Warna grafik'], 0, 'Penipuan yang terlewat mahal, jadi kita ingin menangkap sebanyak mungkin kasus positif.'],
     ['Manfaat utama Pipeline scikit-learn adalah...', ['Menambah akurasi otomatis', 'Mencegah kebocoran data dan menyatukan langkah', 'Mengganti cross-validation', 'Menghapus pencilan'], 1, 'Praproses dipelajari hanya dari data latih dan seluruh langkah tersimpan sebagai satu objek.'],
     ['Pesan kesalahan validasi sebaiknya...', ['Berhenti pada kesalahan pertama', 'Mengumpulkan semua masalah sekaligus', 'Disembunyikan', 'Diabaikan di produksi'], 1, 'Semua masalah yang terlihat sekaligus mempercepat perbaikan data.'],

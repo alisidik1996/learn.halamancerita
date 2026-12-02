@@ -27,18 +27,30 @@ print(tp * 100 - fp * 10 - fn * 50)</code></pre>`,
     'def nilai_bisnis(tp, fp, fn, untung_tp, biaya_fp, biaya_fn):\n    return tp * untung_tp - fp * biaya_fp - fn * biaya_fn\n\nprint(nilai_bisnis(80, 20, 10, 100, 10, 50))\n',
     'assert nilai_bisnis(80, 20, 10, 100, 10, 50) == 7300\nassert nilai_bisnis(0, 0, 0, 100, 10, 50) == 0\nassert nilai_bisnis(10, 100, 0, 100, 10, 50) == 0'),
 
-  'k7-m1-b3': ART(
-    'Kamu bisa memperkirakan durasi total proyek dari tugas dan ketergantungannya (jalur kritis).',
-    `<h3>Perencanaan dan jalur kritis</h3>
-<p>Tugas proyek punya urutan: pemodelan menunggu pembersihan data. Tugas tanpa ketergantungan bisa berjalan paralel. Durasi minimum proyek ditentukan oleh <b>jalur kritis</b>, yaitu rantai tugas berurutan terpanjang. Tugas di jalur ini yang terlambat langsung menunda seluruh proyek, jadi prioritaskan dan pantau.</p>
-<p>Tips estimasi: pecah tugas menjadi bagian kecil, tambahkan cadangan untuk risiko (data kotor hampir selalu memakan waktu lebih lama), dan perbarui estimasi seiring berjalannya proyek.</p>
-<pre class="run"><code>tugas = {"a": (2, []), "b": (3, ["a"])}
-print(tugas["a"][0] + tugas["b"][0])</code></pre>`,
-    ['Jalur kritis adalah rantai tugas berurutan terpanjang dan menentukan durasi minimum.', 'Tugas tanpa ketergantungan bisa dikerjakan paralel.', 'Sediakan cadangan waktu untuk risiko, terutama data kotor.'],
-    '<p>Tulis <code>durasi_total(tugas)</code>. <code>tugas</code> adalah dict <code>{nama: (durasi, [nama_yang_harus_selesai_dulu])}</code>. Kembalikan durasi proyek terpendek (panjang jalur kritis).</p>',
-    'def durasi_total(tugas):\n    return 0\n\nprint(durasi_total({"a": (2, []), "b": (3, ["a"])}))\n',
-    'def durasi_total(tugas):\n    selesai = {}\n    def hitung(n):\n        if n not in selesai:\n            durasi, dep = tugas[n]\n            selesai[n] = durasi + max((hitung(d) for d in dep), default=0)\n        return selesai[n]\n    return max(hitung(n) for n in tugas)\n\nprint(durasi_total({"a": (2, []), "b": (3, ["a"])}))\n',
-    't = {"a": (2, []), "b": (3, ["a"]), "c": (1, ["a"]), "d": (2, ["b", "c"])}\nassert durasi_total(t) == 7\nassert durasi_total({"x": (4, []), "y": (6, [])}) == 6\nassert durasi_total({"a": (1, []), "b": (1, ["a"]), "c": (1, ["b"])}) == 3'),
+  'k7-m1-b3': A({
+    judul: 'Agile dan Scrum untuk Proyek Data Science',
+    tujuan: 'Kamu memahami prinsip Agile, peran dan ritual Scrum, serta cara menyesuaikannya untuk proyek data yang penuh ketidakpastian.',
+    isi: `<h3>Kenapa Agile</h3>
+<p>Proyek data penuh ketidakpastian: data ternyata kotor, hipotesis gagal, kebutuhan bisnis berubah. Agile bekerja dalam iterasi pendek, menghasilkan sesuatu yang bisa dicoba pengguna di setiap iterasi, lalu menyesuaikan rencana berdasarkan umpan balik.</p>
+<h3>Scrum</h3>
+<table><thead><tr><th>Unsur</th><th>Isi</th></tr></thead><tbody>
+<tr><td>Peran</td><td>Product Owner (prioritas bisnis), Scrum Master (memperlancar proses), tim pengembang (analyst, scientist, engineer)</td></tr>
+<tr><td>Artefak</td><td>product backlog, sprint backlog, increment (hasil yang bisa dipakai)</td></tr>
+<tr><td>Ritual</td><td>sprint planning, daily stand-up, sprint review, retrospective</td></tr></tbody></table>
+<p>Penyesuaian untuk data: tulis item backlog sebagai pertanyaan atau eksperimen ("apakah fitur riwayat keluhan menaikkan recall?"), batasi waktu eksplorasi (time-box), dan definisikan "selesai" dengan jelas (misalnya model dievaluasi di data uji dan didokumentasikan). Kanban cocok untuk tim yang banyak menerima permintaan analisis ad hoc.</p>
+<pre class="run"><code>backlog = [("dashboard churn", 5), ("bersihkan data CRM", 3), ("eksperimen fitur keluhan", 8), ("laporan bulanan", 2)]
+kapasitas = 10      # story point per sprint
+sprint, total = [], 0
+for item, poin in backlog:
+    if total + poin <= kapasitas:
+        sprint.append(item); total += poin
+print(sprint, total)</code></pre>`,
+    ringkasan: ['Agile bekerja dalam iterasi pendek dengan umpan balik rutin.', 'Scrum punya peran, artefak, dan ritual yang jelas.', 'Untuk data, tulis backlog sebagai pertanyaan atau eksperimen dan batasi waktu eksplorasi.'],
+    tugas: '<p>Tulis fungsi <code>isi_sprint(backlog, kapasitas)</code> yang menerima list tuple <code>(item, poin)</code> terurut prioritas dan mengembalikan list item yang masuk sprint: ambil berurutan, lewati item yang tidak muat, berhenti setelah semua diperiksa.</p>',
+    starter: 'def isi_sprint(backlog, kapasitas):\n    return [i for i, _ in backlog]\n',
+    solution: 'def isi_sprint(backlog, kapasitas):\n    hasil, total = [], 0\n    for item, poin in backlog:\n        if total + poin <= kapasitas:\n            hasil.append(item)\n            total += poin\n    return hasil\n',
+    test: 'assert isi_sprint([("a", 5), ("b", 3), ("c", 8), ("d", 2)], 10) == ["a", "b", "d"] and isi_sprint([("x", 20)], 10) == []',
+  }),
 
   'k7-m1-b4': ART(
     'Kamu bisa berkolaborasi dengan Git memakai branch dengan penamaan yang konsisten.',

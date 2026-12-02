@@ -84,18 +84,38 @@ plt.close(fig)</code></pre>`,
     'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef buat_bar(label, nilai, judul):\n    fig, ax = plt.subplots()\n    pasangan = sorted(zip(label, nilai), key=lambda p: -p[1])\n    ax.bar([p[0] for p in pasangan], [p[1] for p in pasangan])\n    ax.set_title(judul)\n    return ax\n\nax = buat_bar(["A", "B"], [3, 5], "Omzet")\nprint(len(ax.patches))\n',
     'import matplotlib.pyplot as plt\nax = buat_bar(["A", "B", "C"], [3, 9, 5], "Omzet")\nassert ax.get_title() == "Omzet"\nassert len(ax.patches) == 3\nax.figure.canvas.draw()\nassert [t.get_text() for t in ax.get_xticklabels()] == ["B", "C", "A"]\nplt.close("all")'),
 
-  'k7-m3-b7': ART(
-    'Kamu bisa menambah filter interaktif dan memahami pilihan untuk menerbitkan dashboard.',
-    `<h3>Filter dan publikasi</h3>
-<p>Dashboard yang berguna membiarkan pengguna menelusuri data: filter kota, bulan, atau kategori. Logika filter yang bersih memisahkan data dari tampilan, sehingga fungsi yang sama dapat dipakai di notebook, aplikasi, atau uji. Pilihan menerbitkan: <b>Streamlit</b> atau <b>Dash</b> (Python, cepat dibuat), <b>Power BI</b> atau <b>Looker Studio</b> (alat BI siap pakai), atau laporan statis HTML untuk dibagikan. Pertimbangkan siapa penggunanya, seberapa sering data diperbarui, dan siapa yang berhak melihat data.</p>
-<pre class="run"><code>import pandas as pd
-df = pd.DataFrame({"kota": ["A", "B", "A"], "omzet": [1, 2, 3]})
-print(df[df["kota"] == "A"])</code></pre>`,
-    ['Filter yang terpisah dari tampilan mudah dipakai ulang dan diuji.', 'Pilihan penerbitan: Streamlit/Dash, alat BI, atau laporan statis.', 'Pertimbangkan pengguna, frekuensi pembaruan, dan hak akses data.'],
-    '<p>Tulis <code>filter_data(df, kota=None, bulan=None)</code> yang menerima DataFrame berkolom <code>kota</code> dan <code>bulan</code>, lalu mengembalikan baris yang cocok. Parameter <code>None</code> berarti tidak difilter. Hasil memakai <code>reset_index(drop=True)</code>.</p>',
-    'import pandas as pd\n\ndef filter_data(df, kota=None, bulan=None):\n    return df\n\nprint(filter_data(pd.DataFrame({"kota": ["A"], "bulan": [1]}), kota="B"))\n',
-    'import pandas as pd\n\ndef filter_data(df, kota=None, bulan=None):\n    d = df\n    if kota is not None:\n        d = d[d["kota"] == kota]\n    if bulan is not None:\n        d = d[d["bulan"] == bulan]\n    return d.reset_index(drop=True)\n\nprint(filter_data(pd.DataFrame({"kota": ["A"], "bulan": [1]}), kota="B"))\n',
-    'import pandas as pd\ndf = pd.DataFrame({"kota": ["A", "B", "A", "A"], "bulan": [1, 1, 2, 1], "omzet": [1, 2, 3, 4]})\nassert filter_data(df)["omzet"].tolist() == [1, 2, 3, 4]\nassert filter_data(df, kota="A")["omzet"].tolist() == [1, 3, 4]\nassert filter_data(df, kota="A", bulan=1)["omzet"].tolist() == [1, 4]\nassert len(filter_data(df, kota="C")) == 0'),
+  'k7-m3-b7': A({
+    judul: 'Membangun Dashboard Bisnis dengan Metabase',
+    tujuan: 'Kamu memahami cara kerja Metabase: menghubungkan basis data, membuat question dengan SQL, menyusun dashboard, filter, dan berbagi.',
+    isi: `<h3>Metabase</h3>
+<p>Metabase adalah alat BI open source untuk membuat dashboard dari basis data tanpa menulis aplikasi. Bisa dijalankan dengan Docker (<code>docker run -d -p 3000:3000 metabase/metabase</code>) atau versi cloud.</p>
+<ol><li><b>Hubungkan data</b>: Admin → Databases → tambahkan PostgreSQL, MySQL, BigQuery, dan lainnya (gunakan akun basis data baca-saja).</li>
+<li><b>Buat question</b>: lewat antarmuka klik (pilih tabel, filter, ringkas) atau <b>SQL editor</b> untuk kueri yang lebih rumit.</li>
+<li><b>Variabel filter</b> di SQL: <code>WHERE kota = {{kota}}</code> atau field filter <code>[[AND {{tanggal}}]]</code>.</li>
+<li><b>Dashboard</b>: tambahkan question sebagai kartu, atur tata letak, hubungkan filter dashboard ke setiap kartu.</li>
+<li><b>Berbagi</b>: atur izin per grup, langganan email terjadwal (dashboard subscription), atau tautan publik untuk data yang tidak sensitif.</li></ol>
+<pre><code>-- question SQL Metabase: omzet bulanan dengan filter kota
+SELECT DATE_TRUNC('month', tanggal) AS bulan, SUM(total) AS omzet
+FROM pesanan
+WHERE 1 = 1 [[AND kota = {{kota}}]]
+GROUP BY 1 ORDER BY 1</code></pre>
+<pre class="run"><code>import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE pesanan (tanggal TEXT, kota TEXT, total INTEGER)")
+con.executemany("INSERT INTO pesanan VALUES (?, ?, ?)", [("2024-01-05", "Jakarta", 150000), ("2024-01-20", "Bandung", 90000), ("2024-02-03", "Jakarta", 120000)])
+def question(kota=None):            # meniru filter opsional [[AND kota = {{kota}}]]
+    q = "SELECT substr(tanggal, 1, 7) AS bulan, SUM(total) FROM pesanan WHERE 1 = 1"
+    args = ()
+    if kota:
+        q += " AND kota = ?"; args = (kota,)
+    return con.execute(q + " GROUP BY 1 ORDER BY 1", args).fetchall()
+print(question(), question("Jakarta"))</code></pre>`,
+    ringkasan: ['Metabase membuat dashboard dari basis data dengan question klik atau SQL.', 'Variabel {{...}} dan blok [[...]] membuat filter opsional.', 'Atur izin, langganan email, dan pakai akun basis data baca-saja.'],
+    tugas: '<p>Tulis fungsi <code>susun_kueri(kota=None, kategori=None)</code> yang mengembalikan tuple <code>(sql, args)</code>: dasar <code>"SELECT SUM(total) FROM pesanan WHERE 1 = 1"</code>, tambahkan <code>" AND kota = ?"</code> dan/atau <code>" AND kategori = ?"</code> sesuai parameter yang diisi, dengan args tuple sesuai urutan.</p>',
+    starter: 'def susun_kueri(kota=None, kategori=None):\n    return ("SELECT SUM(total) FROM pesanan", ())\n',
+    solution: 'def susun_kueri(kota=None, kategori=None):\n    sql, args = "SELECT SUM(total) FROM pesanan WHERE 1 = 1", []\n    if kota:\n        sql += " AND kota = ?"\n        args.append(kota)\n    if kategori:\n        sql += " AND kategori = ?"\n        args.append(kategori)\n    return (sql, tuple(args))\n',
+    test: 'assert susun_kueri() == ("SELECT SUM(total) FROM pesanan WHERE 1 = 1", ())\nassert susun_kueri("Jakarta", "Kopi") == ("SELECT SUM(total) FROM pesanan WHERE 1 = 1 AND kota = ? AND kategori = ?", ("Jakarta", "Kopi"))',
+  }),
 
   'k7-m3-b8': UJI('Studi Kasus Business Dashboard', [
     ['Dashboard yang baik dimulai dari...', ['Memilih warna', 'Pertanyaan keputusan yang ingin dijawab', 'Jumlah grafik sebanyak mungkin', 'Pemilihan perangkat lunak'], 1, 'Tujuan dan pertanyaan pengguna menentukan KPI dan grafik yang dibutuhkan.'],

@@ -40,24 +40,34 @@ print(kebijakan[0]["aksi"])</code></pre>`,
     'def boleh(kebijakan, aksi, sumber):\n    berlaku = [k for k in kebijakan if aksi in k["aksi"] and sumber.startswith(k["sumber"])]\n    if any(k["efek"] == "Deny" for k in berlaku):\n        return False\n    return any(k["efek"] == "Allow" for k in berlaku)\n\nprint(boleh([], "baca", "s3://model/a"))\n',
     'k = [\n    {"efek": "Allow", "aksi": ["baca", "tulis"], "sumber": "s3://model/"},\n    {"efek": "Deny", "aksi": ["tulis"], "sumber": "s3://model/produksi/"},\n]\nassert boleh(k, "baca", "s3://model/v1/m.pkl") is True\nassert boleh(k, "tulis", "s3://model/v1/m.pkl") is True\nassert boleh(k, "tulis", "s3://model/produksi/m.pkl") is False\nassert boleh(k, "hapus", "s3://model/v1/m.pkl") is False\nassert boleh(k, "baca", "s3://data/x") is False\nassert boleh([], "baca", "s3://model/a") is False'),
 
-  'k7-m8-b4': ART(
-    'Kamu memahami kontainer Docker dan bisa menyusun Dockerfile untuk aplikasi Python.',
-    `<h3>Docker</h3>
-<p>Masalah klasik: "di laptopku jalan". Docker membungkus kode, runtime, dan pustaka dalam <b>image</b> yang berjalan sama di laptop, server, atau cloud. Image dibangun dari <b>Dockerfile</b>, berisi instruksi berlapis. Urutan penting: salin <code>requirements.txt</code> dan pasang paket lebih dulu, baru salin kode, supaya lapisan paket dapat di-cache saat hanya kode yang berubah.</p>
+  'k7-m8-b4': A({
+    judul: 'Docker dan Deploy ke Google Cloud Run',
+    tujuan: 'Kamu bisa membungkus aplikasi Python dalam image Docker dan memahami langkah deploy ke Cloud Run.',
+    isi: `<h3>Docker</h3>
+<p>Docker membungkus kode, Python, dan library dalam image yang berjalan sama di mana pun. Salin requirements.txt dan pasang dulu, baru salin kode, agar lapisan library di-cache.</p>
 <pre><code>FROM python:3.11-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-CMD ["python", "main.py"]</code></pre>
-<p>Bangun dengan <code>docker build -t model-churn .</code> lalu jalankan dengan <code>docker run model-churn</code>.</p>
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]</code></pre>
+<h3>Cloud Run</h3>
+<p>Cloud Run (GCP) menjalankan container tanpa mengelola server: otomatis menambah instance saat ramai dan turun ke nol saat sepi, bayar sesuai pemakaian. Container harus mendengarkan port dari variabel <code>PORT</code> (bawaan 8080).</p>
+<pre><code>gcloud builds submit --tag asia-southeast2-docker.pkg.dev/PROYEK/ml/model-churn:v1
+gcloud run deploy model-churn --image asia-southeast2-docker.pkg.dev/PROYEK/ml/model-churn:v1 \
+  --region asia-southeast2 --memory 1Gi --no-allow-unauthenticated</code></pre>
+<p>Region <code>asia-southeast2</code> adalah Jakarta. Gunakan service account dengan hak minimum dan Secret Manager untuk rahasia.</p>
 <pre class="run"><code>import json
-print(json.dumps(["python", "main.py"]))</code></pre>`,
-    ['Docker image menjalankan aplikasi dengan lingkungan yang sama di mana pun.', 'Pasang dependensi sebelum menyalin kode agar lapisan di-cache.', 'Dockerfile bersifat deklaratif dan masuk ke kontrol versi.'],
-    '<p>Tulis <code>buat_dockerfile(versi_python, perintah)</code> yang mengembalikan teks Dockerfile (baris dipisah <code>"\\n"</code>) dengan urutan: <code>FROM python:{versi}-slim</code>, <code>WORKDIR /app</code>, <code>COPY requirements.txt .</code>, <code>RUN pip install --no-cache-dir -r requirements.txt</code>, <code>COPY . .</code>, lalu <code>CMD</code> berisi <code>json.dumps(perintah)</code>.</p>',
-    'import json\n\ndef buat_dockerfile(versi_python, perintah):\n    return ""\n\nprint(buat_dockerfile("3.11", ["python", "main.py"]))\n',
-    'import json\n\ndef buat_dockerfile(versi_python, perintah):\n    baris = [\n        f"FROM python:{versi_python}-slim",\n        "WORKDIR /app",\n        "COPY requirements.txt .",\n        "RUN pip install --no-cache-dir -r requirements.txt",\n        "COPY . .",\n        "CMD " + json.dumps(perintah),\n    ]\n    return "\\n".join(baris)\n\nprint(buat_dockerfile("3.11", ["python", "main.py"]))\n',
-    'h = buat_dockerfile("3.11", ["python", "main.py"]).splitlines()\nassert h == ["FROM python:3.11-slim", "WORKDIR /app", "COPY requirements.txt .", "RUN pip install --no-cache-dir -r requirements.txt", "COPY . .", "CMD [\\"python\\", \\"main.py\\"]"]\nassert buat_dockerfile("3.12", ["uvicorn", "app:app"]).splitlines()[0] == "FROM python:3.12-slim"'),
+def dockerfile(versi, perintah):
+    return "\\n".join([f"FROM python:{versi}-slim", "WORKDIR /app", "COPY requirements.txt .",
+                      "RUN pip install --no-cache-dir -r requirements.txt", "COPY . .", "CMD " + json.dumps(perintah)])
+print(dockerfile("3.11", ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]))</code></pre>`,
+    ringkasan: ['Docker image menjalankan aplikasi dengan lingkungan yang sama di mana pun.', 'Cloud Run menjalankan container serverless yang menyesuaikan skala otomatis.', 'Container mendengarkan PORT, memakai service account minimum, dan Secret Manager.'],
+    tugas: '<p>Tulis fungsi <code>perintah_deploy(layanan, image, region="asia-southeast2")</code> yang mengembalikan string <code>"gcloud run deploy LAYANAN --image IMAGE --region REGION --no-allow-unauthenticated"</code>.</p>',
+    starter: 'def perintah_deploy(layanan, image, region="asia-southeast2"):\n    return ""\n',
+    solution: 'def perintah_deploy(layanan, image, region="asia-southeast2"):\n    return f"gcloud run deploy {layanan} --image {image} --region {region} --no-allow-unauthenticated"\n',
+    test: 'assert perintah_deploy("churn", "img:v1") == "gcloud run deploy churn --image img:v1 --region asia-southeast2 --no-allow-unauthenticated"',
+  }),
 
   'k7-m8-b5': ART(
     'Kamu memahami model serving lewat API dan bisa menulis handler prediksi yang memvalidasi masukan.',
@@ -136,17 +146,38 @@ print(baris.split()[2])</code></pre>`,
     'def estimasi_biaya(jam, harga_jam, gb_simpan, harga_gb, gb_keluar, harga_keluar):\n    return round(jam * harga_jam + gb_simpan * harga_gb + gb_keluar * harga_keluar, 2)\n\nprint(estimasi_biaya(720, 0.05, 100, 0.02, 50, 0.09))\n',
     'assert estimasi_biaya(720, 0.05, 100, 0.02, 50, 0.09) == 42.5\nassert estimasi_biaya(0, 0.05, 0, 0.02, 0, 0.09) == 0.0\nassert estimasi_biaya(10, 1, 0, 0, 0, 0) == 10.0'),
 
-  'k7-m8-b11': ART(
-    'Kamu memahami versi model dan checklist peluncuran, serta bisa menaikkan nomor versi dengan semantic versioning.',
-    `<h3>Versi dan peluncuran</h3>
-<p>Model berubah seiring data baru. Beri tiap model <b>versi</b> bersama kode, data, dan metriknya, sehingga hasil bisa ditelusuri dan dikembalikan bila ada masalah (<i>rollback</i>). <b>Semantic versioning</b> memakai <code>MAJOR.MINOR.PATCH</code>: naikkan MAJOR bila antarmuka berubah tidak kompatibel, MINOR bila fitur ditambah kompatibel, PATCH untuk perbaikan kecil. Naikkan satu tingkat akan mengosongkan tingkat di bawahnya.</p>
-<p>Checklist peluncuran: uji lolos, metrik di atas ambang, pemantauan aktif, rencana rollback, dokumentasi (model card) terbarui, dan peluncuran bertahap (canary) lebih dulu.</p>
-<pre class="run"><code>print("1.2.3".split("."))</code></pre>`,
-    ['Beri versi pada model, kode, dan data agar bisa ditelusuri dan di-rollback.', 'MAJOR.MINOR.PATCH: menaikkan satu tingkat mengosongkan tingkat di bawahnya.', 'Luncurkan bertahap (canary) dengan pemantauan aktif.'],
-    '<p>Tulis <code>versi_berikut(versi, tingkat)</code> dengan <code>tingkat</code> berupa <code>"major"</code>, <code>"minor"</code>, atau <code>"patch"</code>. Contoh: <code>("1.2.3", "minor")</code> menghasilkan <code>"1.3.0"</code>.</p>',
-    'def versi_berikut(versi, tingkat):\n    return versi\n\nprint(versi_berikut("1.2.3", "minor"))\n',
-    'def versi_berikut(versi, tingkat):\n    major, minor, patch = (int(x) for x in versi.split("."))\n    if tingkat == "major":\n        return f"{major + 1}.0.0"\n    if tingkat == "minor":\n        return f"{major}.{minor + 1}.0"\n    return f"{major}.{minor}.{patch + 1}"\n\nprint(versi_berikut("1.2.3", "minor"))\n',
-    'assert versi_berikut("1.2.3", "patch") == "1.2.4"\nassert versi_berikut("1.2.3", "minor") == "1.3.0"\nassert versi_berikut("1.2.3", "major") == "2.0.0"\nassert versi_berikut("0.9.9", "patch") == "0.9.10"'),
+  'k7-m8-b11': A({
+    judul: 'Vertex AI: Melatih, Mendaftarkan, dan Menyajikan Model di GCP',
+    tujuan: 'Kamu memahami alur MLOps di Vertex AI: pelatihan, Model Registry, endpoint, prediksi batch, versi model, dan pemantauan.',
+    isi: `<h3>Komponen Vertex AI</h3>
+<table><thead><tr><th>Komponen</th><th>Fungsi</th></tr></thead><tbody>
+<tr><td>Workbench</td><td>notebook terkelola</td></tr>
+<tr><td>Training (custom job)</td><td>menjalankan skrip pelatihan di mesin cloud, termasuk GPU</td></tr>
+<tr><td>Model Registry</td><td>menyimpan model beserta versinya</td></tr>
+<tr><td>Endpoint</td><td>prediksi online lewat API</td></tr>
+<tr><td>Batch prediction</td><td>skor data besar dari BigQuery atau Cloud Storage</td></tr>
+<tr><td>Pipelines</td><td>mengotomatiskan alur data → latih → evaluasi → deploy</td></tr>
+<tr><td>Model Monitoring</td><td>memantau drift fitur dan kualitas prediksi</td></tr></tbody></table>
+<pre><code>from google.cloud import aiplatform
+aiplatform.init(project="PROYEK", location="asia-southeast2")
+model = aiplatform.Model.upload(display_name="churn", artifact_uri="gs://bucket/model/v3/",
+    serving_container_image_uri="asia-docker.pkg.dev/vertex-ai/prediction/sklearn-cpu.1-3:latest")
+endpoint = model.deploy(machine_type="n1-standard-2", traffic_split={"0": 100})
+print(endpoint.predict(instances=[[12, 150000, 2]]))</code></pre>
+<h3>Versi dan peluncuran aman</h3>
+<p>Beri versi pada model (semantic versioning MAJOR.MINOR.PATCH), catat data dan metriknya, luncurkan bertahap dengan <code>traffic_split</code> (misalnya 10% ke versi baru), pantau, lalu naikkan atau rollback.</p>
+<pre class="run"><code>def versi_berikut(versi, tingkat):
+    a, b, c = (int(x) for x in versi.split("."))
+    return {"major": f"{a + 1}.0.0", "minor": f"{a}.{b + 1}.0"}.get(tingkat, f"{a}.{b}.{c + 1}")
+print(versi_berikut("1.2.3", "minor"), versi_berikut("1.2.3", "patch"))
+lalu_lintas = {"v1": 90, "v2": 10}
+print("canary:", lalu_lintas, "jumlah 100:", sum(lalu_lintas.values()) == 100)</code></pre>`,
+    ringkasan: ['Vertex AI menyediakan pelatihan, Model Registry, endpoint, batch prediction, pipeline, dan monitoring.', 'Model diberi versi dan diluncurkan bertahap dengan traffic split.', 'Pemantauan drift menentukan kapan model dilatih ulang atau di-rollback.'],
+    tugas: '<p>Tulis fungsi <code>naikkan_canary(split, versi_baru, langkah)</code> yang menambah persen trafik versi baru sebesar langkah (maksimal 100) dan mengurangi versi lain secara proporsional agar total tetap 100, dibulatkan ke bilangan bulat. Untuk dua versi cukup: versi lain = 100 - versi baru.</p>',
+    starter: 'def naikkan_canary(split, versi_baru, langkah):\n    return split\n',
+    solution: 'def naikkan_canary(split, versi_baru, langkah):\n    baru = min(100, split[versi_baru] + langkah)\n    lain = [k for k in split if k != versi_baru]\n    sisa_lama = sum(split[k] for k in lain)\n    hasil = {versi_baru: baru}\n    for k in lain:\n        hasil[k] = round((100 - baru) * split[k] / sisa_lama) if sisa_lama else 0\n    return hasil\n',
+    test: 'assert naikkan_canary({"v1": 90, "v2": 10}, "v2", 40) == {"v2": 50, "v1": 50} and naikkan_canary({"v1": 10, "v2": 90}, "v2", 40) == {"v2": 100, "v1": 0}',
+  }),
 
   'k7-m8-b12': UJI('Implementasi di Environment Cloud', [
     ['Layanan yang menyewakan mesin virtual dan jaringan, tempat kamu mengelola OS sendiri, disebut...', ['SaaS', 'PaaS', 'IaaS', 'DaaS'], 2, 'IaaS memberi infrastruktur dasar, sedangkan sistem operasi dan aplikasi menjadi tanggung jawab pengguna.'],
