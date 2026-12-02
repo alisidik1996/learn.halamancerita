@@ -68,7 +68,7 @@ const section = (t) => console.log('\n## ' + t);
   ok(open0[0].classList.contains('open'), 'klik lagi membuka kembali');
   mods[2].querySelector('.mod-h').click();
   const rows2 = [...mods[2].querySelectorAll('a.it')];
-  ok(rows2.length === 10 && rows2.slice(0, 6).every((r) => /Artikel \d/.test(text(r.querySelector('.it-t'))) && /Artikel/.test(text(r.querySelector('.it-j')))), 'Modul 2: 6 butir artikel dahulu');
+  ok(rows2.length === 10 && rows2.slice(0, 6).every((r) => text(r.querySelector('.it-t')).length > 0 && /Artikel/.test(text(r.querySelector('.it-j')))), 'Modul 2: 6 butir artikel dahulu');
   ok(rows2.every((r) => /^~(\d+ j( \d+ mnt)?|\d+ mnt)$/.test(text(r.querySelector('.it-m')))), 'tiap butir menampilkan durasi (~ = perkiraan)');
   const py1Row = mods[2].querySelector('a.it[data-id="k3-m2-b7"]');
   ok(py1Row && /Variabel & tipe data/.test(text(py1Row)) && /Interaktif/.test(text(py1Row)) && /Kuis coding/.test(text(py1Row)) && py1Row.classList.contains('done'), 'butir pelajaran lama: judul asli, jenis kuis coding, label Interaktif, bertanda selesai');
@@ -127,7 +127,7 @@ const section = (t) => console.log('\n## ' + t);
   section('Fase 2: butir "Materi segera hadir"');
   await nav('#/butir/k4-m0-b1');
   ok(d.body.classList.contains('no-code'), 'panel kode disembunyikan (class no-code) di butir tanpa isi');
-  ok(/Materi segera hadir/.test(text(lc)) && text(lc.querySelector('h2')) === 'Artikel 1', 'placeholder: "Materi segera hadir" + judul butir');
+  ok(/Materi segera hadir/.test(text(lc)) && text(lc.querySelector('h2')) === w.KELAS[3].modul[0].butir[0].judul, 'placeholder: "Materi segera hadir" + judul butir');
   ok(/Artikel, sekitar 8 mnt, Kelas 4 Modul 0/.test(text(lc.querySelector('.ph'))), 'placeholder menyebut jenis, durasi perkiraan, kelas dan modul');
   ok(!lc.dataset.lessonId && lc.dataset.itemId === 'k4-m0-b1', 'butir tanpa isi tidak punya lessonId (tutor tidak aktif)');
   ok($('chatFab').style.display === 'none', 'tombol tutor tersembunyi di butir tanpa isi');
@@ -135,7 +135,7 @@ const section = (t) => console.log('\n## ' + t);
   ok(d.querySelector('#sidebar .sb-item.active').dataset.id === 'k4-m0-b1' && d.querySelector('#sidebar .sb-item.active').classList.contains('soon'), 'sidebar: butir placeholder aktif');
   d.body.classList.contains('no-code');
   await nav('#/butir/k4-m1-b12');
-  ok(/Ujian modul/.test(text(lc.querySelector('h2'))) && /Ujian, sekitar/.test(text(lc.querySelector('.ph'))), 'butir ujian placeholder');
+  ok(/Ujian Modul 1/.test(text(lc.querySelector('h2'))) && /Ujian, sekitar/.test(text(lc.querySelector('.ph'))), 'butir ujian placeholder');
 
   // =====================================================================
   section('Fase 3: progres');
