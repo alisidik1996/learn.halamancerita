@@ -1,138 +1,209 @@
-// Kelas 5 (Analisis Data), Modul 7: Pengembangan Dashboard (7 artikel + 1 ujian).
+// Kelas 5 Analisis Data, Modul 7: Pengembangan Dashboard.
+// Urutan: konsep dashboard & KPI -> desain layout -> Streamlit dasar -> widget & filter -> metric & grafik -> caching & struktur -> deploy -> ujian.
+// Streamlit tidak berjalan di editor browser: kode Streamlit ditampilkan sebagai referensi, latihan melatih logika data di baliknya.
 Object.assign(window.MATERI, {
-  'k5-m7-b1': ART(
-    'Kamu memahami tujuan dashboard dan bisa menyesuaikan isinya dengan kebutuhan audiens.',
-    `<h3>Dashboard: jendela pemantauan</h3>
-<p>Dashboard menampilkan metrik dan grafik kunci pada satu layar agar orang dapat memantau kondisi dan mengambil keputusan cepat. Jenisnya: <b>operasional</b> (pantau harian dan real-time), <b>strategis</b> (tren jangka panjang untuk manajemen), dan <b>analitik</b> (eksplorasi mendalam oleh analis). Pertanyaan pertama: <i>siapa pemakainya dan keputusan apa yang mereka ambil?</i></p>
-<pre class="run"><code>AUDIENS = {"kasir": ["transaksi hari ini", "stok menipis"], "manajer": ["omzet bulanan", "pertumbuhan"], "direktur": ["laba", "tren tahunan"]}
-print(AUDIENS["manajer"])</code></pre>`,
-    ['Dashboard menampilkan metrik kunci untuk pemantauan dan keputusan cepat.', 'Jenis: operasional, strategis, dan analitik.', 'Mulai dari siapa pemakainya dan keputusan apa yang diambil.'],
-    '<p>Tulis <code>metrik_audiens(peran)</code> yang mengembalikan list metrik: <code>"kasir"</code> menjadi <code>["transaksi hari ini", "stok menipis"]</code>, <code>"manajer"</code> menjadi <code>["omzet bulanan", "pertumbuhan"]</code>, <code>"direktur"</code> menjadi <code>["laba", "tren tahunan"]</code>, selain itu list kosong.</p>',
-    'def metrik_audiens(peran):\n    return None\n\nprint(metrik_audiens("kasir"))\n',
-    'def metrik_audiens(peran):\n    return {"kasir": ["transaksi hari ini", "stok menipis"], "manajer": ["omzet bulanan", "pertumbuhan"], "direktur": ["laba", "tren tahunan"]}.get(peran, [])\n\nprint(metrik_audiens("kasir"))\n',
-    'assert metrik_audiens("kasir") == ["transaksi hari ini", "stok menipis"]\nassert metrik_audiens("direktur") == ["laba", "tren tahunan"]\nassert metrik_audiens("tamu") == []'),
+  'k5-m7-b1': A({
+    judul: 'Konsep Dashboard dan Memilih KPI',
+    tujuan: 'Kamu memahami jenis dashboard, siapa penggunanya, dan cara memilih KPI yang ditampilkan.',
+    isi: `<h3>Jenis dashboard</h3>
+<table><thead><tr><th>Jenis</th><th>Pengguna</th><th>Isi</th></tr></thead><tbody>
+<tr><td>Strategis</td><td>pimpinan</td><td>KPI utama, tren bulanan, ringkas</td></tr>
+<tr><td>Operasional</td><td>tim harian</td><td>data terbaru, peringatan, detail</td></tr>
+<tr><td>Analitis</td><td>analyst</td><td>filter banyak, eksplorasi segmen</td></tr></tbody></table>
+<p>Pilih 3-5 KPI yang terkait langsung dengan keputusan pengguna. Setiap KPI ditampilkan dengan <b>pembanding</b> (periode lalu atau target) agar langsung terbaca naik atau turun.</p>
+<pre class="run"><code>${DATA_PY.pesanan}
+bulan = pesanan["tanggal"].dt.to_period("M")
+akhir, lalu = bulan.max(), bulan.max() - 1
+def kpi(df):
+    return {"omzet": df["total"].sum(), "pesanan": len(df), "aov": df["total"].mean(), "puas": (df["rating"] >= 4).mean()}
+ini, sebelum = kpi(pesanan[bulan == akhir]), kpi(pesanan[bulan == lalu])
+for k in ini:
+    print(f"{k:8} {ini[k]:>14,.2f}  perubahan {100 * (ini[k] - sebelum[k]) / sebelum[k]:+.1f}%")</code></pre>`,
+    ringkasan: ['Dashboard strategis, operasional, dan analitis melayani pengguna berbeda.', 'Pilih 3-5 KPI yang terkait keputusan pengguna.', 'Tampilkan KPI bersama pembandingnya.'],
+    tugas: '<p>Tulis fungsi <code>perubahan_kpi(ini, lalu)</code> yang menerima dua dictionary KPI dan mengembalikan dictionary perubahan persen setiap KPI (dibulatkan 1 desimal).</p>',
+    starter: 'def perubahan_kpi(ini, lalu):\n    return {}\n',
+    solution: 'def perubahan_kpi(ini, lalu):\n    return {k: round(100 * (ini[k] - lalu[k]) / lalu[k], 1) for k in ini}\n',
+    test: 'assert perubahan_kpi({"omzet": 120, "pesanan": 9}, {"omzet": 100, "pesanan": 10}) == {"omzet": 20.0, "pesanan": -10.0}',
+  }),
 
-  'k5-m7-b2': ART(
-    'Kamu bisa merancang kartu KPI yang menampilkan nilai saat ini dan perubahannya dari periode sebelumnya.',
-    `<h3>KPI card</h3>
-<p>Kartu KPI menampilkan satu angka besar, satuannya, dan <b>perbandingan</b> (persen perubahan dari periode lalu atau target) dengan penanda arah. Angka tanpa pembanding sulit ditafsirkan. Pilih sedikit KPI yang benar-benar terkait tujuan (lima sampai tujuh) dan definisikan jelas.</p>
-<pre class="run"><code>def kpi(sekarang, lalu):
-    perubahan = (sekarang - lalu) / lalu * 100
-    return {"nilai": sekarang, "perubahan": round(perubahan, 1), "arah": "naik" if perubahan &gt;= 0 else "turun"}
-print(kpi(120, 100), kpi(80, 100))</code></pre>`,
-    ['Kartu KPI menampilkan nilai, satuan, dan perbandingan dengan periode lalu atau target.', 'Pilih sedikit KPI yang terkait tujuan dan definisikan dengan jelas.', 'Penanda arah memudahkan pembacaan sekilas.'],
-    '<p>Tulis <code>kartu_kpi(sekarang, lalu)</code> seperti contoh: dictionary <code>nilai</code>, <code>perubahan</code> (persen, 1 desimal), dan <code>arah</code> (<code>"naik"</code> bila perubahan &gt;= 0).</p>',
-    'def kartu_kpi(sekarang, lalu):\n    return {}\n\nprint(kartu_kpi(120, 100))\n',
-    'def kartu_kpi(sekarang, lalu):\n    p = (sekarang - lalu) / lalu * 100\n    return {"nilai": sekarang, "perubahan": round(p, 1), "arah": "naik" if p >= 0 else "turun"}\n\nprint(kartu_kpi(120, 100))\n',
-    'assert kartu_kpi(120, 100) == {"nilai": 120, "perubahan": 20.0, "arah": "naik"}\nassert kartu_kpi(80, 100) == {"nilai": 80, "perubahan": -20.0, "arah": "turun"}\nassert kartu_kpi(100, 100)["arah"] == "naik"'),
+  'k5-m7-b2': A({
+    judul: 'Merancang Tata Letak Dashboard',
+    tujuan: 'Kamu bisa merancang tata letak dashboard yang mudah dibaca: KPI di atas, tren di tengah, detail di bawah.',
+    isi: `<h3>Pola tata letak</h3>
+<ol><li><b>Atas</b>: kartu KPI dengan perubahan terhadap periode lalu.</li>
+<li><b>Tengah</b>: tren utama (garis) dan perbandingan segmen (batang).</li>
+<li><b>Bawah</b>: tabel detail untuk ditelusuri.</li>
+<li><b>Sidebar</b>: filter (periode, kota, kategori) yang memengaruhi semua elemen.</li></ol>
+<p>Mata membaca dari kiri atas, jadi letakkan yang terpenting di sana. Batasi satu layar tanpa banyak gulir untuk dashboard strategis. Gunakan warna dan format angka yang konsisten.</p>
+<pre><code>+-------------------------------------------+
+| Omzet  |  Pesanan  |  AOV   |  % Puas      |
++-------------------------------------------+
+|  Tren omzet bulanan       | Omzet per kota |
++-------------------------------------------+
+|  Tabel 10 pesanan terbesar                 |
++-------------------------------------------+</code></pre>
+<pre class="run"><code>tata_letak = [("atas", ["omzet", "pesanan", "aov", "puas"]), ("tengah", ["tren", "per_kota"]), ("bawah", ["tabel_detail"])]
+for posisi, elemen in tata_letak:
+    print(f"{posisi:6}: {', '.join(elemen)}")</code></pre>`,
+    ringkasan: ['KPI di atas, tren dan perbandingan di tengah, detail di bawah.', 'Filter di sidebar memengaruhi semua elemen.', 'Yang terpenting di kiri atas; konsisten dalam warna dan format.'],
+    tugas: '<p>Tulis fungsi <code>urut_tampil(elemen)</code> yang menerima list dictionary <code>{"nama", "jenis"}</code> dengan jenis <code>"kpi"</code>, <code>"grafik"</code>, atau <code>"tabel"</code>, lalu mengembalikan list nama terurut kpi → grafik → tabel dengan urutan asli dipertahankan dalam tiap jenis.</p>',
+    starter: 'def urut_tampil(elemen):\n    return [e["nama"] for e in elemen]\n',
+    solution: 'def urut_tampil(elemen):\n    urutan = {"kpi": 0, "grafik": 1, "tabel": 2}\n    return [e["nama"] for e in sorted(elemen, key=lambda e: urutan[e["jenis"]])]\n',
+    test: 'e = [{"nama": "detail", "jenis": "tabel"}, {"nama": "tren", "jenis": "grafik"}, {"nama": "omzet", "jenis": "kpi"}, {"nama": "aov", "jenis": "kpi"}]\nassert urut_tampil(e) == ["omzet", "aov", "tren", "detail"]',
+  }),
 
-  'k5-m7-b3': ART(
-    'Kamu bisa menata dashboard dengan hierarki visual: yang terpenting di atas dan kiri, dikelompokkan dalam grid.',
-    `<h3>Tata letak</h3>
-<p>Mata membaca dari kiri atas ke kanan bawah (pola Z atau F). Letakkan <b>KPI utama di baris atas</b>, grafik tren di tengah, dan detail atau tabel di bawah. Kelompokkan yang berkaitan, beri jarak yang cukup, konsisten dalam warna dan format angka, dan batasi jumlah grafik per layar. Rancang untuk layar yang akan dipakai (ponsel atau monitor besar).</p>
-<pre class="run"><code>item = ["KPI1", "KPI2", "KPI3", "Tren", "Per kota"]
-per_baris = 3
-print([item[i:i + per_baris] for i in range(0, len(item), per_baris)])</code></pre>`,
-    ['Letakkan yang terpenting di kiri atas dan kelompokkan elemen yang berkaitan.', 'KPI utama di atas, tren di tengah, detail di bawah.', 'Konsisten dalam warna dan format, dan batasi jumlah grafik.'],
-    '<p>Tulis <code>susun_grid(item, per_baris)</code> yang mengembalikan list baris (list berisi paling banyak <code>per_baris</code> item) mengikuti urutan <code>item</code>.</p>',
-    'def susun_grid(item, per_baris):\n    return []\n\nprint(susun_grid([1, 2, 3], 2))\n',
-    'def susun_grid(item, per_baris):\n    return [item[i:i + per_baris] for i in range(0, len(item), per_baris)]\n\nprint(susun_grid([1, 2, 3], 2))\n',
-    'assert susun_grid(["a", "b", "c", "d", "e"], 3) == [["a", "b", "c"], ["d", "e"]]\nassert susun_grid([], 3) == []\nassert susun_grid([1, 2], 5) == [[1, 2]]'),
+  'k5-m7-b3': A({
+    judul: 'Streamlit Dasar: Aplikasi Data Pertama',
+    tujuan: 'Kamu bisa membuat dan menjalankan aplikasi Streamlit sederhana yang menampilkan teks, tabel, dan grafik.',
+    isi: `<h3>Cara kerja</h3>
+<p>Streamlit mengubah skrip Python menjadi aplikasi web. Setiap kali pengguna berinteraksi, skrip dijalankan ulang dari atas. Simpan sebagai <code>app.py</code>, lalu jalankan <code>streamlit run app.py</code> di terminal.</p>
+<pre><code>import pandas as pd
+import streamlit as st
 
-  'k5-m7-b4': ART(
-    'Kamu memahami interaktivitas dashboard (filter) dan bisa menerapkan filter ganda pada data.',
-    `<h3>Filter dan drill-down</h3>
-<p>Interaktivitas membuat satu dashboard melayani banyak pertanyaan: filter periode, wilayah, dan produk; <i>drill-down</i> dari ringkasan ke detail; serta tooltip. Di balik layar, filter adalah penyaringan data lalu penghitungan ulang metrik dan grafik. Pilih nilai bawaan yang masuk akal (misalnya bulan terakhir) dan tampilkan filter yang sedang aktif.</p>
-<pre class="run"><code>import pandas as pd
-df = pd.DataFrame({"kota": ["A", "B", "A"], "produk": ["x", "x", "y"], "omzet": [10, 20, 5]})
-f = {"kota": "A"}
-for k, v in f.items():
-    df = df[df[k] == v]
-print(df["omzet"].sum())</code></pre>`,
-    ['Filter dan drill-down membuat satu dashboard melayani banyak pertanyaan.', 'Filter menyaring data lalu menghitung ulang metrik dan grafik.', 'Beri nilai bawaan yang masuk akal dan tampilkan filter yang aktif.'],
-    '<p>Tulis <code>terapkan_filter(df, filter)</code> yang menyaring baris yang cocok dengan <b>semua</b> pasangan kolom dan nilai di dictionary <code>filter</code> (kosong berarti tanpa penyaringan) dan mengembalikan DataFrame dengan indeks direset.</p>',
-    'import pandas as pd\n\ndef terapkan_filter(df, filter):\n    return df\n\nprint(terapkan_filter(pd.DataFrame({"a": [1]}), {}))\n',
-    'import pandas as pd\n\ndef terapkan_filter(df, filter):\n    for k, v in filter.items():\n        df = df[df[k] == v]\n    return df.reset_index(drop=True)\n\nprint(terapkan_filter(pd.DataFrame({"a": [1]}), {}))\n',
-    'import pandas as pd\ndf = pd.DataFrame({"kota": ["A", "B", "A"], "produk": ["x", "x", "y"], "omzet": [10, 20, 5]})\nassert terapkan_filter(df, {"kota": "A"})["omzet"].tolist() == [10, 5]\nassert terapkan_filter(df, {"kota": "A", "produk": "y"})["omzet"].tolist() == [5]\nassert len(terapkan_filter(df, {})) == 3\nassert len(terapkan_filter(df, {"kota": "Z"})) == 0'),
+st.set_page_config(page_title="Dashboard Penjualan", layout="wide")
+st.title("Dashboard Penjualan Toko Online")
+st.caption("Data pesanan Januari-Juni 2024")
 
-  'k5-m7-b5': ART(
-    'Kamu mengenal alat pengembangan dashboard (Streamlit, Looker Studio, Power BI, Tableau) dan bisa memilih sesuai kebutuhan.',
-    `<h3>Memilih alat</h3>
-<ul><li><b>Streamlit / Dash</b> (Python): fleksibel, kode penuh, cocok untuk analis yang suka Python.</li><li><b>Looker Studio</b>: gratis, berbasis web, mudah terhubung ke Google Sheets dan BigQuery.</li><li><b>Power BI</b> dan <b>Tableau</b>: alat BI komersial yang kuat, banyak dipakai perusahaan, dengan antarmuka seret-dan-lepas.</li></ul>
-<p>Pertimbangkan: sumber data, kemampuan tim, anggaran, kebutuhan kustomisasi, dan siapa yang akan memelihara.</p>
-<pre class="run"><code>def pilih_alat(python_mahir, anggaran_nol):
-    if python_mahir:
-        return "Streamlit"
-    return "Looker Studio" if anggaran_nol else "Power BI"
-print(pilih_alat(True, False), pilih_alat(False, True), pilih_alat(False, False))</code></pre>`,
-    ['Streamlit atau Dash untuk dashboard berbasis kode Python.', 'Looker Studio gratis, Power BI dan Tableau adalah alat BI komersial.', 'Pilih menurut sumber data, kemampuan tim, anggaran, dan pemeliharaan.'],
-    '<p>Lengkapi <code>pilih_alat(python_mahir, anggaran_nol)</code> seperti contoh.</p>',
-    'def pilih_alat(python_mahir, anggaran_nol):\n    return None\n\nprint(pilih_alat(True, False))\n',
-    'def pilih_alat(python_mahir, anggaran_nol):\n    if python_mahir:\n        return "Streamlit"\n    return "Looker Studio" if anggaran_nol else "Power BI"\n\nprint(pilih_alat(True, False))\n',
-    'assert pilih_alat(True, False) == "Streamlit"\nassert pilih_alat(False, True) == "Looker Studio"\nassert pilih_alat(False, False) == "Power BI"'),
+df = pd.read_csv("pesanan.csv", parse_dates=["tanggal"])
+st.dataframe(df.head(20))
 
-  'k5-m7-b6': ART(
-    'Kamu mengenal kerangka dasar aplikasi dashboard Streamlit dan bisa membangkitkan kodenya.',
-    `<h3>Streamlit dasar</h3>
-<p>Streamlit mengubah skrip Python menjadi aplikasi web. Contoh kerangka (dijalankan di komputermu dengan <code>streamlit run app.py</code>; tidak tersedia di editor web ini):</p>
-<pre><code>import streamlit as st
-import pandas as pd
+bulanan = df.resample("MS", on="tanggal")["total"].sum()
+st.line_chart(bulanan)
+st.bar_chart(df.groupby("kota")["total"].sum())</code></pre>
+<p>Fungsi utama: <code>st.title</code>, <code>st.header</code>, <code>st.write</code>, <code>st.markdown</code>, <code>st.dataframe</code>, <code>st.line_chart</code>, <code>st.bar_chart</code>, <code>st.pyplot(fig)</code>.</p>
+<pre class="run"><code>${DATA_PY.pesanan}
+bulanan = pesanan.resample("MS", on="tanggal")["total"].sum()
+print(bulanan)      # data yang akan diberikan ke st.line_chart
+pesanan.to_csv("pesanan.csv", index=False)
+print("pesanan.csv siap dibaca app.py")</code></pre>`,
+    ringkasan: ['Streamlit mengubah skrip Python menjadi aplikasi web.', 'Skrip dijalankan ulang dari atas setiap interaksi.', 'Jalankan dengan streamlit run app.py.'],
+    tugas: '<p>Tulis fungsi <code>data_grafik_bulanan(df)</code> yang mengembalikan Series omzet per bulan (resample "MS") yang siap diberikan ke <code>st.line_chart</code>.</p>',
+    starter: 'def data_grafik_bulanan(df):\n    return df["total"]\n',
+    solution: 'def data_grafik_bulanan(df):\n    return df.resample("MS", on="tanggal")["total"].sum()\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"tanggal": pd.to_datetime(["2024-01-02", "2024-01-20", "2024-02-01"]), "total": [10, 5, 7]})\nassert data_grafik_bulanan(df).tolist() == [15, 7]',
+  }),
 
-st.title("Dashboard Penjualan")
-df = pd.read_csv("penjualan.csv")
-kota = st.selectbox("Kota", df["kota"].unique())
-data = df[df["kota"] == kota]
-st.metric("Omzet", f"Rp {data['omzet'].sum():,}")
-st.line_chart(data.set_index("tanggal")["omzet"])
-st.dataframe(data)</code></pre>
-<p>Setiap kali pengguna mengubah widget, skrip berjalan ulang dari atas. Gunakan <code>@st.cache_data</code> agar pemuatan data tidak diulang. Kita bisa membangkitkan kerangka seperti itu dengan kode biasa:</p>
-<pre class="run"><code>def kerangka(judul, kolom_filter):
-    return "\\n".join([
-        "import streamlit as st",
-        f'st.title("{judul}")',
-        f'pilihan = st.selectbox("{kolom_filter}", options)',
-    ])
-print(kerangka("Penjualan", "Kota"))</code></pre>`,
-    ['Streamlit mengubah skrip Python menjadi aplikasi web interaktif.', 'Skrip berjalan ulang dari atas setiap kali widget berubah.', 'Gunakan cache agar pemuatan data tidak diulang.'],
-    '<p>Tulis <code>kerangka(judul, kolom_filter)</code> yang mengembalikan teks tiga baris (dipisah baris baru): <code>import streamlit as st</code>, <code>st.title("JUDUL")</code>, dan <code>pilihan = st.selectbox("KOLOM", options)</code>.</p>',
-    'def kerangka(judul, kolom_filter):\n    return ""\n\nprint(kerangka("A", "B"))\n',
-    'def kerangka(judul, kolom_filter):\n    return "\\n".join(["import streamlit as st", f\'st.title("{judul}")\', f\'pilihan = st.selectbox("{kolom_filter}", options)\'])\n\nprint(kerangka("A", "B"))\n',
-    'assert kerangka("Penjualan", "Kota") == \'import streamlit as st\\nst.title("Penjualan")\\npilihan = st.selectbox("Kota", options)\''),
+  'k5-m7-b4': A({
+    judul: 'Widget dan Filter Interaktif di Streamlit',
+    tujuan: 'Kamu bisa menambahkan filter interaktif (multiselect, date_input, slider) dan menerapkannya ke data.',
+    isi: `<h3>Widget umum</h3>
+<table><thead><tr><th>Widget</th><th>Kegunaan</th></tr></thead><tbody>
+<tr><td><code>st.selectbox</code></td><td>pilih satu</td></tr><tr><td><code>st.multiselect</code></td><td>pilih banyak</td></tr>
+<tr><td><code>st.date_input</code></td><td>rentang tanggal</td></tr><tr><td><code>st.slider</code></td><td>rentang angka</td></tr>
+<tr><td><code>st.radio</code>, <code>st.checkbox</code></td><td>opsi sederhana</td></tr></tbody></table>
+<pre><code>with st.sidebar:
+    kota = st.multiselect("Kota", sorted(df["kota"].unique()), default=sorted(df["kota"].unique()))
+    awal, akhir = st.date_input("Periode", [df["tanggal"].min(), df["tanggal"].max()])
+    rating_min = st.slider("Rating minimal", 1, 5, 1)
+data = saring(df, kota, awal, akhir, rating_min)</code></pre>
+<p>Pisahkan logika penyaringan ke fungsi biasa (<code>saring</code>) agar bisa diuji tanpa Streamlit.</p>
+<pre class="run"><code>${DATA_PY.pesanan}
+def saring(df, kota, awal, akhir, rating_min):
+    m = df["kota"].isin(kota) & df["tanggal"].between(pd.Timestamp(awal), pd.Timestamp(akhir)) & (df["rating"] >= rating_min)
+    return df[m]
+h = saring(pesanan, ["Jakarta", "Bandung"], "2024-03-01", "2024-03-31", 4)
+print(len(h), h["total"].sum())</code></pre>`,
+    ringkasan: ['multiselect, date_input, dan slider adalah filter yang paling sering dipakai.', 'Letakkan filter di sidebar.', 'Pisahkan logika filter ke fungsi biasa agar bisa diuji.'],
+    tugas: '<p>Tulis fungsi <code>saring(df, kota, awal, akhir, rating_min)</code> seperti contoh: kota termasuk list, tanggal antara awal dan akhir (inklusif), dan rating minimal.</p>',
+    starter: 'import pandas as pd\n\ndef saring(df, kota, awal, akhir, rating_min):\n    return df\n',
+    solution: 'import pandas as pd\n\ndef saring(df, kota, awal, akhir, rating_min):\n    m = df["kota"].isin(kota) & df["tanggal"].between(pd.Timestamp(awal), pd.Timestamp(akhir)) & (df["rating"] >= rating_min)\n    return df[m]\n',
+    test: `${DATA_PY.pesanan}\nh = saring(pesanan, ["Jakarta"], "2024-02-01", "2024-02-29", 5)\nassert len(h) == len(pesanan[(pesanan.kota == "Jakarta") & (pesanan.tanggal.dt.month == 2) & (pesanan.rating == 5)])\nassert set(h["kota"]) <= {"Jakarta"}`,
+  }),
 
-  'k5-m7-b7': ART(
-    'Kamu memahami performa, pembaruan data, dan pemeliharaan dashboard, termasuk caching sederhana.',
-    `<h3>Menjaga dashboard tetap hidup</h3>
-<ul><li><b>Performa</b>: agregasi di sumber data (SQL), cache hasil yang mahal, batasi baris yang digambar.</li><li><b>Pembaruan</b>: jadwalkan segarkan data (harian, per jam) dan tampilkan "terakhir diperbarui".</li><li><b>Kualitas</b>: periksa otomatis (data kosong, nilai mustahil) agar dashboard tidak menampilkan angka salah.</li><li><b>Pemeliharaan</b>: dokumentasikan definisi metrik, pantau pemakaian, dan buang dashboard yang tak dipakai.</li></ul>
-<p>Cache sederhana: simpan hasil per masukan agar perhitungan mahal tidak diulang.</p>
-<pre class="run"><code>def cache_sederhana(f):
-    simpan = {}
-    def bungkus(x):
-        if x not in simpan:
-            simpan[x] = f(x)
-        return simpan[x]
-    return bungkus
+  'k5-m7-b5': A({
+    judul: 'Menampilkan KPI dan Grafik: st.metric, Kolom, dan Chart',
+    tujuan: 'Kamu bisa menampilkan kartu KPI dengan delta, menyusun kolom, dan menyisipkan grafik matplotlib atau bawaan Streamlit.',
+    isi: `<h3>Kartu KPI dan kolom</h3>
+<pre><code>c1, c2, c3, c4 = st.columns(4)
+c1.metric("Omzet", f"Rp{omzet/1e6:.1f} jt", f"{delta_omzet:+.1f}%")
+c2.metric("Pesanan", f"{n:,}", f"{delta_n:+.1f}%")
+c3.metric("AOV", f"Rp{aov:,.0f}")
+c4.metric("% Puas", f"{puas:.0%}")
 
-@cache_sederhana
-def mahal(x):
-    print("menghitung", x)
-    return x * x
-print(mahal(4), mahal(4))</code></pre>`,
-    ['Percepat dengan agregasi di sumber, cache, dan membatasi data yang digambar.', 'Jadwalkan pembaruan dan tampilkan waktu pembaruan terakhir.', 'Periksa kualitas otomatis dan dokumentasikan definisi metrik.'],
-    '<p>Tulis dekorator <code>cache_sederhana(f)</code> yang menyimpan hasil <code>f(x)</code> untuk setiap argumen <code>x</code> sehingga pemanggilan berulang dengan argumen sama tidak memanggil <code>f</code> lagi.</p>',
-    'def cache_sederhana(f):\n    return f\n\n@cache_sederhana\ndef kuadrat(x):\n    return x * x\n\nprint(kuadrat(3))\n',
-    'def cache_sederhana(f):\n    simpan = {}\n    def bungkus(x):\n        if x not in simpan:\n            simpan[x] = f(x)\n        return simpan[x]\n    return bungkus\n\n@cache_sederhana\ndef kuadrat(x):\n    return x * x\n\nprint(kuadrat(3))\n',
-    'panggilan = []\n@cache_sederhana\ndef f(x):\n    panggilan.append(x)\n    return x + 1\nassert f(1) == 2 and f(1) == 2 and f(2) == 3\nassert panggilan == [1, 2]'),
+kiri, kanan = st.columns([2, 1])
+kiri.line_chart(bulanan)
+fig, ax = plt.subplots(); ax.barh(per_kota.index, per_kota.values)
+kanan.pyplot(fig)
+
+tab1, tab2 = st.tabs(["Ringkasan", "Detail"])
+tab2.dataframe(data.sort_values("total", ascending=False).head(10))</code></pre>
+<p>Format angka agar mudah dibaca (jt, %, pemisah ribuan) dan gunakan delta untuk arah perubahan.</p>
+<pre class="run"><code>${DATA_PY.pesanan}
+def format_jt(x):
+    return f"Rp{x / 1e6:.1f} jt"
+bulan = pesanan["tanggal"].dt.to_period("M")
+ini = pesanan[bulan == bulan.max()]["total"].sum()
+lalu = pesanan[bulan == bulan.max() - 1]["total"].sum()
+print("Omzet", format_jt(ini), f"{100 * (ini - lalu) / lalu:+.1f}%")</code></pre>`,
+    ringkasan: ['st.metric menampilkan nilai KPI beserta delta.', 'st.columns dan st.tabs menyusun tata letak.', 'Format angka agar mudah dibaca.'],
+    tugas: '<p>Tulis fungsi <code>format_metric(nilai, lalu)</code> yang mengembalikan tuple <code>(teks_nilai, teks_delta)</code>: teks nilai <code>"Rp12.3 jt"</code> (1 desimal), delta <code>"+5.0%"</code> atau <code>"-3.2%"</code> (selalu dengan tanda).</p>',
+    starter: 'def format_metric(nilai, lalu):\n    return (str(nilai), "")\n',
+    solution: 'def format_metric(nilai, lalu):\n    return (f"Rp{nilai / 1e6:.1f} jt", f"{100 * (nilai - lalu) / lalu:+.1f}%")\n',
+    test: 'assert format_metric(12_300_000, 11_714_285.714285) == ("Rp12.3 jt", "+5.0%")\nassert format_metric(9_680_000, 10_000_000) == ("Rp9.7 jt", "-3.2%")',
+  }),
+
+  'k5-m7-b6': A({
+    judul: 'Caching dan Struktur Kode Aplikasi Streamlit',
+    tujuan: 'Kamu bisa mempercepat aplikasi dengan st.cache_data dan menyusun kode dashboard agar rapi dan mudah diuji.',
+    isi: `<h3>Caching</h3>
+<p>Karena skrip dijalankan ulang setiap interaksi, membaca CSV besar setiap kali akan lambat. <code>@st.cache_data</code> menyimpan hasil fungsi; pemanggilan berikutnya dengan argumen sama langsung memakai hasil tersimpan. Gunakan <code>ttl</code> agar data diperbarui berkala.</p>
+<pre><code>@st.cache_data(ttl=3600)
+def muat_data(path):
+    return pd.read_csv(path, parse_dates=["tanggal"])</code></pre>
+<h3>Struktur yang rapi</h3>
+<pre><code>dashboard/
+  app.py           # hanya tampilan: widget, kolom, grafik
+  olah.py          # fungsi murni: muat, saring, hitung_kpi
+  tests/test_olah.py
+  requirements.txt # pandas, streamlit, matplotlib
+  data/pesanan.csv</code></pre>
+<p>Dengan begini fungsi pengolahan bisa diuji dengan pytest tanpa menjalankan Streamlit.</p>
+<pre class="run"><code>import functools, time
+@functools.lru_cache(maxsize=None)        # prinsip yang sama dengan st.cache_data
+def muat_data_lambat(nama):
+    time.sleep(0.3)
+    return f"data dari {nama}"
+t = time.time(); muat_data_lambat("pesanan.csv"); pertama = time.time() - t
+t = time.time(); muat_data_lambat("pesanan.csv"); kedua = time.time() - t
+print("panggilan kedua jauh lebih cepat:", kedua < pertama / 10)</code></pre>`,
+    ringkasan: ['st.cache_data menyimpan hasil fungsi agar tidak dihitung ulang.', 'ttl memperbarui cache berkala.', 'Pisahkan tampilan (app.py) dan logika (olah.py) agar mudah diuji.'],
+    tugas: '<p>Tulis fungsi <code>hitung_kpi(df)</code> yang murni (tanpa Streamlit) dan mengembalikan dictionary <code>{"omzet": int, "pesanan": int, "aov": int dibulatkan}</code>.</p>',
+    starter: 'def hitung_kpi(df):\n    return {}\n',
+    solution: 'def hitung_kpi(df):\n    return {"omzet": int(df["total"].sum()), "pesanan": int(len(df)), "aov": int(round(df["total"].mean()))}\n',
+    test: 'import pandas as pd\nassert hitung_kpi(pd.DataFrame({"total": [100, 200, 301]})) == {"omzet": 601, "pesanan": 3, "aov": 200}',
+  }),
+
+  'k5-m7-b7': A({
+    judul: 'Deploy Dashboard ke Streamlit Community Cloud',
+    tujuan: 'Kamu bisa menyiapkan repositori dan men-deploy dashboard Streamlit agar bisa diakses orang lain.',
+    isi: `<h3>Langkah deploy</h3>
+<ol><li>Simpan proyek di repositori GitHub: <code>app.py</code>, <code>requirements.txt</code>, dan data (atau cara mengambilnya).</li>
+<li>Pastikan <code>requirements.txt</code> lengkap dengan versi: <code>pandas==2.2.2</code>, <code>streamlit==1.36.0</code>, <code>matplotlib==3.9.0</code>.</li>
+<li>Masuk ke share.streamlit.io dengan akun GitHub, pilih repositori, cabang, dan berkas <code>app.py</code>, lalu Deploy.</li>
+<li>Rahasia (kunci API, kata sandi basis data) diisi di menu <b>Secrets</b>, dibaca dengan <code>st.secrets["nama"]</code>, bukan ditulis di kode.</li>
+<li>Uji tautan publik, lalu cantumkan di README dan portofolio.</li></ol>
+<p>Perhatikan: data yang di-deploy publik bisa dilihat siapa pun; jangan sertakan data pribadi.</p>
+<pre class="run"><code>req = """pandas==2.2.2
+streamlit==1.36.0
+matplotlib==3.9.0"""
+wajib = {"pandas", "streamlit"}
+ada = {b.split("==")[0] for b in req.splitlines()}
+print("lengkap:", wajib <= ada, "| semua punya versi:", all("==" in b for b in req.splitlines()))</code></pre>`,
+    ringkasan: ['Deploy butuh repositori GitHub berisi app.py dan requirements.txt.', 'Rahasia disimpan di menu Secrets dan dibaca dengan st.secrets.', 'Jangan menyertakan data pribadi pada dashboard publik.'],
+    tugas: '<p>Tulis fungsi <code>siap_deploy(berkas, requirements)</code> yang mengembalikan list masalah: <code>"app.py tidak ada"</code> bila tidak ada di list berkas, <code>"requirements.txt tidak ada"</code> bila tidak ada, <code>"streamlit belum dicantumkan"</code> bila teks requirements tidak memuat baris berawalan streamlit, dan <code>".env ikut diunggah"</code> bila ada di list berkas.</p>',
+    starter: 'def siap_deploy(berkas, requirements):\n    return []\n',
+    solution: 'def siap_deploy(berkas, requirements):\n    masalah = []\n    if "app.py" not in berkas:\n        masalah.append("app.py tidak ada")\n    if "requirements.txt" not in berkas:\n        masalah.append("requirements.txt tidak ada")\n    if not any(b.strip().startswith("streamlit") for b in requirements.splitlines()):\n        masalah.append("streamlit belum dicantumkan")\n    if ".env" in berkas:\n        masalah.append(".env ikut diunggah")\n    return masalah\n',
+    test: 'assert siap_deploy(["app.py", "requirements.txt"], "pandas\\nstreamlit==1.36.0") == []\nassert siap_deploy(["app.py", ".env"], "pandas") == ["requirements.txt tidak ada", "streamlit belum dicantumkan", ".env ikut diunggah"]',
+  }),
 
   'k5-m7-b8': UJI('Pengembangan Dashboard', [
-    ['Pertanyaan pertama saat merancang dashboard adalah...', ['Warna apa yang dipakai', 'Siapa pemakainya dan keputusan apa yang diambil', 'Berapa banyak grafik', 'Alat apa yang paling mahal'], 1, 'Dashboard harus dirancang sesuai audiens dan keputusan mereka.'],
-    ['Kartu KPI yang baik menampilkan...', ['Hanya angka tanpa konteks', 'Nilai dan perbandingan dengan periode lalu atau target', 'Hanya warna', 'Banyak teks'], 1, 'Perbandingan memberi konteks pada angka.'],
-    ['Elemen terpenting sebaiknya diletakkan...', ['Di kanan bawah', 'Di kiri atas', 'Di tengah tersembunyi', 'Tidak ada aturan'], 1, 'Mata membaca dari kiri atas.'],
-    ['Filter pada dashboard bekerja dengan...', ['Menghapus data selamanya', 'Menyaring data lalu menghitung ulang metrik dan grafik', 'Mengubah tipe data', 'Mengacak data'], 1, 'Penyaringan bersifat sementara dan memengaruhi tampilan.'],
-    ['Streamlit adalah...', ['Alat BI drag-and-drop', 'Kerangka Python untuk membuat aplikasi web data', 'Basis data', 'Pustaka statistik'], 1, 'Streamlit mengubah skrip Python menjadi aplikasi web interaktif.'],
-    ['Alat dashboard gratis berbasis web dari Google adalah...', ['Tableau', 'Looker Studio', 'Power BI Premium', 'Excel'], 1, 'Looker Studio gratis dan terhubung baik dengan produk Google.'],
-    ['Caching berguna untuk...', ['Menambah data', 'Menghindari perhitungan mahal yang berulang', 'Mengubah warna', 'Menghapus filter'], 1, 'Hasil yang sudah dihitung disimpan sehingga dashboard lebih cepat.'],
-    ['Mengapa menampilkan "terakhir diperbarui" penting?', ['Hiasan', 'Agar pembaca tahu seberapa segar datanya', 'Mempercepat dashboard', 'Tidak penting'], 1, 'Kesegaran data memengaruhi kepercayaan pada angka.'],
-    ['Jumlah KPI utama yang disarankan pada satu dashboard adalah...', ['Sebanyak mungkin', 'Sedikit, sekitar lima sampai tujuh yang terkait tujuan', 'Tepat satu', 'Tidak ada'], 1, 'Terlalu banyak KPI mengaburkan pesan utama.'],
-    ['Pemeliharaan dashboard mencakup...', ['Membiarkannya tanpa dokumentasi', 'Dokumentasi definisi metrik, pemantauan pemakaian, dan pemeriksaan kualitas data', 'Menghapus semua filter', 'Menambah grafik tanpa henti'], 1, 'Dashboard yang tidak dirawat cepat kehilangan kepercayaan.'],
+    ['Dashboard untuk pimpinan sebaiknya berisi...', ['Ratusan tabel detail', 'Sedikit KPI utama dan tren', 'Kode Python', 'Data mentah'], 1, 'Pimpinan butuh gambaran ringkas untuk keputusan.'],
+    ['KPI sebaiknya ditampilkan bersama...', ['Warna acak', 'Pembanding seperti periode lalu atau target', 'Logo', 'Kode SQL'], 1, 'Pembanding menunjukkan naik atau turun.'],
+    ['Perintah untuk menjalankan aplikasi Streamlit adalah...', ['python app.py', 'streamlit run app.py', 'pip run app', 'st.start()'], 1, 'Streamlit menjalankan server lokal untuk skrip itu.'],
+    ['Setiap kali pengguna mengubah widget, Streamlit...', ['Tidak melakukan apa-apa', 'Menjalankan ulang skrip dari atas', 'Menutup aplikasi', 'Menghapus cache'], 1, 'Model eksekusi Streamlit adalah rerun penuh.'],
+    ['Widget untuk memilih beberapa kota sekaligus adalah...', ['st.selectbox', 'st.multiselect', 'st.slider', 'st.metric'], 1, 'multiselect memungkinkan banyak pilihan.'],
+    ['Fungsi Streamlit untuk kartu KPI dengan perubahan adalah...', ['st.title', 'st.metric', 'st.write', 'st.columns'], 1, 'st.metric menampilkan nilai dan delta.'],
+    ['@st.cache_data berguna untuk...', ['Menyimpan hasil fungsi agar tidak dihitung ulang', 'Mengenkripsi data', 'Mengubah tema', 'Menghapus data'], 0, 'Data besar tidak dibaca ulang setiap interaksi.'],
+    ['Kata sandi basis data pada aplikasi Streamlit yang di-deploy sebaiknya disimpan di...', ['app.py', 'README', 'Menu Secrets dan dibaca dengan st.secrets', 'Nama berkas'], 2, 'Rahasia tidak boleh masuk repositori.'],
   ]),
 });

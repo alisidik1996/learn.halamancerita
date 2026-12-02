@@ -64,6 +64,21 @@ toko = pd.DataFrame({
     "harga": [25000, 15000, 25000, 18000, 15000, 25000, 25000, 18000, 25000, 15000, 18000, 25000],
 })
 toko["omzet"] = toko["jumlah"] * toko["harga"]`,
+  // Kelas 5: pesanan toko online (dibuat acak dengan seed tetap agar hasilnya selalu sama).
+  pesanan: `import numpy as np
+import pandas as pd
+rng = np.random.default_rng(42)
+n = 400
+pesanan = pd.DataFrame({
+    "id_pesanan": np.arange(1001, 1001 + n),
+    "tanggal": pd.to_datetime("2024-01-01") + pd.to_timedelta(rng.integers(0, 182, n), unit="D"),
+    "kota": rng.choice(["Jakarta", "Bandung", "Surabaya", "Medan", "Makassar"], n, p=[0.35, 0.2, 0.2, 0.15, 0.1]),
+    "kategori": rng.choice(["Elektronik", "Fashion", "Rumah", "Kecantikan"], n, p=[0.25, 0.35, 0.2, 0.2]),
+    "jumlah": rng.integers(1, 6, n),
+    "harga": rng.choice([25_000, 50_000, 75_000, 150_000, 300_000], n),
+    "rating": rng.choice([1, 2, 3, 4, 5], n, p=[0.05, 0.05, 0.15, 0.35, 0.4]),
+})
+pesanan["total"] = pesanan["jumlah"] * pesanan["harga"]`,
 };
 // Posisi jawaban benar diputar secara deterministik per soal supaya tidak menumpuk di satu pilihan (urutan opsi tetap, hanya diputar).
 const putarOpsi = (quiz) => quiz.map((s, i) => {

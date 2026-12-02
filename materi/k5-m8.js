@@ -1,100 +1,61 @@
-// Kelas 5 (Analisis Data), Modul 8: Penutup dan Modul 9: Proyek Akhir.
+// Kelas 5 Analisis Data, Modul 8: Penutup (1 artikel + 1 ujian) dan Modul 9: Proyek Akhir (1 submission).
 Object.assign(window.MATERI, {
-  'k5-m8-b1': ART(
-    'Kamu bisa menjalankan analisis data utuh dari data mentah yang kotor sampai ringkasan temuan, dan merencanakan langkah belajar berikutnya.',
-    `<h3>Studi kasus penutup: laporan penjualan Kedai</h3>
-<p>Pemilik kedai punya catatan penjualan Mei dan Juni yang kotor: nama produk tidak konsisten, harga berupa teks "Rp 18.000", ada baris ganda, dan ada baris tanpa jumlah. Ia bertanya: <i>berapa omzetnya, produk apa terlaris, dan bulan mana lebih baik?</i> Kita lewati enam tahap: ask, prepare, process, analyze, share, act.</p>
-<h3>Tahap process: membersihkan</h3>
-<pre class="run"><code>import io
-import pandas as pd
+  'k5-m8-b1': A({
+    judul: 'Rangkuman Kelas Analisis Data dan Langkah Berikutnya',
+    tujuan: 'Kamu bisa merangkum alur analisis data dari pertanyaan sampai dashboard dan merencanakan pengembangan berikutnya.',
+    isi: `<h3>Alur yang sudah dikuasai</h3>
+<table><thead><tr><th>Tahap</th><th>Teknik</th></tr></thead><tbody>
+<tr><td>Pertanyaan</td><td>jenis analisis, proses Ask-Act, KPI, pertanyaan SMART</td></tr>
+<tr><td>Statistik deskriptif</td><td>pemusatan, sebaran, persentil, bentuk, korelasi, ringkasan per kelompok</td></tr>
+<tr><td>Pertimbangan data</td><td>kualitas, bias, ROCCC, privasi UU PDP, keamanan, etika</td></tr>
+<tr><td>Wrangling</td><td>merge, assessing, missing, duplikat, tipe, reshape, transformasi</td></tr>
+<tr><td>EDA</td><td>univariat, bivariat, multivariat, deret waktu, insight</td></tr>
+<tr><td>Visualisasi</td><td>prinsip, memilih grafik, matplotlib, seaborn, storytelling</td></tr>
+<tr><td>Dashboard</td><td>KPI, tata letak, Streamlit, filter, caching, deploy</td></tr></tbody></table>
+<h3>Berikutnya</h3>
+<ul><li>Statistik inferensial dan A/B testing (Kelas 6).</li><li>SQL lanjutan dan alat BI (Looker Studio, Power BI, Metabase).</li><li>Proyek penerapan dari ujung ke ujung (Kelas 7).</li></ul>
+<pre class="run"><code>${DATA_PY.pesanan}
+ringkas = pesanan.groupby("kota").agg(omzet=("total", "sum"), puas=("rating", lambda r: (r >= 4).mean()))
+ringkas["omzet_jt"] = (ringkas["omzet"] / 1e6).round(1)
+print(ringkas[["omzet_jt", "puas"]].round(2).sort_values("omzet_jt", ascending=False))</code></pre>`,
+    ringkasan: ['Analisis data: pertanyaan, statistik, kualitas, wrangling, EDA, visualisasi, dashboard.', 'Setiap tahap punya alat dan praktik baik yang jelas.', 'Lanjutkan ke statistik inferensial dan proyek penerapan.'],
+    tugas: '<p>Tulis fungsi <code>laporan_kota(df)</code> yang mengembalikan list kalimat <code>"KOTA: Rp X jt"</code> untuk setiap kota diurutkan dari omzet terbesar, dengan X omzet dalam juta 1 desimal.</p>',
+    starter: 'def laporan_kota(df):\n    return []\n',
+    solution: 'def laporan_kota(df):\n    s = df.groupby("kota")["total"].sum().sort_values(ascending=False)\n    return [f"{k}: Rp {v / 1e6:.1f} jt" for k, v in s.items()]\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"kota": ["A", "B", "A"], "total": [1_000_000, 3_500_000, 500_000]})\nassert laporan_kota(df) == ["B: Rp 3.5 jt", "A: Rp 1.5 jt"]',
+  }),
 
-CSV = """tanggal,produk,kota,jumlah,harga
-2024-05-01,kopi ,Bandung,3,Rp 18.000
-2024-05-01,Teh,Jakarta,2,Rp 15.000
-2024-05-02,Kopi,Jakarta,5,Rp 18.000
-2024-05-02,Kopi,Jakarta,5,Rp 18.000
-2024-06-03,Roti,Bandung,,Rp 20.000
-2024-06-04,Roti,Bandung,4,Rp 20.000
-2024-06-05,teh,Bandung,7,Rp 15.000
-"""
-df = pd.read_csv(io.StringIO(CSV))
-df["produk"] = df["produk"].str.strip().str.title()
-df["harga"] = pd.to_numeric(df["harga"].str.replace(r"\\D", "", regex=True))
-df["tanggal"] = pd.to_datetime(df["tanggal"])
-df = df.dropna(subset=["jumlah"]).drop_duplicates()
-df["jumlah"] = df["jumlah"].astype(int)
-df["omzet"] = df["jumlah"] * df["harga"]
-print(len(df), "baris valid dari 7")
-print(df[["tanggal", "produk", "jumlah", "omzet"]])</code></pre>
-<h3>Tahap analyze: menjawab pertanyaan</h3>
-<pre class="run"><code>import io
-import pandas as pd
-
-CSV = """tanggal,produk,kota,jumlah,harga
-2024-05-01,kopi ,Bandung,3,Rp 18.000
-2024-05-01,Teh,Jakarta,2,Rp 15.000
-2024-05-02,Kopi,Jakarta,5,Rp 18.000
-2024-05-02,Kopi,Jakarta,5,Rp 18.000
-2024-06-03,Roti,Bandung,,Rp 20.000
-2024-06-04,Roti,Bandung,4,Rp 20.000
-2024-06-05,teh,Bandung,7,Rp 15.000
-"""
-df = pd.read_csv(io.StringIO(CSV))
-df["produk"] = df["produk"].str.strip().str.title()
-df["harga"] = pd.to_numeric(df["harga"].str.replace(r"\\D", "", regex=True))
-df = df.dropna(subset=["jumlah"]).drop_duplicates()
-df["omzet"] = df["jumlah"] * df["harga"]
-bulan = pd.to_datetime(df["tanggal"]).dt.strftime("%Y-%m")
-print("Omzet:", int(df["omzet"].sum()))
-print("Terlaris:", df.groupby("produk")["jumlah"].sum().idxmax())
-print(df.groupby(bulan)["omzet"].sum().to_dict())</code></pre>
-<h3>Tahap share dan act</h3>
-<p>Sampaikan hasil dalam kalimat yang jelas: "Omzet Mei-Juni Rp 359.000 dari 5 transaksi valid. Teh adalah produk terlaris (9 cangkir). Juni (Rp 185.000) mengungguli Mei (Rp 174.000)." Sertakan catatan: satu baris ganda dan satu baris tanpa jumlah dibuang. Rekomendasi: pastikan input kasir mewajibkan jumlah, dan pertimbangkan promosi teh karena permintaannya naik.</p>
-<h3>Kebiasaan analis yang baik</h3>
-<ul><li>Tulis setiap langkah dalam kode agar bisa diulang.</li><li>Catat keputusan pembersihan dan alasannya.</li><li>Periksa kewajaran hasil dengan hitungan manual pada sampel kecil.</li><li>Sampaikan keterbatasan: data hanya dua bulan dan satu kedai.</li></ul>
-<h3>Langkah berikutnya</h3>
-<ul><li><b>Matematika untuk Data Science</b>: probabilitas dan statistik inferensial untuk menguji dugaan.</li><li><b>Machine Learning untuk Pemula</b>: dari menjelaskan data ke memprediksi.</li><li><b>Penerapan Data Science</b>: proyek dan dashboard skala nyata.</li><li><b>SQL</b>: mengambil data langsung dari basis data perusahaan.</li></ul>`,
-    ['Analisis utuh melewati ask, prepare, process, analyze, share, dan act.', 'Bersihkan data secara terdokumentasi, jawab pertanyaan dengan agregasi, dan sampaikan temuan beserta keterbatasannya.', 'Langkah berikutnya: statistik inferensial, machine learning, penerapan data science, dan SQL.'],
-    '<p>Tulis <code>analisis_lengkap(teks_csv)</code> untuk CSV berkolom <code>tanggal,produk,kota,jumlah,harga</code> (harga bertuliskan seperti <code>Rp 18.000</code>). Bersihkan seperti contoh (rapikan produk dengan <code>strip().title()</code>, ubah harga ke angka, buang baris yang <code>jumlah</code>-nya kosong, buang baris duplikat setelah dirapikan) lalu kembalikan dictionary: <code>baris_valid</code>, <code>omzet</code> (int), <code>terlaris</code> (produk dengan total jumlah terbanyak), dan <code>bulan_terbaik</code> (<code>YYYY-MM</code> dengan omzet terbesar).</p>',
-    'import io\nimport pandas as pd\n\ndef analisis_lengkap(teks_csv):\n    return {"baris_valid": 0, "omzet": 0, "terlaris": None, "bulan_terbaik": None}\n\nprint(analisis_lengkap("tanggal,produk,kota,jumlah,harga\\n"))\n',
-    'import io\nimport pandas as pd\n\ndef analisis_lengkap(teks_csv):\n    df = pd.read_csv(io.StringIO(teks_csv))\n    df["produk"] = df["produk"].str.strip().str.title()\n    df["harga"] = pd.to_numeric(df["harga"].astype(str).str.replace(r"\\D", "", regex=True))\n    df = df.dropna(subset=["jumlah"]).drop_duplicates()\n    df["omzet"] = df["jumlah"].astype(int) * df["harga"]\n    if df.empty:\n        return {"baris_valid": 0, "omzet": 0, "terlaris": None, "bulan_terbaik": None}\n    bulan = pd.to_datetime(df["tanggal"]).dt.strftime("%Y-%m")\n    return {\n        "baris_valid": int(len(df)),\n        "omzet": int(df["omzet"].sum()),\n        "terlaris": df.groupby("produk")["jumlah"].sum().idxmax(),\n        "bulan_terbaik": df.groupby(bulan)["omzet"].sum().idxmax(),\n    }\n\nprint(analisis_lengkap("tanggal,produk,kota,jumlah,harga\\n"))\n',
-    'csv = "tanggal,produk,kota,jumlah,harga\\n2024-05-01,kopi ,Bandung,3,Rp 18.000\\n2024-05-01,Teh,Jakarta,2,Rp 15.000\\n2024-05-02,Kopi,Jakarta,5,Rp 18.000\\n2024-05-02,Kopi,Jakarta,5,Rp 18.000\\n2024-06-03,Roti,Bandung,,Rp 20.000\\n2024-06-04,Roti,Bandung,4,Rp 20.000\\n2024-06-05,teh,Bandung,7,Rp 15.000\\n"\nassert analisis_lengkap(csv) == {"baris_valid": 5, "omzet": 359000, "terlaris": "Teh", "bulan_terbaik": "2024-06"}\nk = analisis_lengkap("tanggal,produk,kota,jumlah,harga\\n")\nassert k == {"baris_valid": 0, "omzet": 0, "terlaris": None, "bulan_terbaik": None}'),
-
-  'k5-m8-b2': UJI('akhir Belajar Fundamental Analisis Data', [
-    ['Urutan tahap analisis data yang benar adalah...', ['Analyze, ask, process', 'Ask, prepare, process, analyze, share, act', 'Share, ask, act', 'Process, share, ask'], 1, 'Mulai dari pertanyaan, siapkan dan olah data, analisis, sampaikan, lalu tindak lanjuti.'],
-    ['Ukuran pemusatan yang paling tepat untuk data gaji yang sangat miring adalah...', ['Mean', 'Median', 'Maksimum', 'Rentang'], 1, 'Median tidak terpengaruh nilai ekstrem.'],
-    ['Untuk membuang baris ganda yang berbeda penulisan, langkah yang benar adalah...', ['drop_duplicates langsung', 'Seragamkan penulisan dulu lalu drop_duplicates', 'Hapus kolom', 'Urutkan data'], 1, 'Penulisan harus seragam agar duplikat terdeteksi.'],
-    ['pd.to_numeric(..., errors="coerce") menghasilkan...', ['Error bila tidak valid', 'NaN untuk nilai tidak valid', 'Nol', 'Teks asli'], 1, 'Nilai yang gagal dikonversi menjadi NaN.'],
-    ['Untuk menggabungkan pesanan dengan data pelanggan dan mempertahankan semua pesanan, gunakan...', ['merge how="left" dengan pesanan di kiri', 'concat axis=1', 'merge how="inner" saja', 'drop'], 0, 'Left merge menjaga semua baris tabel kiri.'],
-    ['Matriks korelasi yang tinggi antar dua kolom menunjukkan...', ['Sebab-akibat pasti', 'Hubungan linear yang kuat, belum tentu sebab-akibat', 'Data salah', 'Nilai kosong'], 1, 'Korelasi tidak membuktikan sebab-akibat.'],
-    ['Grafik yang tepat untuk tren penjualan per bulan adalah...', ['Pie', 'Garis', 'Heatmap', 'Boxplot'], 1, 'Garis menampilkan perubahan dari waktu ke waktu.'],
-    ['Sumbu grafik batang yang tidak mulai dari nol...', ['Membuat grafik lebih jujur', 'Dapat melebih-lebihkan selisih', 'Tidak berpengaruh', 'Wajib dilakukan'], 1, 'Tinggi batang tidak lagi sebanding dengan nilainya.'],
-    ['Kartu KPI yang baik menampilkan...', ['Hanya angka', 'Nilai dan pembanding dengan periode lalu atau target', 'Hanya warna', 'Kode program'], 1, 'Pembanding memberi makna pada angka.'],
-    ['Insight yang baik mencakup...', ['Hanya temuan mentah', 'Temuan, besarnya, penyebab yang mungkin, dan saran tindakan', 'Hanya grafik', 'Hanya kode'], 1, 'Insight mengarahkan pada keputusan yang dapat ditindaklanjuti.'],
+  'k5-m8-b2': UJI('Penutup Kelas Fundamental Analisis Data', [
+    ['Ukuran pemusatan yang paling tepat untuk total belanja yang sangat miring adalah...', ['Mean', 'Median', 'Range', 'Varians'], 1, 'Median tidak terpengaruh nilai ekstrem.'],
+    ['Data survei yang hanya diisi pengguna setia rawan...', ['Bias sampel', 'Duplikat', 'Overfitting', 'Kebocoran data'], 0, 'Sampel tidak mewakili seluruh pelanggan.'],
+    ['Fungsi pandas untuk menggabungkan pesanan dengan data pelanggan adalah...', ['concat', 'merge', 'melt', 'resample'], 1, 'merge menggabungkan berdasarkan kunci.'],
+    ['Grafik untuk hubungan dua variabel numerik adalah...', ['Pie', 'Scatter', 'Batang bertumpuk', 'Kartu KPI'], 1, 'Scatter memperlihatkan pola hubungan.'],
+    ['Streamlit menjalankan ulang skrip ketika...', ['Pengguna berinteraksi dengan widget', 'Setiap jam saja', 'Tidak pernah', 'Saat komputer mati'], 0, 'Itu sebabnya caching penting.'],
+    ['Rekomendasi yang baik bersifat...', ['Umum dan samar', 'Spesifik, terukur, dan punya pemilik', 'Tanpa data', 'Hanya grafik'], 1, 'Rekomendasi harus bisa ditindaklanjuti dan diukur.'],
   ]),
 
-  'k5-m9-b1': PROYEK({
-    ringkas: 'Melakukan analisis data utuh pada dataset pilihanmu dan menyampaikannya dalam laporan serta dashboard sederhana.',
-    tugas: `<p>Pilih satu dataset tabular nyata (Kaggle, data.go.id, BPS, atau data milikmu sendiri) berukuran minimal 1.000 baris dan 8 kolom, dengan kombinasi kolom numerik, kategori, dan tanggal. Lakukan analisis lengkap untuk menjawab 3 sampai 5 pertanyaan bisnis yang kamu rumuskan sendiri. Hasil akhir: notebook analisis, minimal lima visualisasi, ringkasan eksekutif satu halaman, dan dashboard sederhana (Streamlit, Looker Studio, atau gambar panel matplotlib).</p>`,
+  'k5-m9-b1': P({
+    judul: 'Proyek Akhir: Analisis Data dan Dashboard Interaktif',
+    ringkas: 'Analisis sebuah dataset nyata dari pertanyaan sampai rekomendasi, lalu sajikan dalam dashboard Streamlit yang di-deploy.',
+    tugas: `<p>Pilih dataset publik dengan minimal 5.000 baris dan beberapa tabel atau kolom kategori, waktu, dan angka (misalnya Brazilian E-Commerce Public Dataset, data penjualan ritel, data transportasi, atau data dari data.go.id). Jawab minimal tiga pertanyaan bisnis dengan analisis yang jujur, lalu bangun dashboard interaktif yang memudahkan orang lain menelusuri jawabanmu.</p>`,
     langkah: [
-      'Rumuskan konteks, audiens, dan 3 sampai 5 pertanyaan bisnis yang spesifik.',
-      'Muat data, periksa struktur dan kualitasnya, dan buat data dictionary.',
-      'Bersihkan data (nilai kosong, duplikat, tipe, pencilan, konsistensi) dan catat setiap keputusan beserta alasannya.',
-      'Lakukan EDA: univariat, bivariat, dan multivariat, termasuk tren waktu atau segmentasi.',
-      'Jawab tiap pertanyaan dengan agregasi dan statistik yang tepat.',
-      'Buat minimal lima visualisasi yang jujur (judul berisi temuan, label, satuan, dan sumbu yang benar).',
-      'Susun dashboard sederhana berisi KPI utama dan 2 sampai 4 grafik dengan satu filter.',
-      'Tulis ringkasan eksekutif: temuan utama, rekomendasi, dan keterbatasan, lalu unggah semuanya ke GitHub dengan README.',
+      'Tulis tiga pertanyaan bisnis SMART dan KPI yang akan menjawabnya.',
+      'Gathering: muat dan gabungkan tabel; dokumentasikan sumber dan nilai kredibilitasnya (ROCCC).',
+      'Assessing dan cleaning: catat masalah kualitas, tangani nilai kosong, duplikat, tipe, dan nilai tidak konsisten; jaga privasi bila ada data pribadi.',
+      'EDA: analisis univariat, bivariat, multivariat, dan deret waktu yang relevan dengan pertanyaan.',
+      'Buat visualisasi penjelas untuk setiap pertanyaan dengan judul yang menyatakan pesan.',
+      'Tulis kesimpulan per pertanyaan beserta rekomendasi yang spesifik dan batasan analisis.',
+      'Bangun dashboard Streamlit: kartu KPI dengan delta, tren, perbandingan segmen, tabel detail, dan filter di sidebar; pakai st.cache_data.',
+      'Deploy ke Streamlit Community Cloud, lalu tulis README berisi tujuan, cara menjalankan, tautan dashboard, dan ringkasan temuan.',
     ],
     kriteria: [
-      'Pertanyaan bisnis spesifik dan terjawab dengan bukti dari data.',
-      'Pembersihan data terdokumentasi dan masuk akal, dengan data dictionary.',
-      'EDA mencakup univariat, bivariat, dan setidaknya satu analisis tren atau segmen.',
-      'Minimal lima visualisasi yang jujur dan mudah dibaca, tanpa grafik menyesatkan.',
-      'Dashboard menampilkan KPI dengan pembanding dan memiliki setidaknya satu filter atau pembagian yang bermakna.',
-      'Ringkasan eksekutif jelas, berisi rekomendasi dan keterbatasan, dan proyek dapat dijalankan ulang.',
+      'Pertanyaan bisnis jelas dan setiap pertanyaan terjawab dengan bukti data.',
+      'Proses wrangling terdokumentasi dan bisa dijalankan ulang.',
+      'EDA dan visualisasi tepat jenisnya, berjudul pesan, dan tidak menyesatkan.',
+      'Kesimpulan menyertakan pembanding, batasan, dan rekomendasi yang bisa ditindaklanjuti.',
+      'Dashboard berjalan, punya filter yang bekerja, KPI dengan pembanding, dan sudah di-deploy.',
+      'Repositori rapi: notebook, app.py, requirements.txt, README; tanpa data pribadi atau rahasia.',
     ],
-    contoh: `<p>Bentuk keluaran yang diharapkan (bukan jawaban jadi):</p>
-<ul><li><b>README.md</b>: tujuan, sumber data, pertanyaan bisnis, ringkasan temuan, dan cara menjalankan.</li><li><b>analisis.ipynb</b>: bagian pembersihan, EDA, jawaban per pertanyaan, dan visualisasi.</li><li><b>dashboard</b>: tangkapan layar atau berkas aplikasi dengan KPI, grafik, dan filter.</li><li><b>ringkasan_eksekutif.md</b>: satu halaman berisi 3 temuan utama, rekomendasi, dan keterbatasan.</li></ul>`,
+    contoh: `<p>Contoh ringkasan: "Omzet Januari-Agustus naik 18%, didorong kategori Rumah (+42%). Kota Medan punya waktu kirim rata-rata 2 hari lebih lama dan rating 0.6 poin lebih rendah. Rekomendasi: uji mitra logistik regional di Medan selama 6 pekan dengan target rating 4.2." Dashboard menampilkan empat KPI, tren omzet per bulan, omzet per kategori, peta rating per kota, dan filter periode, kota, serta kategori. Angka ini ilustrasi; hasilmu bergantung pada datamu.</p>`,
   }),
 });

@@ -1,113 +1,157 @@
-// Kelas 5 (Analisis Data), Modul 1: Dasar-Dasar Analisis Data (6 artikel + 1 ujian).
+// Kelas 5 Analisis Data, Modul 1: Dasar-Dasar Analisis Data.
+// Urutan: jenis analisis -> proses analisis -> pertanyaan & KPI -> jenis data -> populasi & sampel -> pola berpikir analitis -> ujian.
 Object.assign(window.MATERI, {
-  'k5-m1-b1': ART(
-    'Kamu bisa membedakan empat jenis analisis data (deskriptif, diagnostik, prediktif, preskriptif) dan menentukan jenis untuk sebuah pertanyaan.',
-    `<h3>Empat jenis analisis</h3>
-<ul><li><b>Deskriptif</b>: apa yang terjadi? (omzet bulan lalu)</li><li><b>Diagnostik</b>: mengapa terjadi? (omzet turun karena promo berakhir)</li><li><b>Prediktif</b>: apa yang akan terjadi? (perkiraan omzet bulan depan)</li><li><b>Preskriptif</b>: apa yang sebaiknya dilakukan? (berapa stok optimal)</li></ul>
-<p>Mayoritas pekerjaan analis sehari-hari berada di deskriptif dan diagnostik. Kita fokus di sana, dan menyentuh prediktif di kelas ML.</p>
-<pre class="run"><code>def jenis(pertanyaan):
-    p = pertanyaan.lower()
-    for kata, nama in [("sebaiknya", "preskriptif"), ("akan", "prediktif"), ("mengapa", "diagnostik")]:
-        if kata in p:
-            return nama
-    return "deskriptif"
-print(jenis("Mengapa penjualan turun?"))</code></pre>`,
-    ['Empat jenis analisis: deskriptif, diagnostik, prediktif, preskriptif.', 'Sebagian besar pekerjaan analis berada di deskriptif dan diagnostik.', 'Tentukan jenis analisis dari pertanyaan yang diajukan.'],
-    '<p>Tulis <code>jenis(pertanyaan)</code> seperti contoh: mengandung <code>"sebaiknya"</code> adalah preskriptif, <code>"akan"</code> prediktif, <code>"mengapa"</code> diagnostik, selain itu deskriptif (urutan pemeriksaan sesuai).</p>',
-    'def jenis(pertanyaan):\n    return None\n\nprint(jenis("Berapa omzet kemarin?"))\n',
-    'def jenis(pertanyaan):\n    p = pertanyaan.lower()\n    for kata, nama in [("sebaiknya", "preskriptif"), ("akan", "prediktif"), ("mengapa", "diagnostik")]:\n        if kata in p:\n            return nama\n    return "deskriptif"\n\nprint(jenis("Berapa omzet kemarin?"))\n',
-    'assert jenis("Berapa omzet kemarin?") == "deskriptif"\nassert jenis("Mengapa penjualan turun?") == "diagnostik"\nassert jenis("Berapa penjualan akan naik?") == "prediktif"\nassert jenis("Stok sebaiknya berapa?") == "preskriptif"'),
+  'k5-m1-b1': A({
+    judul: 'Apa Itu Analisis Data dan Empat Jenisnya',
+    tujuan: 'Kamu bisa menjelaskan analisis data dan membedakan analisis deskriptif, diagnostik, prediktif, dan preskriptif.',
+    isi: `<h3>Analisis data</h3>
+<p>Analisis data adalah proses memeriksa, membersihkan, mengubah, dan memodelkan data untuk menemukan informasi yang berguna, menarik kesimpulan, dan mendukung keputusan.</p>
+<table><thead><tr><th>Jenis</th><th>Pertanyaan</th><th>Contoh</th></tr></thead><tbody>
+<tr><td>Deskriptif</td><td>Apa yang terjadi?</td><td>omzet Juni Rp120 juta</td></tr>
+<tr><td>Diagnostik</td><td>Mengapa terjadi?</td><td>omzet turun karena pesanan Elektronik di Medan anjlok</td></tr>
+<tr><td>Prediktif</td><td>Apa yang akan terjadi?</td><td>perkiraan omzet Juli</td></tr>
+<tr><td>Preskriptif</td><td>Apa yang sebaiknya dilakukan?</td><td>berapa diskon optimal untuk menaikkan pesanan</td></tr></tbody></table>
+<p>Kelas ini berfokus pada analisis deskriptif dan diagnostik, fondasi yang dibutuhkan sebelum prediksi.</p>
+<pre class="run"><code>${DATA_PY.pesanan}
+bulanan = pesanan.groupby(pesanan["tanggal"].dt.month)["total"].sum()
+print("deskriptif:\\n", bulanan)
+bulan_min = bulanan.idxmin()
+print("diagnostik, bulan terendah per kategori:\\n", pesanan[pesanan["tanggal"].dt.month == bulan_min].groupby("kategori")["total"].sum())</code></pre>`,
+    ringkasan: ['Analisis data mengubah data menjadi informasi untuk keputusan.', 'Deskriptif dan diagnostik menjelaskan apa dan mengapa.', 'Prediktif dan preskriptif menjawab apa yang akan terjadi dan apa yang harus dilakukan.'],
+    tugas: '<p>Tulis fungsi <code>jenis_analisis(pertanyaan)</code>: <code>"preskriptif"</code> bila mengandung "sebaiknya", <code>"prediktif"</code> bila mengandung "akan", <code>"diagnostik"</code> bila diawali "Mengapa", selain itu <code>"deskriptif"</code>.</p>',
+    starter: 'def jenis_analisis(pertanyaan):\n    return "deskriptif"\n',
+    solution: 'def jenis_analisis(pertanyaan):\n    if "sebaiknya" in pertanyaan:\n        return "preskriptif"\n    if "akan" in pertanyaan:\n        return "prediktif"\n    if pertanyaan.startswith("Mengapa"):\n        return "diagnostik"\n    return "deskriptif"\n',
+    test: 'assert jenis_analisis("Mengapa omzet turun?") == "diagnostik" and jenis_analisis("Berapa omzet yang akan dicapai?") == "prediktif"\nassert jenis_analisis("Diskon berapa yang sebaiknya diberikan?") == "preskriptif" and jenis_analisis("Berapa omzet Juni?") == "deskriptif"',
+  }),
 
-  'k5-m1-b2': ART(
-    'Kamu bisa menerjemahkan pertanyaan bisnis menjadi metrik atau KPI yang dapat dihitung.',
-    `<h3>Dari pertanyaan ke metrik</h3>
-<p>"Apakah tokoku bagus?" terlalu kabur. Ubah menjadi metrik: omzet per hari, rata-rata nilai transaksi, jumlah pelanggan unik, tingkat pembelian ulang. <b>KPI</b> adalah metrik yang terkait langsung dengan tujuan bisnis. Metrik yang baik spesifik, terukur, dan punya definisi tunggal yang disepakati.</p>
-<pre class="run"><code>import pandas as pd
-df = pd.DataFrame({"pelanggan": ["a", "b", "a", "c", "a"], "nilai": [100, 150, 120, 90, 80]})
-print("omzet:", df["nilai"].sum())
-print("rata transaksi:", df["nilai"].mean())
-print("pelanggan unik:", df["pelanggan"].nunique())</code></pre>`,
-    ['Ubah pertanyaan kabur menjadi metrik yang dapat dihitung.', 'KPI adalah metrik yang terkait langsung dengan tujuan bisnis.', 'Definisi metrik harus spesifik dan disepakati bersama.'],
-    '<p>Tulis <code>hitung_kpi(df)</code> yang menerima DataFrame berkolom <code>pelanggan</code> dan <code>nilai</code>, dan mengembalikan dictionary <code>omzet</code>, <code>rata_transaksi</code> (2 desimal), <code>pelanggan_unik</code>, dan <code>pembelian_ulang</code> (jumlah pelanggan yang muncul lebih dari satu kali).</p>',
-    'import pandas as pd\n\ndef hitung_kpi(df):\n    return {}\n\nprint(hitung_kpi(pd.DataFrame({"pelanggan": ["a"], "nilai": [1]})))\n',
-    'import pandas as pd\n\ndef hitung_kpi(df):\n    hitung = df["pelanggan"].value_counts()\n    return {"omzet": int(df["nilai"].sum()), "rata_transaksi": round(float(df["nilai"].mean()), 2), "pelanggan_unik": int(df["pelanggan"].nunique()), "pembelian_ulang": int((hitung > 1).sum())}\n\nprint(hitung_kpi(pd.DataFrame({"pelanggan": ["a"], "nilai": [1]})))\n',
-    'import pandas as pd\ndf = pd.DataFrame({"pelanggan": ["a", "b", "a", "c", "a"], "nilai": [100, 150, 120, 90, 80]})\nassert hitung_kpi(df) == {"omzet": 540, "rata_transaksi": 108.0, "pelanggan_unik": 3, "pembelian_ulang": 1}'),
+  'k5-m1-b2': A({
+    judul: 'Proses Analisis Data: Ask, Prepare, Process, Analyze, Share, Act',
+    tujuan: 'Kamu bisa menjalankan enam tahap proses analisis data dan tahu keluaran tiap tahap.',
+    isi: `<h3>Enam tahap</h3>
+<table><thead><tr><th>Tahap</th><th>Kegiatan</th><th>Keluaran</th></tr></thead><tbody>
+<tr><td>Ask</td><td>pahami masalah dan pemangku kepentingan</td><td>pertanyaan analisis</td></tr>
+<tr><td>Prepare</td><td>kumpulkan data, periksa sumber</td><td>dataset dan kamus data</td></tr>
+<tr><td>Process</td><td>bersihkan dan rapikan</td><td>data bersih, catatan pembersihan</td></tr>
+<tr><td>Analyze</td><td>hitung, kelompokkan, cari pola</td><td>temuan</td></tr>
+<tr><td>Share</td><td>visualisasi dan cerita</td><td>laporan atau dashboard</td></tr>
+<tr><td>Act</td><td>rekomendasi dan tindak lanjut</td><td>keputusan</td></tr></tbody></table>
+<p>Proses ini iteratif: temuan di Analyze sering memunculkan pertanyaan baru di Ask.</p>
+<pre class="run"><code>${DATA_PY.pesanan}
+# Ask: kota mana yang rating rata-ratanya terendah?
+# Process: buang rating kosong (tidak ada di data ini) dan pastikan tipe benar
+# Analyze:
+r = pesanan.groupby("kota")["rating"].agg(["mean", "count"]).sort_values("mean").round(2)
+print(r)
+# Share/Act: laporkan kota terendah ke tim layanan pelanggan</code></pre>`,
+    ringkasan: ['Proses analisis: Ask, Prepare, Process, Analyze, Share, Act.', 'Setiap tahap punya keluaran yang jelas.', 'Prosesnya iteratif.'],
+    tugas: '<p>Tulis fungsi <code>tahap_berikut(tahap)</code> yang mengembalikan tahap setelahnya dari urutan <code>["Ask", "Prepare", "Process", "Analyze", "Share", "Act"]</code>; untuk "Act" kembalikan "Ask" (siklus).</p>',
+    starter: 'def tahap_berikut(tahap):\n    return tahap\n',
+    solution: 'def tahap_berikut(tahap):\n    t = ["Ask", "Prepare", "Process", "Analyze", "Share", "Act"]\n    return t[(t.index(tahap) + 1) % len(t)]\n',
+    test: 'assert tahap_berikut("Ask") == "Prepare" and tahap_berikut("Analyze") == "Share" and tahap_berikut("Act") == "Ask"',
+  }),
 
-  'k5-m1-b3': ART(
-    'Kamu memahami enam tahap proses analisis data: ask, prepare, process, analyze, share, act.',
-    `<h3>Kerangka enam tahap</h3>
-<ol><li><b>Ask</b>: rumuskan pertanyaan dan tujuan.</li><li><b>Prepare</b>: kumpulkan data dan pahami sumbernya.</li><li><b>Process</b>: bersihkan dan transformasikan data.</li><li><b>Analyze</b>: temukan pola dan jawab pertanyaan.</li><li><b>Share</b>: sampaikan temuan lewat grafik dan cerita.</li><li><b>Act</b>: tindak lanjut keputusan berdasarkan temuan.</li></ol>
-<p>Alurnya sering berputar: temuan di tahap analisis bisa mengubah pertanyaan awal.</p>
-<pre class="run"><code>tahap = ["ask", "prepare", "process", "analyze", "share", "act"]
-for i, t in enumerate(tahap, 1):
-    print(i, t)</code></pre>`,
-    ['Enam tahap: ask, prepare, process, analyze, share, act.', 'Alurnya sering berputar, tidak selalu lurus.', 'Pembersihan data biasanya memakan waktu paling banyak.'],
-    '<p>Tulis <code>tahap_berikutnya(tahap)</code> yang mengembalikan tahap setelah <code>tahap</code> dalam urutan enam tahap, dan <code>"selesai"</code> setelah <code>"act"</code>.</p>',
-    'TAHAP = ["ask", "prepare", "process", "analyze", "share", "act"]\n\ndef tahap_berikutnya(tahap):\n    return None\n\nprint(tahap_berikutnya("ask"))\n',
-    'TAHAP = ["ask", "prepare", "process", "analyze", "share", "act"]\n\ndef tahap_berikutnya(tahap):\n    i = TAHAP.index(tahap)\n    return TAHAP[i + 1] if i + 1 < len(TAHAP) else "selesai"\n\nprint(tahap_berikutnya("ask"))\n',
-    'assert tahap_berikutnya("ask") == "prepare"\nassert tahap_berikutnya("share") == "act"\nassert tahap_berikutnya("act") == "selesai"'),
+  'k5-m1-b3': A({
+    judul: 'Pertanyaan Bisnis, Metrik, dan KPI',
+    tujuan: 'Kamu bisa menurunkan metrik dan KPI dari tujuan bisnis dan menghitungnya dengan pandas.',
+    isi: `<h3>Metrik dan KPI</h3>
+<p><b>Metrik</b> adalah ukuran kuantitatif (jumlah pesanan, rating). <b>KPI</b> (Key Performance Indicator) adalah metrik terpilih yang langsung mengukur kemajuan terhadap tujuan, biasanya dengan target.</p>
+<table><thead><tr><th>Tujuan</th><th>KPI</th><th>Rumus</th></tr></thead><tbody>
+<tr><td>Menaikkan pendapatan</td><td>omzet, AOV</td><td>Σ total; omzet / jumlah pesanan</td></tr>
+<tr><td>Kepuasan pelanggan</td><td>rating rata-rata, % rating ≥ 4</td><td>mean(rating)</td></tr>
+<tr><td>Pertumbuhan</td><td>pertumbuhan bulan ke bulan</td><td>(bulan ini - bulan lalu) / bulan lalu</td></tr></tbody></table>
+<pre class="run"><code>${DATA_PY.pesanan}
+kpi = {
+    "omzet": int(pesanan["total"].sum()),
+    "pesanan": len(pesanan),
+    "aov": round(pesanan["total"].mean()),
+    "puas_%": round(100 * (pesanan["rating"] >= 4).mean(), 1),
+}
+print(kpi)
+bulanan = pesanan.resample("MS", on="tanggal")["total"].sum()
+print((bulanan.pct_change() * 100).round(1))</code></pre>`,
+    ringkasan: ['Metrik adalah ukuran; KPI adalah metrik utama yang terkait tujuan.', 'AOV = omzet / jumlah pesanan.', 'KPI pertumbuhan memakai perubahan persentase antar periode.'],
+    tugas: '<p>Tulis fungsi <code>kpi_utama(df)</code> yang mengembalikan dictionary <code>{"omzet", "aov", "puas_persen"}</code>: omzet int, AOV dibulatkan ke bilangan bulat, persen rating ≥ 4 dibulatkan 1 desimal.</p>',
+    starter: 'def kpi_utama(df):\n    return {}\n',
+    solution: 'def kpi_utama(df):\n    return {"omzet": int(df["total"].sum()), "aov": round(df["total"].mean()), "puas_persen": round(100 * (df["rating"] >= 4).mean(), 1)}\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"total": [100, 200, 300], "rating": [5, 3, 4]})\nassert kpi_utama(df) == {"omzet": 600, "aov": 200, "puas_persen": 66.7}',
+  }),
 
-  'k5-m1-b4': ART(
-    'Kamu bisa menentukan skala pengukuran data (nominal, ordinal, interval, rasio) dan operasi yang bermakna untuknya.',
-    `<h3>Empat skala pengukuran</h3>
-<ul><li><b>Nominal</b>: label tanpa urutan (kota). Hanya hitung frekuensi.</li><li><b>Ordinal</b>: label berurutan (kepuasan rendah, sedang, tinggi). Bisa diurutkan, selisih tak bermakna.</li><li><b>Interval</b>: selisih bermakna tanpa nol mutlak (suhu Celsius).</li><li><b>Rasio</b>: ada nol mutlak sehingga rasio bermakna (harga, berat).</li></ul>
-<p>Skala menentukan statistik yang pantas: rata-rata untuk kota tidak bermakna, modus bermakna.</p>
-<pre class="run"><code>import pandas as pd
-s = pd.Series(["Bandung", "Jakarta", "Bandung"])
-print(s.mode()[0], s.value_counts().to_dict())</code></pre>`,
-    ['Skala: nominal, ordinal, interval, rasio.', 'Skala menentukan statistik yang pantas dipakai.', 'Rata-rata tidak bermakna untuk data nominal.'],
-    '<p>Tulis <code>statistik_pantas(skala)</code> yang mengembalikan list statistik: <code>nominal</code> menjadi <code>["modus"]</code>, <code>ordinal</code> menjadi <code>["modus", "median"]</code>, <code>interval</code> dan <code>rasio</code> menjadi <code>["modus", "median", "rata-rata"]</code>.</p>',
-    'def statistik_pantas(skala):\n    return []\n\nprint(statistik_pantas("nominal"))\n',
-    'def statistik_pantas(skala):\n    return {"nominal": ["modus"], "ordinal": ["modus", "median"]}.get(skala, ["modus", "median", "rata-rata"])\n\nprint(statistik_pantas("nominal"))\n',
-    'assert statistik_pantas("nominal") == ["modus"]\nassert statistik_pantas("ordinal") == ["modus", "median"]\nassert statistik_pantas("rasio") == ["modus", "median", "rata-rata"]\nassert statistik_pantas("interval") == ["modus", "median", "rata-rata"]'),
+  'k5-m1-b4': A({
+    judul: 'Jenis Data dan Skala Pengukuran dalam Analisis',
+    tujuan: 'Kamu bisa menentukan jenis dan skala data setiap kolom serta ringkasan yang sesuai.',
+    isi: `<h3>Jenis menentukan ringkasan</h3>
+<table><thead><tr><th>Skala</th><th>Contoh kolom</th><th>Ringkasan yang tepat</th></tr></thead><tbody>
+<tr><td>Nominal</td><td>kota, kategori</td><td>frekuensi, modus, proporsi</td></tr>
+<tr><td>Ordinal</td><td>rating 1-5, tingkat pendidikan</td><td>median, distribusi frekuensi</td></tr>
+<tr><td>Interval</td><td>suhu °C, tahun</td><td>rata-rata, selisih</td></tr>
+<tr><td>Rasio</td><td>jumlah, harga, total</td><td>rata-rata, median, rasio, persentase perubahan</td></tr></tbody></table>
+<p>Rating sering dirata-rata, padahal jarak antar rating belum tentu sama. Laporkan juga distribusi atau persentase rating tinggi agar lebih jujur.</p>
+<pre class="run"><code>${DATA_PY.pesanan}
+print("modus kota:", pesanan["kota"].mode()[0])
+print("median rating:", pesanan["rating"].median())
+print(pesanan["rating"].value_counts(normalize=True).sort_index().round(3))
+print("rata-rata total:", round(pesanan["total"].mean()))</code></pre>`,
+    ringkasan: ['Nominal dan ordinal diringkas dengan frekuensi, modus, median.', 'Interval dan rasio bisa dirata-rata.', 'Untuk rating, laporkan distribusi selain rata-rata.'],
+    tugas: '<p>Tulis fungsi <code>ringkasan_sesuai(skala)</code> yang mengembalikan <code>"modus"</code> untuk nominal, <code>"median"</code> untuk ordinal, dan <code>"rata-rata"</code> untuk interval atau rasio.</p>',
+    starter: 'def ringkasan_sesuai(skala):\n    return "rata-rata"\n',
+    solution: 'def ringkasan_sesuai(skala):\n    return {"nominal": "modus", "ordinal": "median"}.get(skala, "rata-rata")\n',
+    test: 'assert ringkasan_sesuai("nominal") == "modus" and ringkasan_sesuai("ordinal") == "median" and ringkasan_sesuai("rasio") == "rata-rata"',
+  }),
 
-  'k5-m1-b5': ART(
-    'Kamu bisa memuat data dan memeriksa strukturnya dengan head, info, describe, dan shape.',
-    `<h3>Kenalan dengan data</h3>
-<pre class="run"><code>import io
-import pandas as pd
-csv = """tanggal,produk,jumlah,harga
-2024-05-01,Kopi,3,18000
-2024-05-01,Teh,,15000
-2024-05-02,Kopi,5,18000
-"""
-df = pd.read_csv(io.StringIO(csv))
-print(df.shape)
-print(df.head(2))
-df.info()
-print(df.describe())
-print(df.isna().sum())</code></pre>
-<p>Pemeriksaan standar: <code>shape</code> (ukuran), <code>head</code> (cuplikan), <code>info</code> (tipe dan nilai kosong), <code>describe</code> (statistik), dan <code>isna().sum()</code> (nilai kosong per kolom).</p>`,
-    ['shape, head, info, describe, dan isna().sum() adalah pemeriksaan standar.', 'info menunjukkan tipe dan jumlah nilai tidak kosong.', 'Pemeriksaan awal sering mengungkap masalah data.'],
-    '<p>Tulis <code>ringkas_df(df)</code> yang mengembalikan dictionary <code>baris</code>, <code>kolom</code>, dan <code>kosong</code> (dictionary kolom ke jumlah nilai kosong, hanya kolom yang punya nilai kosong).</p>',
-    'import pandas as pd\n\ndef ringkas_df(df):\n    return {}\n\nprint(ringkas_df(pd.DataFrame({"a": [1]})))\n',
-    'import pandas as pd\n\ndef ringkas_df(df):\n    kosong = df.isna().sum()\n    return {"baris": int(df.shape[0]), "kolom": int(df.shape[1]), "kosong": {k: int(v) for k, v in kosong.items() if v > 0}}\n\nprint(ringkas_df(pd.DataFrame({"a": [1]})))\n',
-    'import pandas as pd, numpy as np\ndf = pd.DataFrame({"a": [1, np.nan, 3], "b": ["x", "y", None], "c": [1, 2, 3]})\nassert ringkas_df(df) == {"baris": 3, "kolom": 3, "kosong": {"a": 1, "b": 1}}'),
+  'k5-m1-b5': A({
+    judul: 'Populasi, Sampel, dan Teknik Sampling',
+    tujuan: 'Kamu bisa membedakan populasi dan sampel serta mengambil sampel acak dan bertingkat dengan pandas.',
+    isi: `<h3>Populasi dan sampel</h3>
+<p><b>Populasi</b> adalah seluruh objek yang ingin disimpulkan (semua pelanggan). <b>Sampel</b> adalah bagian yang diamati. Sampel dipakai karena populasi terlalu besar atau mahal untuk diukur seluruhnya.</p>
+<ul><li><b>Acak sederhana</b>: setiap anggota peluangnya sama (<code>df.sample(n, random_state=...)</code>).</li>
+<li><b>Bertingkat (stratified)</b>: ambil proporsional dari setiap kelompok agar kelompok kecil tetap terwakili.</li>
+<li><b>Sistematis</b>: setiap baris ke-k.</li>
+<li>Sampel <b>kemudahan</b> (yang mudah dijangkau) rawan bias.</li></ul>
+<pre class="run"><code>${DATA_PY.pesanan}
+acak = pesanan.sample(80, random_state=1)
+bertingkat = pesanan.groupby("kota", group_keys=False).sample(frac=0.2, random_state=1)
+print("populasi:", pesanan["kota"].value_counts(normalize=True).round(2).to_dict())
+print("acak:", acak["kota"].value_counts(normalize=True).round(2).to_dict())
+print("bertingkat:", bertingkat["kota"].value_counts(normalize=True).round(2).to_dict())</code></pre>`,
+    ringkasan: ['Populasi adalah keseluruhan, sampel adalah bagian yang diamati.', 'Sampling bertingkat menjaga proporsi kelompok.', 'Sampel kemudahan rawan bias.'],
+    tugas: '<p>Tulis fungsi <code>sampel_bertingkat(df, kolom, frac, seed)</code> yang mengembalikan sampel bertingkat memakai <code>groupby(kolom, group_keys=False).sample(frac=frac, random_state=seed)</code>.</p>',
+    starter: 'def sampel_bertingkat(df, kolom, frac, seed):\n    return df.head(int(len(df) * frac))\n',
+    solution: 'def sampel_bertingkat(df, kolom, frac, seed):\n    return df.groupby(kolom, group_keys=False).sample(frac=frac, random_state=seed)\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"g": ["a"] * 80 + ["b"] * 20, "v": range(100)})\ns = sampel_bertingkat(df, "g", 0.1, 0)\nassert len(s) == 10 and (s["g"] == "b").sum() == 2',
+  }),
 
-  'k5-m1-b6': ART(
-    'Kamu memahami peran data analyst dan tanggung jawab etisnya dalam mengolah dan menyampaikan data.',
-    `<h3>Peran dan etika</h3>
-<p>Data analyst menjembatani data dan keputusan: mengambil, membersihkan, menganalisis, dan mengomunikasikan temuan. Tanggung jawab etisnya: melindungi privasi (anonimkan data pribadi), tidak memilih-milih data agar sesuai kesimpulan (cherry-picking), jujur tentang ketidakpastian, dan tidak menyajikan grafik yang menyesatkan.</p>
-<pre class="run"><code>def anonimkan(nama):
-    bagian = nama.split()
-    return " ".join(b[0] + "." for b in bagian)
-print(anonimkan("Rina Wati Putri"))</code></pre>`,
-    ['Analyst menjembatani data dan keputusan.', 'Etika: lindungi privasi, jangan cherry-picking, jujur soal ketidakpastian.', 'Hindari grafik yang menyesatkan.'],
-    '<p>Tulis <code>anonimkan(nama)</code> yang mengembalikan inisial tiap kata dalam nama diikuti titik dan dipisah spasi, misalnya <code>"Rina Wati"</code> menjadi <code>"R. W."</code>.</p>',
-    'def anonimkan(nama):\n    return nama\n\nprint(anonimkan("Rina Wati"))\n',
-    'def anonimkan(nama):\n    return " ".join(b[0].upper() + "." for b in nama.split())\n\nprint(anonimkan("Rina Wati"))\n',
-    'assert anonimkan("Rina Wati") == "R. W."\nassert anonimkan("budi") == "B."\nassert anonimkan("  Ani   Lestari ") == "A. L."'),
+  'k5-m1-b6': A({
+    judul: 'Pola Berpikir Analitis: Perbandingan, Segmentasi, dan Tren',
+    tujuan: 'Kamu bisa memakai tiga pola dasar analisis untuk menggali makna dari angka.',
+    isi: `<h3>Angka butuh pembanding</h3>
+<p>"Omzet Rp45 juta" tidak bermakna tanpa pembanding. Tiga pola dasar:</p>
+<ul><li><b>Perbandingan</b>: terhadap target, periode lalu, atau rata-rata.</li>
+<li><b>Segmentasi</b>: pecah angka total per kelompok (kota, kategori, pelanggan baru/lama). Rata-rata keseluruhan sering menyembunyikan perbedaan besar antar segmen.</li>
+<li><b>Tren</b>: lihat perubahan dari waktu ke waktu, bukan satu titik.</li></ul>
+<pre class="run"><code>${DATA_PY.pesanan}
+pesanan["bulan"] = pesanan["tanggal"].dt.to_period("M")
+print("perbandingan dengan rata-rata kota:")
+per_kota = pesanan.groupby("kota")["total"].sum()
+print((per_kota / per_kota.mean()).round(2))
+print("segmentasi rating per kategori:")
+print(pesanan.groupby("kategori")["rating"].mean().round(2))
+print("tren:")
+print(pesanan.groupby("bulan")["total"].sum())</code></pre>`,
+    ringkasan: ['Angka butuh pembanding: target, periode lalu, atau rata-rata.', 'Segmentasi mengungkap perbedaan yang tersembunyi di total.', 'Tren menunjukkan arah perubahan dari waktu ke waktu.'],
+    tugas: '<p>Tulis fungsi <code>indeks_terhadap_rata(nilai)</code> yang menerima dictionary <code>{segmen: angka}</code> dan mengembalikan dictionary <code>{segmen: angka / rata_rata}</code> dibulatkan 2 desimal.</p>',
+    starter: 'def indeks_terhadap_rata(nilai):\n    return nilai\n',
+    solution: 'def indeks_terhadap_rata(nilai):\n    rata = sum(nilai.values()) / len(nilai)\n    return {k: round(v / rata, 2) for k, v in nilai.items()}\n',
+    test: 'assert indeks_terhadap_rata({"A": 50, "B": 150}) == {"A": 0.5, "B": 1.5}',
+  }),
 
   'k5-m1-b7': UJI('Dasar-Dasar Analisis Data', [
-    ['Pertanyaan "Mengapa omzet turun?" termasuk analisis...', ['Deskriptif', 'Diagnostik', 'Prediktif', 'Preskriptif'], 1, 'Pertanyaan mengapa mencari penyebab dari kejadian yang sudah terjadi: diagnostik.'],
-    ['Metrik yang baik harus...', ['Kabur dan luas', 'Spesifik, terukur, dan didefinisikan jelas', 'Selalu berupa rata-rata', 'Tidak terkait tujuan'], 1, 'Definisi tunggal yang disepakati mencegah salah tafsir.'],
-    ['Urutan tahap analisis yang benar adalah...', ['Analyze, ask, act', 'Ask, prepare, process, analyze, share, act', 'Process, ask, share', 'Share, analyze, ask'], 1, 'Mulai dari pertanyaan, lalu data, pembersihan, analisis, penyampaian, dan tindakan.'],
-    ['Data kategori tanpa urutan seperti kota berskala...', ['Rasio', 'Interval', 'Nominal', 'Ordinal'], 2, 'Nominal adalah label tanpa urutan.'],
-    ['Statistik yang bermakna untuk data nominal adalah...', ['Rata-rata', 'Median', 'Modus', 'Simpangan baku'], 2, 'Hanya modus (kategori terbanyak) yang masuk akal untuk label tanpa urutan.'],
-    ['info() pada DataFrame menampilkan...', ['Grafik', 'Tipe kolom dan jumlah nilai tidak kosong', 'Hanya rata-rata', 'Nama pengguna'], 1, 'info meringkas struktur: kolom, tipe, dan jumlah nilai terisi.'],
-    ['Cherry-picking data berarti...', ['Memilih data yang mendukung kesimpulan saja', 'Membersihkan data', 'Membagi data', 'Mengurutkan data'], 0, 'Itu praktik tidak etis karena menyesatkan pembaca.'],
-    ['Cara yang tepat melindungi privasi pelanggan dalam laporan adalah...', ['Menampilkan nama lengkap', 'Menganonimkan atau mengagregasi data pribadi', 'Menyalin data ke mana-mana', 'Menghapus kesimpulan'], 1, 'Anonimisasi dan agregasi mengurangi risiko identifikasi individu.'],
-    ['Alur analisis sering...', ['Selalu lurus', 'Berputar karena temuan dapat mengubah pertanyaan awal', 'Dimulai dari grafik', 'Tidak memakai data'], 1, 'Temuan baru sering memunculkan pertanyaan yang lebih tajam.'],
-    ['Pemeriksaan awal data yang tepat adalah...', ['Langsung membuat model', 'shape, head, info, describe, isna().sum()', 'Menghapus semua kolom', 'Mengacak data'], 1, 'Pemeriksaan ini mengungkap ukuran, tipe, nilai kosong, dan ringkasan statistik.'],
+    ['"Mengapa omzet Juni turun?" termasuk analisis...', ['Deskriptif', 'Diagnostik', 'Prediktif', 'Preskriptif'], 1, 'Pertanyaan "mengapa" mencari penyebab.'],
+    ['Tahap proses analisis untuk membersihkan data adalah...', ['Ask', 'Process', 'Share', 'Act'], 1, 'Process merapikan data sebelum dianalisis.'],
+    ['AOV dihitung dengan...', ['Omzet dikali pesanan', 'Omzet dibagi jumlah pesanan', 'Jumlah pesanan dibagi pelanggan', 'Rating rata-rata'], 1, 'AOV adalah rata-rata nilai per pesanan.'],
+    ['Ringkasan yang paling tepat untuk kolom kota adalah...', ['Rata-rata', 'Modus dan proporsi', 'Simpangan baku', 'Korelasi'], 1, 'Kota adalah data nominal.'],
+    ['Sampling yang menjaga proporsi setiap kelompok adalah...', ['Acak sederhana', 'Bertingkat (stratified)', 'Kemudahan', 'Sistematis'], 1, 'Setiap kelompok diambil sesuai proporsinya.'],
+    ['Survei yang hanya disebar ke pengikut media sosial perusahaan berisiko...', ['Bias sampel', 'Overfitting', 'Data terlalu bersih', 'Tidak ada risiko'], 0, 'Pengikut tidak mewakili seluruh pelanggan.'],
+    ['Angka omzet perlu dibandingkan dengan...', ['Tidak perlu', 'Target, periode lalu, atau rata-rata segmen', 'Warna grafik', 'Jumlah kolom'], 1, 'Pembanding memberi makna pada angka.'],
+    ['KPI berbeda dari metrik biasa karena...', ['Selalu berupa persen', 'Langsung mengukur kemajuan terhadap tujuan utama', 'Tidak bisa dihitung', 'Hanya untuk keuangan'], 1, 'KPI adalah metrik terpilih yang terkait tujuan.'],
   ]),
 });

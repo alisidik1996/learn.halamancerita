@@ -1,99 +1,156 @@
-// Kelas 5 (Analisis Data), Modul 3: Pertimbangan dalam Pengolahan Data (6 artikel + 1 ujian).
+// Kelas 5 Analisis Data, Modul 3: Pertimbangan dalam Pengolahan Data.
+// Urutan: kualitas data -> bias -> kredibilitas sumber -> privasi -> keamanan -> etika & integritas analisis -> ujian.
 Object.assign(window.MATERI, {
-  'k5-m3-b1': ART(
-    'Kamu memahami dimensi kualitas data dan bisa mengukur kelengkapan setiap kolom.',
-    `<h3>Dimensi kualitas data</h3>
-<ul><li><b>Kelengkapan</b>: seberapa banyak nilai terisi.</li><li><b>Validitas</b>: nilai sesuai aturan (umur 0 sampai 120).</li><li><b>Konsistensi</b>: penulisan seragam antar baris dan sumber.</li><li><b>Keunikan</b>: tidak ada duplikat.</li><li><b>Ketepatan waktu</b>: data cukup baru.</li><li><b>Akurasi</b>: sesuai kenyataan.</li></ul>
-<pre class="run"><code>import pandas as pd
-df = pd.DataFrame({"a": [1, None, 3, 4], "b": ["x", "y", None, None]})
-print((df.notna().mean() * 100).round(1).to_dict())</code></pre>`,
-    ['Dimensi kualitas: kelengkapan, validitas, konsistensi, keunikan, ketepatan waktu, akurasi.', 'Ukur kualitas sebelum menganalisis.', 'notna().mean() memberi persentase kelengkapan per kolom.'],
-    '<p>Tulis <code>kelengkapan(df)</code> yang mengembalikan dictionary kolom ke persentase nilai terisi (dibulatkan 1 desimal).</p>',
-    'import pandas as pd\n\ndef kelengkapan(df):\n    return {}\n\nprint(kelengkapan(pd.DataFrame({"a": [1]})))\n',
-    'import pandas as pd\n\ndef kelengkapan(df):\n    return {k: round(float(v) * 100, 1) for k, v in df.notna().mean().items()}\n\nprint(kelengkapan(pd.DataFrame({"a": [1]})))\n',
-    'import pandas as pd\ndf = pd.DataFrame({"a": [1, None, 3, 4], "b": ["x", "y", None, None]})\nassert kelengkapan(df) == {"a": 75.0, "b": 50.0}'),
+  'k5-m3-b1': A({
+    judul: 'Dimensi Kualitas Data',
+    tujuan: 'Kamu bisa menilai kualitas data dengan enam dimensi dan membuat laporan kualitas otomatis.',
+    isi: `<h3>Enam dimensi</h3>
+<table><thead><tr><th>Dimensi</th><th>Pertanyaan</th><th>Contoh pemeriksaan</th></tr></thead><tbody>
+<tr><td>Kelengkapan</td><td>Ada nilai yang hilang?</td><td><code>isna().mean()</code></td></tr>
+<tr><td>Validitas</td><td>Sesuai aturan format dan rentang?</td><td>rating 1-5, email berisi @</td></tr>
+<tr><td>Akurasi</td><td>Sesuai kenyataan?</td><td>cocokkan sampel dengan sumber asli</td></tr>
+<tr><td>Konsistensi</td><td>Sama di semua tempat?</td><td>total = jumlah × harga</td></tr>
+<tr><td>Keunikan</td><td>Ada duplikat?</td><td><code>duplicated().sum()</code></td></tr>
+<tr><td>Ketepatan waktu</td><td>Cukup baru?</td><td>tanggal data terbaru</td></tr></tbody></table>
+<pre class="run"><code>${DATA_PY.pesanan}
+cek = {
+    "kosong_%": round(100 * pesanan.isna().mean().max(), 1),
+    "rating_tidak_valid": int((~pesanan["rating"].between(1, 5)).sum()),
+    "total_tidak_konsisten": int((pesanan["total"] != pesanan["jumlah"] * pesanan["harga"]).sum()),
+    "id_duplikat": int(pesanan["id_pesanan"].duplicated().sum()),
+    "data_terbaru": str(pesanan["tanggal"].max().date()),
+}
+print(cek)</code></pre>`,
+    ringkasan: ['Kualitas data dinilai dari kelengkapan, validitas, akurasi, konsistensi, keunikan, ketepatan waktu.', 'Setiap dimensi bisa diperiksa otomatis dengan pandas.', 'Laporan kualitas dibuat sebelum analisis.'],
+    tugas: '<p>Tulis fungsi <code>laporan_kualitas(df)</code> untuk df berkolom <code>id</code>, <code>jumlah</code>, <code>harga</code>, <code>total</code>, <code>rating</code> yang mengembalikan dictionary <code>{"kosong": total sel kosong, "duplikat_id": jumlah id duplikat, "rating_invalid": rating di luar 1-5 (abaikan kosong), "total_salah": baris dengan total ≠ jumlah × harga}</code>.</p>',
+    starter: 'def laporan_kualitas(df):\n    return {}\n',
+    solution: 'def laporan_kualitas(df):\n    r = df["rating"].dropna()\n    return {\n        "kosong": int(df.isna().sum().sum()),\n        "duplikat_id": int(df["id"].duplicated().sum()),\n        "rating_invalid": int((~r.between(1, 5)).sum()),\n        "total_salah": int((df["total"] != df["jumlah"] * df["harga"]).sum()),\n    }\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"id": [1, 2, 2], "jumlah": [1, 2, 1], "harga": [10, 10, 10], "total": [10, 25, 10], "rating": [5, 7, None]})\nassert laporan_kualitas(df) == {"kosong": 1, "duplikat_id": 1, "rating_invalid": 1, "total_salah": 1}',
+  }),
 
-  'k5-m3-b2': ART(
-    'Kamu bisa menangani nilai kosong dengan membuang atau mengisinya menurut strategi yang tepat.',
-    `<h3>Strategi nilai kosong</h3>
-<ul><li><b>Buang baris</b> bila sedikit dan acak (<code>dropna</code>).</li><li><b>Isi dengan median/rata-rata</b> untuk numerik, <b>modus</b> untuk kategori.</li><li><b>Isi dengan konstanta</b> ("tidak diketahui") agar kekosongan tetap terlihat.</li></ul>
-<p>Selalu periksa <i>mengapa</i> kosong: kosong acak, atau sistematis (kelompok tertentu tidak mengisi)? Catat keputusanmu.</p>
+  'k5-m3-b2': A({
+    judul: 'Bias dalam Data dan Analisis',
+    tujuan: 'Kamu bisa mengenali bias sampel, survivorship, konfirmasi, dan historis serta dampaknya pada kesimpulan.',
+    isi: `<h3>Jenis bias</h3>
+<table><thead><tr><th>Bias</th><th>Contoh</th><th>Dampak</th></tr></thead><tbody>
+<tr><td>Bias sampel</td><td>survei hanya lewat aplikasi</td><td>pengguna non-aplikasi tidak terwakili</td></tr>
+<tr><td>Survivorship</td><td>menganalisis hanya pelanggan yang masih aktif</td><td>alasan pelanggan pergi tidak terlihat</td></tr>
+<tr><td>Konfirmasi</td><td>hanya mencari data yang mendukung dugaan</td><td>kesimpulan dipaksakan</td></tr>
+<tr><td>Historis</td><td>data lama mencerminkan diskriminasi</td><td>analisis atau model meneruskannya</td></tr>
+<tr><td>Respons</td><td>yang mengisi ulasan cenderung sangat puas atau sangat kecewa</td><td>rating tidak mewakili mayoritas</td></tr></tbody></table>
+<h3>Cara mengurangi</h3>
+<ul><li>Bandingkan komposisi sampel dengan populasi.</li><li>Tanyakan "siapa yang tidak ada di data ini?"</li><li>Rumuskan hipotesis sebelum melihat data dan uji alternatifnya.</li></ul>
 <pre class="run"><code>import pandas as pd
-df = pd.DataFrame({"umur": [20, None, 30], "kota": ["A", None, "A"]})
-df["umur"] = df["umur"].fillna(df["umur"].median())
-df["kota"] = df["kota"].fillna(df["kota"].mode()[0])
-print(df)</code></pre>`,
-    ['Buang baris bila kosong sedikit dan acak, atau isi dengan median, modus, atau konstanta.', 'Periksa mengapa nilai kosong sebelum memilih strategi.', 'Catat keputusan penanganan.'],
-    '<p>Tulis <code>isi_kosong(df, kolom, strategi)</code> yang mengembalikan salinan <code>df</code> dengan kolom <code>kolom</code> diisi menurut <code>strategi</code>: <code>"median"</code>, <code>"mean"</code>, atau <code>"modus"</code>.</p>',
-    'import pandas as pd\n\ndef isi_kosong(df, kolom, strategi):\n    return df\n\nprint(isi_kosong(pd.DataFrame({"a": [1]}), "a", "median"))\n',
-    'import pandas as pd\n\ndef isi_kosong(df, kolom, strategi):\n    d = df.copy()\n    if strategi == "median":\n        n = d[kolom].median()\n    elif strategi == "mean":\n        n = d[kolom].mean()\n    else:\n        n = d[kolom].mode().iloc[0]\n    d[kolom] = d[kolom].fillna(n)\n    return d\n\nprint(isi_kosong(pd.DataFrame({"a": [1]}), "a", "median"))\n',
-    'import pandas as pd\ndf = pd.DataFrame({"umur": [20, None, 40, 30], "kota": ["A", None, "A", "B"]})\nassert isi_kosong(df, "umur", "median")["umur"].tolist() == [20.0, 30.0, 40.0, 30.0]\nassert isi_kosong(df, "umur", "mean")["umur"].tolist() == [20.0, 30.0, 40.0, 30.0]\nassert isi_kosong(df, "kota", "modus")["kota"].tolist() == ["A", "A", "A", "B"]\nassert df["umur"].isna().sum() == 1, "df asli tidak berubah"'),
+populasi = pd.Series({"18-24": 0.25, "25-34": 0.30, "35-44": 0.25, "45+": 0.20})
+sampel = pd.Series({"18-24": 0.45, "25-34": 0.35, "35-44": 0.15, "45+": 0.05})
+print((sampel - populasi).round(2))
+print("bobot koreksi:", (populasi / sampel).round(2).to_dict())</code></pre>`,
+    ringkasan: ['Bias sampel, survivorship, konfirmasi, historis, dan respons memengaruhi kesimpulan.', 'Bandingkan komposisi sampel dengan populasi.', 'Tanyakan siapa yang tidak ada di data.'],
+    tugas: '<p>Tulis fungsi <code>bobot_koreksi(populasi, sampel)</code> yang menerima dua dictionary proporsi per kelompok dan mengembalikan dictionary bobot <code>populasi / sampel</code> dibulatkan 2 desimal.</p>',
+    starter: 'def bobot_koreksi(populasi, sampel):\n    return {}\n',
+    solution: 'def bobot_koreksi(populasi, sampel):\n    return {k: round(populasi[k] / sampel[k], 2) for k in populasi}\n',
+    test: 'assert bobot_koreksi({"muda": 0.5, "tua": 0.5}, {"muda": 0.8, "tua": 0.2}) == {"muda": 0.62, "tua": 2.5}',
+  }),
 
-  'k5-m3-b3': ART(
-    'Kamu bisa mendeteksi dan membuang duplikat, termasuk duplikat yang tersembunyi oleh perbedaan penulisan.',
-    `<h3>Duplikat dan konsistensi</h3>
-<p>Baris ganda menggandakan hitungan. Duplikat sering tersembunyi: "Kopi", "kopi ", dan "KOPI" tampak berbeda. Seragamkan dulu (huruf kecil, buang spasi), baru <code>drop_duplicates</code>.</p>
+  'k5-m3-b3': A({
+    judul: 'Kredibilitas Sumber Data: Kriteria ROCCC',
+    tujuan: 'Kamu bisa menilai apakah sebuah sumber data layak dipakai dengan kriteria ROCCC.',
+    isi: `<h3>ROCCC</h3>
+<ul><li><b>Reliable</b>: akurat, lengkap, tidak bias.</li><li><b>Original</b>: dari sumber asli atau bisa ditelusuri ke sana.</li><li><b>Comprehensive</b>: memuat informasi yang dibutuhkan untuk menjawab pertanyaan.</li><li><b>Current</b>: cukup baru.</li><li><b>Cited</b>: ada sumber, metodologi, dan lisensi yang jelas.</li></ul>
+<p>Data dari BPS, kementerian, atau sistem internal perusahaan umumnya kredibel. Data dari unggahan anonim tanpa metodologi perlu diperiksa ulang sebelum dipakai.</p>
+<pre class="run"><code>sumber = {
+    "BPS: Statistik Ekonomi 2024": {"reliable": 1, "original": 1, "comprehensive": 1, "current": 1, "cited": 1},
+    "Unggahan forum anonim": {"reliable": 0, "original": 0, "comprehensive": 1, "current": 1, "cited": 0},
+}
+for nama, n in sumber.items():
+    print(f"{nama:30} skor ROCCC {sum(n.values())}/5")</code></pre>`,
+    ringkasan: ['ROCCC: reliable, original, comprehensive, current, cited.', 'Sumber resmi dan sistem internal umumnya kredibel.', 'Sumber tanpa metodologi perlu diverifikasi.'],
+    tugas: '<p>Tulis fungsi <code>layak(nilai, minimal=4)</code> yang menerima dictionary skor ROCCC (0/1) dan mengembalikan <code>True</code> bila total minimal <code>minimal</code> dan kriteria <code>"cited"</code> bernilai 1.</p>',
+    starter: 'def layak(nilai, minimal=4):\n    return True\n',
+    solution: 'def layak(nilai, minimal=4):\n    return sum(nilai.values()) >= minimal and nilai.get("cited") == 1\n',
+    test: 'assert layak({"reliable": 1, "original": 1, "comprehensive": 1, "current": 1, "cited": 1}) is True\nassert layak({"reliable": 1, "original": 1, "comprehensive": 1, "current": 1, "cited": 0}) is False',
+  }),
+
+  'k5-m3-b4': A({
+    judul: 'Privasi Data: Data Pribadi, UU PDP, dan Anonimisasi',
+    tujuan: 'Kamu memahami data pribadi menurut UU PDP dan bisa menerapkan pseudonimisasi serta minimisasi data.',
+    isi: `<h3>Data pribadi</h3>
+<p>UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi membedakan data pribadi <b>umum</b> (nama, jenis kelamin, kewarganegaraan) dan <b>spesifik</b> (kesehatan, biometrik, data anak, keuangan pribadi, catatan kejahatan). Pengolahan harus punya dasar hukum (misalnya persetujuan), tujuan jelas, dan dibatasi seperlunya.</p>
+<h3>Teknik melindungi</h3>
+<ul><li><b>Minimisasi</b>: ambil hanya kolom yang dibutuhkan analisis.</li>
+<li><b>Pseudonimisasi</b>: ganti identitas dengan kode (hash dengan garam/salt rahasia).</li>
+<li><b>Generalisasi</b>: umur jadi kelompok umur, alamat jadi kota.</li>
+<li><b>Agregasi</b>: laporkan ringkasan, sembunyikan kelompok yang terlalu kecil.</li></ul>
+<pre class="run"><code>import hashlib
+import pandas as pd
+GARAM = "rahasia-proyek"          # simpan di luar kode di sistem nyata
+df = pd.DataFrame({"nama": ["Ani", "Budi"], "nik": ["3273011", "3171022"], "umur": [23, 41], "belanja": [150000, 90000]})
+df["id"] = df["nik"].apply(lambda x: hashlib.sha256((GARAM + x).encode()).hexdigest()[:10])
+df["kelompok_umur"] = pd.cut(df["umur"], [0, 24, 34, 44, 120], labels=["<25", "25-34", "35-44", "45+"])
+print(df[["id", "kelompok_umur", "belanja"]])</code></pre>`,
+    ringkasan: ['UU PDP mengatur data pribadi umum dan spesifik.', 'Minimisasi, pseudonimisasi, generalisasi, dan agregasi melindungi privasi.', 'Hash identitas dengan garam rahasia, bukan hash polos.'],
+    tugas: '<p>Tulis fungsi <code>pseudonim(nilai, garam)</code> yang mengembalikan 10 karakter pertama hash SHA-256 dari <code>garam + nilai</code>.</p>',
+    starter: 'import hashlib\n\ndef pseudonim(nilai, garam):\n    return nilai\n',
+    solution: 'import hashlib\n\ndef pseudonim(nilai, garam):\n    return hashlib.sha256((garam + nilai).encode()).hexdigest()[:10]\n',
+    test: 'import hashlib\nassert pseudonim("3273011", "x") == hashlib.sha256(b"x3273011").hexdigest()[:10]\nassert pseudonim("a", "g1") != pseudonim("a", "g2") and len(pseudonim("a", "g")) == 10',
+  }),
+
+  'k5-m3-b5': A({
+    judul: 'Keamanan Data: Akses, Enkripsi, dan Penanganan Berkas',
+    tujuan: 'Kamu memahami praktik keamanan dasar saat mengolah data: hak akses minimum, enkripsi, dan penyimpanan rahasia.',
+    isi: `<h3>Praktik dasar</h3>
+<ul><li><b>Hak akses minimum</b>: analyst hanya diberi akses baca pada tabel yang dibutuhkan.</li>
+<li><b>Jangan menyimpan rahasia di kode</b>: kata sandi basis data dan kunci API disimpan di environment variable atau pengelola rahasia, dan berkas <code>.env</code> masuk <code>.gitignore</code>.</li>
+<li><b>Enkripsi</b>: saat transit (HTTPS, koneksi basis data terenkripsi) dan saat disimpan (disk terenkripsi).</li>
+<li><b>Jangan membagikan data mentah lewat chat atau email pribadi</b>; gunakan folder bersama berizin.</li>
+<li><b>Integritas berkas</b>: hash (checksum) memastikan berkas tidak berubah saat dikirim.</li></ul>
+<pre class="run"><code>import hashlib, os
+os.environ.setdefault("DB_PASSWORD", "contoh-saja")
+sandi = os.environ.get("DB_PASSWORD")
+print("sandi dibaca dari environment:", "*" * len(sandi))
+isi = b"id,total\\n1,150000\\n"
+print("checksum:", hashlib.sha256(isi).hexdigest()[:16])
+print("berubah?", hashlib.sha256(isi + b" ").hexdigest()[:16] != hashlib.sha256(isi).hexdigest()[:16])</code></pre>`,
+    ringkasan: ['Berikan hak akses minimum.', 'Simpan rahasia di environment variable, bukan di kode.', 'Enkripsi data dan periksa integritas berkas dengan checksum.'],
+    tugas: '<p>Tulis fungsi <code>ada_rahasia(kode)</code> yang mengembalikan <code>True</code> bila teks kode mengandung pola rahasia seperti <code>password =</code>, <code>api_key =</code>, atau <code>secret =</code> diikuti string literal (abaikan huruf besar-kecil dan spasi di sekitar =).</p>',
+    starter: 'def ada_rahasia(kode):\n    return False\n',
+    solution: 'import re\n\ndef ada_rahasia(kode):\n    return bool(re.search(r"(password|api_key|secret)\\s*=\\s*[\\"\']", kode, re.IGNORECASE))\n',
+    test: 'assert ada_rahasia(\'API_KEY = "abc123"\') is True and ada_rahasia("password=\'x\'") is True\nassert ada_rahasia(\'api_key = os.environ["API_KEY"]\') is False',
+  }),
+
+  'k5-m3-b6': A({
+    judul: 'Etika dan Integritas Analisis: Simpson\'s Paradox dan Cherry-Picking',
+    tujuan: 'Kamu bisa mengenali kesalahan analisis yang menyesatkan dan menyajikan hasil secara jujur.',
+    isi: `<h3>Kesalahan yang sering terjadi</h3>
+<ul><li><b>Cherry-picking</b>: memilih periode atau segmen yang mendukung cerita.</li>
+<li><b>Simpson's paradox</b>: tren pada setiap kelompok berbalik saat data digabung karena komposisi kelompok berbeda.</li>
+<li><b>Grafik menyesatkan</b>: sumbu y terpotong, skala tidak konsisten.</li>
+<li><b>Mengabaikan ukuran sampel</b>: rating 5.0 dari 2 ulasan dibandingkan 4.6 dari 2.000 ulasan.</li></ul>
 <pre class="run"><code>import pandas as pd
-df = pd.DataFrame({"produk": ["Kopi", "kopi ", "Teh"], "jumlah": [2, 2, 1]})
-df["produk"] = df["produk"].str.strip().str.title()
-print(df.drop_duplicates())</code></pre>`,
-    ['Duplikat sering tersembunyi oleh perbedaan huruf dan spasi.', 'Seragamkan penulisan dulu, lalu drop_duplicates.', 'Periksa jumlah baris sebelum dan sesudah.'],
-    '<p>Tulis <code>bersihkan_duplikat(df)</code> yang menyeragamkan kolom <code>produk</code> (<code>strip().str.title()</code>), membuang baris duplikat, mereset indeks (<code>drop=True</code>), dan mengembalikan DataFrame baru.</p>',
-    'import pandas as pd\n\ndef bersihkan_duplikat(df):\n    return df\n\nprint(bersihkan_duplikat(pd.DataFrame({"produk": ["a"], "jumlah": [1]})))\n',
-    'import pandas as pd\n\ndef bersihkan_duplikat(df):\n    d = df.copy()\n    d["produk"] = d["produk"].str.strip().str.title()\n    return d.drop_duplicates().reset_index(drop=True)\n\nprint(bersihkan_duplikat(pd.DataFrame({"produk": ["a"], "jumlah": [1]})))\n',
-    'import pandas as pd\ndf = pd.DataFrame({"produk": ["Kopi", "kopi ", "Teh", "KOPI"], "jumlah": [2, 2, 1, 3]})\nhasil = bersihkan_duplikat(df)\nassert hasil["produk"].tolist() == ["Kopi", "Teh", "Kopi"] and hasil["jumlah"].tolist() == [2, 1, 3]'),
-
-  'k5-m3-b4': ART(
-    'Kamu bisa mendeteksi pencilan dengan aturan IQR dan memutuskan penanganannya.',
-    `<h3>Pencilan</h3>
-<p>Pencilan bisa berupa kesalahan (usia 250), kejadian langka yang benar (transaksi besar), atau tanda kelompok berbeda. Deteksi dengan IQR atau z-score, lalu <b>selidiki</b> sebelum membuang. Pilihan penanganan: perbaiki, buang, batasi (winsorize), atau analisis terpisah.</p>
-<pre class="run"><code>import pandas as pd
-x = pd.Series([10, 12, 11, 13, 12, 95])
-q1, q3 = x.quantile(.25), x.quantile(.75)
-iqr = q3 - q1
-print(q1 - 1.5 * iqr, q3 + 1.5 * iqr, x[(x &lt; q1 - 1.5 * iqr) | (x &gt; q3 + 1.5 * iqr)].tolist())</code></pre>`,
-    ['Pencilan bisa kesalahan, kejadian langka yang benar, atau kelompok berbeda.', 'Deteksi dengan IQR atau z-score lalu selidiki sebelum membuang.', 'Pilihan penanganan: perbaiki, buang, batasi, atau analisis terpisah.'],
-    '<p>Tulis <code>batas_iqr(s)</code> yang mengembalikan <code>(bawah, atas)</code> (float) dan <code>tanpa_pencilan(s)</code> yang mengembalikan list nilai yang berada di dalam batas (urutan asli).</p>',
-    'import pandas as pd\n\ndef batas_iqr(s):\n    return 0.0, 0.0\n\ndef tanpa_pencilan(s):\n    return []\n\nprint(batas_iqr(pd.Series([1, 2, 3])))\n',
-    'import pandas as pd\n\ndef batas_iqr(s):\n    q1, q3 = s.quantile(.25), s.quantile(.75)\n    iqr = q3 - q1\n    return float(q1 - 1.5 * iqr), float(q3 + 1.5 * iqr)\n\ndef tanpa_pencilan(s):\n    b, a = batas_iqr(s)\n    return [v for v in s.tolist() if b <= v <= a]\n\nprint(batas_iqr(pd.Series([1, 2, 3])))\n',
-    'import pandas as pd\ns = pd.Series([10, 12, 11, 13, 12, 95])\nassert batas_iqr(s) == (9.0, 15.0)\nassert tanpa_pencilan(s) == [10, 12, 11, 13, 12]'),
-
-  'k5-m3-b5': ART(
-    'Kamu memahami bias sampel dan bisa membandingkan proporsi sampel dengan populasi.',
-    `<h3>Apakah sampelnya mewakili?</h3>
-<p>Survei lewat media sosial menjangkau orang muda lebih banyak daripada populasi. Bias seperti ini membuat kesimpulan tidak berlaku umum. Periksa komposisi sampel (usia, kota, jenis kelamin) terhadap populasi. Cara mengatasi: sampling acak, stratifikasi, atau pembobotan.</p>
-<pre class="run"><code>populasi = {"muda": 0.3, "dewasa": 0.5, "tua": 0.2}
-sampel = {"muda": 0.6, "dewasa": 0.3, "tua": 0.1}
-print({k: round(sampel[k] - populasi[k], 2) for k in populasi})</code></pre>`,
-    ['Sampel yang tidak mewakili menghasilkan kesimpulan yang bias.', 'Bandingkan komposisi sampel dengan populasi.', 'Atasi dengan sampling acak, stratifikasi, atau pembobotan.'],
-    '<p>Tulis <code>selisih_proporsi(sampel, populasi)</code> yang mengembalikan dictionary kelompok ke <code>sampel - populasi</code> (2 desimal) dan <code>paling_bias(sampel, populasi)</code> yang mengembalikan kelompok dengan selisih mutlak terbesar.</p>',
-    'def selisih_proporsi(sampel, populasi):\n    return {}\n\ndef paling_bias(sampel, populasi):\n    return None\n\nprint(selisih_proporsi({"a": 1}, {"a": 1}))\n',
-    'def selisih_proporsi(sampel, populasi):\n    return {k: round(sampel[k] - populasi[k], 2) for k in populasi}\n\ndef paling_bias(sampel, populasi):\n    s = selisih_proporsi(sampel, populasi)\n    return max(s, key=lambda k: abs(s[k]))\n\nprint(selisih_proporsi({"a": 1}, {"a": 1}))\n',
-    'p = {"muda": 0.3, "dewasa": 0.5, "tua": 0.2}\ns = {"muda": 0.6, "dewasa": 0.3, "tua": 0.1}\nassert selisih_proporsi(s, p) == {"muda": 0.3, "dewasa": -0.2, "tua": -0.1}\nassert paling_bias(s, p) == "muda"'),
-
-  'k5-m3-b6': ART(
-    'Kamu bisa mendokumentasikan data dengan data dictionary dan memahami pertimbangan privasi.',
-    `<h3>Dokumentasi dan privasi</h3>
-<p><b>Data dictionary</b> menjelaskan tiap kolom: nama, tipe, arti, satuan, dan nilai yang diperbolehkan. Ini mencegah salah tafsir dan memudahkan orang lain. Dari sisi privasi: kumpulkan hanya yang perlu, hapus atau samarkan pengenal pribadi (nama, NIK, nomor telepon), batasi akses, dan patuhi UU Pelindungan Data Pribadi.</p>
-<pre class="run"><code>import pandas as pd
-df = pd.DataFrame({"nama": ["A"], "umur": [25], "gaji": [5.5]})
-print({k: str(v) for k, v in df.dtypes.items()})</code></pre>`,
-    ['Data dictionary menjelaskan nama, tipe, arti, dan satuan tiap kolom.', 'Kumpulkan hanya data yang perlu dan samarkan pengenal pribadi.', 'Patuhi UU Pelindungan Data Pribadi.'],
-    '<p>Tulis <code>kamus_data(df, deskripsi)</code> yang mengembalikan list dictionary berisi <code>kolom</code>, <code>tipe</code> (<code>str</code> dari dtype), dan <code>deskripsi</code> (dari dictionary <code>deskripsi</code>, atau <code>"-"</code> bila tidak ada), mengikuti urutan kolom.</p>',
-    'import pandas as pd\n\ndef kamus_data(df, deskripsi):\n    return []\n\nprint(kamus_data(pd.DataFrame({"a": [1]}), {}))\n',
-    'import pandas as pd\n\ndef kamus_data(df, deskripsi):\n    return [{"kolom": k, "tipe": str(t), "deskripsi": deskripsi.get(k, "-")} for k, t in df.dtypes.items()]\n\nprint(kamus_data(pd.DataFrame({"a": [1]}), {}))\n',
-    'import pandas as pd\ndf = pd.DataFrame({"nama": ["A"], "umur": [25]})\nk = kamus_data(df, {"umur": "tahun"})\nassert [x["kolom"] for x in k] == ["nama", "umur"] and k[0]["deskripsi"] == "-" and k[1] == {"kolom": "umur", "tipe": "int64", "deskripsi": "tahun"}\nassert k[0]["tipe"] in ("object", "str", "string")'),
+df = pd.DataFrame({
+    "cabang": ["A", "A", "B", "B"], "promo": ["ya", "tidak", "ya", "tidak"],
+    "pengunjung": [100, 900, 900, 100], "beli": [30, 225, 90, 5],
+})
+df["konversi"] = (df["beli"] / df["pengunjung"]).round(3)
+print(df)
+total = df.groupby("promo")[["beli", "pengunjung"]].sum()
+print((total["beli"] / total["pengunjung"]).round(3))</code></pre>
+<p>Di setiap cabang, promo menaikkan konversi (A: 0.30 vs 0.25; B: 0.10 vs 0.05). Tetapi setelah digabung, promo tampak lebih buruk (0.12 vs 0.23) karena promo banyak dijalankan di cabang B yang konversinya rendah. Analisis per segmen menyelamatkan kesimpulan.</p>`,
+    ringkasan: ['Hindari cherry-picking, grafik menyesatkan, dan mengabaikan ukuran sampel.', 'Simpson\'s paradox: tren per kelompok bisa berbalik saat digabung.', 'Periksa per segmen dan laporkan batasan.'],
+    tugas: '<p>Tulis fungsi <code>rating_terpercaya(rata, n, min_ulasan)</code> yang menerima dua list sejajar (rating rata-rata dan jumlah ulasan) dan mengembalikan indeks produk dengan rating tertinggi di antara produk yang ulasannya minimal <code>min_ulasan</code>, atau -1 bila tidak ada.</p>',
+    starter: 'def rating_terpercaya(rata, n, min_ulasan):\n    return rata.index(max(rata))\n',
+    solution: 'def rating_terpercaya(rata, n, min_ulasan):\n    kandidat = [i for i in range(len(rata)) if n[i] >= min_ulasan]\n    return max(kandidat, key=lambda i: rata[i]) if kandidat else -1\n',
+    test: 'assert rating_terpercaya([5.0, 4.6, 4.8], [2, 2000, 300], 30) == 2\nassert rating_terpercaya([5.0], [2], 30) == -1',
+  }),
 
   'k5-m3-b7': UJI('Pertimbangan dalam Pengolahan Data', [
-    ['Dimensi kualitas data yang memeriksa ada atau tidaknya nilai kosong adalah...', ['Konsistensi', 'Kelengkapan', 'Keunikan', 'Akurasi'], 1, 'Kelengkapan mengukur seberapa banyak nilai yang terisi.'],
-    ['Untuk mengisi nilai kosong numerik berpencilan, pilihan yang lebih aman adalah...', ['Median', 'Mean', 'Maksimum', 'Nol selalu'], 0, 'Median tidak dipengaruhi pencilan.'],
-    ['Mengapa penulisan perlu diseragamkan sebelum drop_duplicates?', ['Agar lebih cepat', 'Agar duplikat yang berbeda penulisan terdeteksi', 'Agar kolom bertambah', 'Tidak perlu'], 1, '"Kopi" dan "kopi " baru dikenali sama setelah diseragamkan.'],
-    ['Pencilan sebaiknya...', ['Langsung dibuang', 'Diselidiki dulu sebelum diputuskan penanganannya', 'Diabaikan', 'Dikalikan dua'], 1, 'Pencilan bisa kesalahan atau kejadian nyata yang penting.'],
-    ['Bias sampel terjadi bila...', ['Sampel terlalu besar', 'Sampel tidak mewakili populasi', 'Data bersih', 'Ada banyak kolom'], 1, 'Komposisi sampel berbeda dari populasi sehingga kesimpulan tidak berlaku umum.'],
-    ['Cara mengurangi bias sampel adalah...', ['Sampling acak atau stratifikasi', 'Menambah kolom', 'Menghapus pencilan', 'Mengubah warna grafik'], 0, 'Sampling yang mewakili populasi mengurangi bias.'],
-    ['Data dictionary berisi...', ['Hanya nilai data', 'Penjelasan tiap kolom: nama, tipe, arti, satuan', 'Kode program', 'Grafik'], 1, 'Dokumentasi kolom mencegah salah tafsir.'],
-    ['Praktik privasi yang baik adalah...', ['Menyimpan semua data pribadi', 'Mengumpulkan seperlunya dan menyamarkan pengenal pribadi', 'Membagikan data ke semua orang', 'Mengabaikan aturan'], 1, 'Minimalkan data dan lindungi identitas.'],
-    ['Nilai kosong yang sistematis (kelompok tertentu tidak mengisi) berarti...', ['Aman diabaikan', 'Perlu diselidiki karena dapat membiaskan hasil', 'Pasti kesalahan komputer', 'Harus diisi 0'], 1, 'Kekosongan tidak acak dapat mengubah kesimpulan.'],
-    ['Validitas data berarti...', ['Nilai sesuai aturan yang diperbolehkan', 'Data banyak', 'Data baru', 'Data berwarna'], 0, 'Misalnya umur harus berada pada rentang yang masuk akal.'],
+    ['Kolom rating berisi nilai 7 padahal skala 1-5 adalah masalah...', ['Kelengkapan', 'Validitas', 'Keunikan', 'Ketepatan waktu'], 1, 'Nilai tidak sesuai aturan rentang.'],
+    ['Menganalisis alasan sukses hanya dari usaha yang masih bertahan adalah contoh bias...', ['Respons', 'Survivorship', 'Historis', 'Konfirmasi'], 1, 'Usaha yang gagal tidak ada di data.'],
+    ['Huruf C terakhir pada ROCCC berarti...', ['Clean', 'Cited', 'Cheap', 'Complex'], 1, 'Sumber dan metodologi harus jelas.'],
+    ['Data kesehatan dan biometrik menurut UU PDP termasuk...', ['Data umum', 'Data pribadi spesifik', 'Data publik', 'Bukan data pribadi'], 1, 'Data spesifik butuh perlindungan lebih ketat.'],
+    ['Teknik mengganti NIK dengan kode hash bergaram disebut...', ['Agregasi', 'Pseudonimisasi', 'Normalisasi', 'Scaling'], 1, 'Identitas diganti kode yang tidak langsung mengungkap orangnya.'],
+    ['Kunci API sebaiknya disimpan di...', ['Kode Python', 'Notebook yang dibagikan', 'Environment variable atau pengelola rahasia', 'Nama berkas'], 2, 'Kode dan notebook mudah tersebar.'],
+    ['Simpson\'s paradox terjadi ketika...', ['Data terlalu besar', 'Tren per kelompok berbalik saat data digabung', 'Rata-rata sama dengan median', 'Tidak ada data kosong'], 1, 'Perbedaan komposisi kelompok membalik kesimpulan gabungan.'],
+    ['Membandingkan rating 5.0 dari 2 ulasan dengan 4.6 dari 2.000 ulasan secara langsung mengabaikan...', ['Ukuran sampel', 'Warna grafik', 'Tipe data', 'Format tanggal'], 0, 'Sedikit ulasan membuat rata-rata tidak stabil.'],
   ]),
 });

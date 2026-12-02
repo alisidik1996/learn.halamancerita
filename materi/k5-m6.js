@@ -1,139 +1,199 @@
-// Kelas 5 (Analisis Data), Modul 6: Data Visualization (7 artikel + 1 ujian).
+// Kelas 5 Analisis Data, Modul 6: Data Visualization.
+// Urutan: prinsip -> memilih grafik -> matplotlib dasar -> seaborn -> perbandingan & komposisi -> distribusi & hubungan -> storytelling -> ujian.
+const AGG = 'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n';
 Object.assign(window.MATERI, {
-  'k5-m6-b1': ART(
-    'Kamu memahami prinsip visualisasi yang efektif dan bisa memilih jenis grafik sesuai tujuan.',
-    `<h3>Grafik untuk menjawab pertanyaan</h3>
-<table>
-<tr><th>Tujuan</th><th>Grafik</th></tr>
-<tr><td>Membandingkan kategori</td><td>Batang (bar)</td></tr>
-<tr><td>Perubahan terhadap waktu</td><td>Garis</td></tr>
-<tr><td>Sebaran satu variabel</td><td>Histogram, boxplot</td></tr>
-<tr><td>Hubungan dua variabel</td><td>Scatter</td></tr>
-<tr><td>Bagian dari keseluruhan</td><td>Batang bertumpuk; pie hanya untuk sedikit kategori</td></tr>
-</table>
-<p>Prinsip: satu pesan per grafik, judul yang menyampaikan temuan, label sumbu dan satuan, sumbu batang mulai dari nol, warna seperlunya, dan hapus hiasan yang tidak membawa informasi.</p>
-<pre class="run"><code>PETA = {"bandingkan": "bar", "waktu": "line", "sebaran": "histogram", "hubungan": "scatter"}
-print(PETA["waktu"])</code></pre>`,
-    ['Pilih grafik sesuai tujuan: bandingkan, waktu, sebaran, hubungan, bagian dari keseluruhan.', 'Satu pesan per grafik, dengan judul, label, dan satuan.', 'Sumbu batang mulai dari nol dan hapus hiasan tak berguna.'],
-    '<p>Tulis <code>pilih_grafik(tujuan)</code> yang mengembalikan <code>"bar"</code> untuk <code>"bandingkan"</code>, <code>"line"</code> untuk <code>"waktu"</code>, <code>"histogram"</code> untuk <code>"sebaran"</code>, <code>"scatter"</code> untuk <code>"hubungan"</code>, dan <code>"tabel"</code> untuk tujuan lain.</p>',
-    'def pilih_grafik(tujuan):\n    return None\n\nprint(pilih_grafik("waktu"))\n',
-    'def pilih_grafik(tujuan):\n    return {"bandingkan": "bar", "waktu": "line", "sebaran": "histogram", "hubungan": "scatter"}.get(tujuan, "tabel")\n\nprint(pilih_grafik("waktu"))\n',
-    'assert [pilih_grafik(t) for t in ["bandingkan", "waktu", "sebaran", "hubungan", "lain"]] == ["bar", "line", "histogram", "scatter", "tabel"]'),
+  'k5-m6-b1': A({
+    judul: 'Prinsip Visualisasi Data yang Efektif',
+    tujuan: 'Kamu memahami prinsip visualisasi: satu pesan, rasio data-tinta, sumbu jujur, dan aksesibilitas warna.',
+    isi: `<h3>Prinsip</h3>
+<ul><li><b>Satu grafik, satu pesan</b>; judul menyatakan pesan ("Omzet Jakarta tertinggi, 35% dari total").</li>
+<li><b>Kurangi kekacauan</b>: buang garis grid berlebih, efek 3D, dan legenda yang tidak perlu (rasio data-tinta tinggi).</li>
+<li><b>Sumbu jujur</b>: batang dimulai dari nol; skala konsisten.</li>
+<li><b>Urutkan</b> kategori dari besar ke kecil kecuali ada urutan alami (bulan, rating).</li>
+<li><b>Warna bermakna</b>: satu warna penekanan untuk yang penting, abu-abu untuk sisanya; ramah buta warna.</li>
+<li><b>Label langsung</b> pada data lebih mudah dibaca daripada legenda.</li></ul>
+<pre class="run"><code>${AGG}${DATA_PY.pesanan}
+omzet = pesanan.groupby("kota")["total"].sum().sort_values()
+warna = ["#bbbbbb"] * (len(omzet) - 1) + ["#2a7f62"]
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.barh(omzet.index, omzet.values / 1e6, color=warna)
+ax.set_title(f"{omzet.idxmax()} menyumbang {omzet.max() / omzet.sum():.0%} omzet")
+ax.set_xlabel("Omzet (juta Rp)")
+for s in ["top", "right"]:
+    ax.spines[s].set_visible(False)
+print(ax.get_title())
+plt.close(fig)</code></pre>`,
+    ringkasan: ['Satu grafik satu pesan, dengan judul yang menyatakannya.', 'Kurangi kekacauan, sumbu jujur, urutkan kategori.', 'Gunakan warna penekanan secukupnya dan label langsung.'],
+    tugas: '<p>Tulis fungsi <code>judul_pesan(seri)</code> yang menerima Series omzet per kota dan mengembalikan judul <code>"KOTA menyumbang P% omzet"</code> dengan P persen bulat kota terbesar.</p>',
+    starter: 'def judul_pesan(seri):\n    return "Omzet"\n',
+    solution: 'def judul_pesan(seri):\n    return f"{seri.idxmax()} menyumbang {round(100 * seri.max() / seri.sum())}% omzet"\n',
+    test: 'import pandas as pd\nassert judul_pesan(pd.Series({"Jakarta": 35, "Bandung": 65})) == "Bandung menyumbang 65% omzet"',
+  }),
 
-  'k5-m6-b2': ART(
-    'Kamu bisa membuat grafik dasar dengan matplotlib memakai Figure dan Axes, lengkap dengan judul dan label.',
-    `<h3>Figure dan Axes</h3>
-<p>Matplotlib bekerja dengan <b>Figure</b> (kanvas) dan <b>Axes</b> (area gambar). Pola yang disarankan: <code>fig, ax = plt.subplots()</code>, lalu gambar lewat <code>ax</code>. Di editor ini kita memakai backend <code>Agg</code> dan memeriksa objeknya (di notebook, tambahkan <code>plt.show()</code>).</p>
-<pre class="run"><code>import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-fig, ax = plt.subplots(figsize=(5, 3))
-ax.plot(["Jan", "Feb", "Mar"], [120, 135, 110], marker="o")
-ax.set_title("Omzet Bulanan")
-ax.set_xlabel("Bulan")
-ax.set_ylabel("Juta rupiah")
-print(ax.get_title(), ax.get_ylabel(), len(ax.lines))</code></pre>`,
-    ['Figure adalah kanvas dan Axes adalah area gambar.', 'Gunakan fig, ax = plt.subplots() dan gambar lewat ax.', 'Selalu beri judul dan label sumbu.'],
-    '<p>Tulis <code>buat_garis(x, y, judul)</code> yang membuat grafik garis dan mengembalikan <code>(judul_axes, jumlah_titik)</code>: judul yang terpasang dan jumlah titik data pada garis pertama. Tutup figure dengan <code>plt.close(fig)</code>.</p>',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef buat_garis(x, y, judul):\n    return "", 0\n\nprint(buat_garis([1, 2], [3, 4], "T"))\n',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef buat_garis(x, y, judul):\n    fig, ax = plt.subplots()\n    ax.plot(x, y)\n    ax.set_title(judul)\n    hasil = ax.get_title(), len(ax.lines[0].get_xdata())\n    plt.close(fig)\n    return hasil\n\nprint(buat_garis([1, 2], [3, 4], "T"))\n',
-    'assert buat_garis([1, 2, 3], [3, 4, 5], "Tren") == ("Tren", 3)\nassert buat_garis([1], [1], "X") == ("X", 1)'),
+  'k5-m6-b2': A({
+    judul: 'Memilih Jenis Grafik Sesuai Pertanyaan',
+    tujuan: 'Kamu bisa memilih jenis grafik berdasarkan tujuan: perbandingan, komposisi, distribusi, hubungan, atau tren.',
+    isi: `<h3>Panduan memilih</h3>
+<table><thead><tr><th>Tujuan</th><th>Grafik</th><th>Hindari</th></tr></thead><tbody>
+<tr><td>Perbandingan kategori</td><td>batang (horizontal bila label panjang)</td><td>pie dengan banyak irisan</td></tr>
+<tr><td>Tren waktu</td><td>garis</td><td>batang untuk deret panjang</td></tr>
+<tr><td>Komposisi</td><td>batang bertumpuk 100%, pie maksimal 3-4 irisan</td><td>donat 3D</td></tr>
+<tr><td>Distribusi</td><td>histogram, boxplot, violin</td><td>rata-rata saja</td></tr>
+<tr><td>Hubungan</td><td>scatter, heatmap korelasi</td><td>garis untuk data tanpa urutan</td></tr>
+<tr><td>Satu angka penting</td><td>kartu KPI besar</td><td>grafik yang tidak perlu</td></tr></tbody></table>
+<pre class="run"><code>panduan = {"perbandingan": "batang", "tren": "garis", "komposisi": "batang bertumpuk", "distribusi": "histogram", "hubungan": "scatter"}
+for tujuan in ["tren", "hubungan", "distribusi"]:
+    print(f"{tujuan:12} -> {panduan[tujuan]}")</code></pre>`,
+    ringkasan: ['Batang untuk perbandingan, garis untuk tren, scatter untuk hubungan.', 'Histogram dan boxplot untuk distribusi; batang bertumpuk untuk komposisi.', 'Hindari pie dengan banyak irisan dan efek 3D.'],
+    tugas: '<p>Tulis fungsi <code>rekomendasi_grafik(sumbu_x, sumbu_y)</code> dengan tipe <code>"waktu"</code>, <code>"kategori"</code>, atau <code>"numerik"</code>: waktu+numerik → <code>"garis"</code>, kategori+numerik → <code>"batang"</code>, numerik+numerik → <code>"scatter"</code>, numerik dengan y <code>None</code> → <code>"histogram"</code>; lainnya <code>"tabel"</code>.</p>',
+    starter: 'def rekomendasi_grafik(sumbu_x, sumbu_y):\n    return "batang"\n',
+    solution: 'def rekomendasi_grafik(sumbu_x, sumbu_y):\n    peta = {("waktu", "numerik"): "garis", ("kategori", "numerik"): "batang", ("numerik", "numerik"): "scatter", ("numerik", None): "histogram"}\n    return peta.get((sumbu_x, sumbu_y), "tabel")\n',
+    test: 'assert rekomendasi_grafik("waktu", "numerik") == "garis" and rekomendasi_grafik("numerik", "numerik") == "scatter"\nassert rekomendasi_grafik("numerik", None) == "histogram" and rekomendasi_grafik("kategori", "kategori") == "tabel"',
+  }),
 
-  'k5-m6-b3': ART(
-    'Kamu bisa membuat grafik batang yang terurut dan mudah dibaca, termasuk batang horizontal untuk label panjang.',
-    `<h3>Grafik batang</h3>
-<p>Urutkan batang dari terbesar ke terkecil (kecuali kategori punya urutan alami seperti bulan) agar perbandingan mudah. Pakai batang horizontal (<code>barh</code>) bila label panjang, dan tampilkan nilai di ujung batang dengan <code>bar_label</code>. Mulai sumbu dari nol.</p>
-<pre class="run"><code>import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-data = {"Kopi": 50, "Teh": 30, "Roti": 42}
-urut = sorted(data.items(), key=lambda p: p[1], reverse=True)
+  'k5-m6-b3': A({
+    judul: 'matplotlib Dasar: Figure, Axes, dan Anotasi',
+    tujuan: 'Kamu bisa membuat grafik dengan pola fig, ax lengkap dengan judul, label, batas sumbu, anotasi, dan beberapa subplot.',
+    isi: `<h3>Anatomi</h3>
+<ul><li><b>Figure</b>: kanvas. <b>Axes</b>: satu area grafik. <code>fig, axes = plt.subplots(1, 2, figsize=(10, 4))</code>.</li>
+<li>Label: <code>set_title</code>, <code>set_xlabel</code>, <code>set_ylabel</code>; batas: <code>set_ylim(0, ...)</code>.</li>
+<li>Anotasi: <code>ax.annotate("puncak", xy=(x, y), xytext=(...), arrowprops=...)</code> atau <code>ax.text</code>.</li>
+<li>Format angka sumbu: <code>ax.yaxis.set_major_formatter(...)</code>.</li>
+<li>Simpan: <code>fig.savefig("grafik.png", dpi=150, bbox_inches="tight")</code>.</li></ul>
+<pre class="run"><code>${AGG}${DATA_PY.pesanan}
+bulanan = pesanan.resample("MS", on="tanggal")["total"].sum() / 1e6
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 3.5))
+a1.plot(bulanan.index.strftime("%b"), bulanan.values, marker="o")
+puncak = bulanan.idxmax()
+a1.annotate("tertinggi", xy=(puncak.strftime("%b"), bulanan.max()), xytext=(0, 10), textcoords="offset points", ha="center")
+a1.set_title("Omzet bulanan"); a1.set_ylabel("juta Rp"); a1.set_ylim(0, bulanan.max() * 1.2)
+a2.hist(pesanan["total"] / 1e3, bins=15); a2.set_title("Sebaran nilai pesanan"); a2.set_xlabel("ribu Rp")
+fig.tight_layout(); fig.savefig("omzet.png", dpi=100)
+print(len(a1.lines), len(a2.patches))
+plt.close(fig)</code></pre>`,
+    ringkasan: ['fig, ax = plt.subplots() adalah pola dasar; subplots untuk beberapa grafik.', 'Beri judul, label, batas sumbu, dan anotasi pada titik penting.', 'Simpan dengan savefig dan bbox_inches="tight".'],
+    tugas: '<p>Tulis fungsi <code>grafik_garis(x, y, judul, label_y)</code> yang membuat grafik garis, mengatur judul dan label sumbu y, menutup figure, lalu mengembalikan tuple <code>(judul, label_y, jumlah_titik)</code> dibaca dari objek ax.</p>',
+    starter: `${AGG}\ndef grafik_garis(x, y, judul, label_y):\n    return ("", "", 0)\n`,
+    solution: `${AGG}\ndef grafik_garis(x, y, judul, label_y):\n    fig, ax = plt.subplots()\n    garis, = ax.plot(x, y)\n    ax.set_title(judul)\n    ax.set_ylabel(label_y)\n    hasil = (ax.get_title(), ax.get_ylabel(), len(garis.get_xdata()))\n    plt.close(fig)\n    return hasil\n`,
+    test: 'assert grafik_garis([1, 2, 3], [4, 5, 6], "Tren", "juta Rp") == ("Tren", "juta Rp", 3)',
+  }),
+
+  'k5-m6-b4': A({
+    judul: 'seaborn: Grafik Statistik dengan Sedikit Kode',
+    tujuan: 'Kamu mengenal fungsi seaborn utama dan cara memakainya dengan DataFrame format panjang.',
+    isi: `<h3>seaborn</h3>
+<p>seaborn dibangun di atas matplotlib dan bekerja langsung dengan DataFrame. Parameter <code>x</code>, <code>y</code>, <code>hue</code> (warna per kategori), dan <code>col</code> (panel terpisah) memudahkan grafik multivariat.</p>
+<table><thead><tr><th>Fungsi</th><th>Grafik</th></tr></thead><tbody>
+<tr><td><code>sns.histplot</code>, <code>sns.kdeplot</code></td><td>distribusi</td></tr>
+<tr><td><code>sns.boxplot</code>, <code>sns.violinplot</code></td><td>distribusi per kategori</td></tr>
+<tr><td><code>sns.barplot</code>, <code>sns.countplot</code></td><td>rata-rata atau frekuensi per kategori</td></tr>
+<tr><td><code>sns.scatterplot</code>, <code>sns.regplot</code></td><td>hubungan</td></tr>
+<tr><td><code>sns.lineplot</code></td><td>tren</td></tr>
+<tr><td><code>sns.heatmap</code></td><td>matriks (korelasi, pivot)</td></tr></tbody></table>
+<pre><code>import seaborn as sns
+sns.boxplot(data=pesanan, x="kategori", y="total")
+sns.heatmap(pesanan[["jumlah", "harga", "total", "rating"]].corr(), annot=True, cmap="RdBu", vmin=-1, vmax=1)
+sns.lineplot(data=bulanan_per_kota, x="bulan", y="omzet", hue="kota")</code></pre>
+<p>Editor di platform ini mungkin belum menyediakan seaborn; contoh di bawah membuat heatmap korelasi dengan matplotlib saja.</p>
+<pre class="run"><code>${AGG}${DATA_PY.pesanan}
+kor = pesanan[["jumlah", "harga", "total", "rating"]].corr().round(2)
 fig, ax = plt.subplots()
-batang = ax.bar([k for k, _ in urut], [v for _, v in urut])
-ax.bar_label(batang)
-print([t.get_text() for t in ax.get_xticklabels()])</code></pre>`,
-    ['Urutkan batang dari terbesar ke terkecil kecuali ada urutan alami.', 'Batang horizontal cocok untuk label panjang.', 'bar_label menampilkan nilai di ujung batang.'],
-    '<p>Tulis <code>batang_urut(data)</code> yang membuat grafik batang dari dictionary, diurutkan menurun menurut nilai, dan mengembalikan <code>(label_sumbu_x, tinggi_batang)</code> sebagai dua list (label dari xticklabels). Tutup figure.</p>',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef batang_urut(data):\n    return [], []\n\nprint(batang_urut({"a": 1}))\n',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef batang_urut(data):\n    urut = sorted(data.items(), key=lambda p: p[1], reverse=True)\n    fig, ax = plt.subplots()\n    batang = ax.bar([k for k, _ in urut], [v for _, v in urut])\n    fig.canvas.draw()\n    hasil = [t.get_text() for t in ax.get_xticklabels()], [b.get_height() for b in batang]\n    plt.close(fig)\n    return hasil\n\nprint(batang_urut({"a": 1}))\n',
-    'assert batang_urut({"Kopi": 50, "Teh": 30, "Roti": 42}) == (["Kopi", "Roti", "Teh"], [50, 42, 30])'),
+im = ax.imshow(kor, cmap="RdBu", vmin=-1, vmax=1)
+ax.set_xticks(range(4), kor.columns); ax.set_yticks(range(4), kor.columns)
+for i in range(4):
+    for j in range(4):
+        ax.text(j, i, kor.iloc[i, j], ha="center", va="center")
+print(kor)
+plt.close(fig)</code></pre>`,
+    ringkasan: ['seaborn bekerja langsung dengan DataFrame dan parameter x, y, hue.', 'Ada fungsi untuk distribusi, kategori, hubungan, tren, dan heatmap.', 'seaborn memakai matplotlib di belakangnya.'],
+    tugas: '<p>Tulis fungsi <code>pasangan_korelasi_terkuat(df)</code> yang mengembalikan tuple dua nama kolom numerik (urut abjad) dengan korelasi absolut terbesar, tanpa pasangan kolom dengan dirinya sendiri.</p>',
+    starter: 'def pasangan_korelasi_terkuat(df):\n    return ()\n',
+    solution: 'import itertools\n\ndef pasangan_korelasi_terkuat(df):\n    kor = df.select_dtypes("number").corr().abs()\n    pasangan = itertools.combinations(kor.columns, 2)\n    a, b = max(pasangan, key=lambda p: kor.loc[p[0], p[1]])\n    return tuple(sorted([a, b]))\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 4, 6, 8.5], "c": [4, 1, 3, 2]})\nassert pasangan_korelasi_terkuat(df) == ("a", "b")',
+  }),
 
-  'k5-m6-b4': ART(
-    'Kamu bisa membuat histogram, boxplot, dan scatter plot untuk melihat sebaran dan hubungan.',
-    `<h3>Sebaran dan hubungan</h3>
-<ul><li><b>Histogram</b>: bentuk distribusi satu variabel; jumlah bin memengaruhi kesan.</li><li><b>Boxplot</b>: ringkasan lima angka dan pencilan, ideal untuk membandingkan kelompok.</li><li><b>Scatter</b>: hubungan dua variabel numerik; ukuran atau warna titik dapat menambah dimensi.</li></ul>
-<pre class="run"><code>import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-data = [1, 2, 2, 3, 3, 3, 4, 4, 5, 9]
-fig, ax = plt.subplots()
-jumlah, batas, _ = ax.hist(data, bins=4)
-print(jumlah.tolist(), batas.tolist())</code></pre>`,
-    ['Histogram menunjukkan bentuk distribusi dan jumlah bin memengaruhi kesan.', 'Boxplot meringkas lima angka dan membandingkan kelompok.', 'Scatter menunjukkan hubungan dua variabel numerik.'],
-    '<p>Tulis <code>hitung_bin(data, bins)</code> yang membuat histogram dengan <code>ax.hist(data, bins=bins)</code> dan mengembalikan list jumlah per bin (int). Tutup figure.</p>',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef hitung_bin(data, bins):\n    return []\n\nprint(hitung_bin([1, 2], 2))\n',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef hitung_bin(data, bins):\n    fig, ax = plt.subplots()\n    jumlah, _, _ = ax.hist(data, bins=bins)\n    plt.close(fig)\n    return [int(v) for v in jumlah]\n\nprint(hitung_bin([1, 2], 2))\n',
-    'assert hitung_bin([1, 2, 2, 3, 3, 3, 4, 4, 5, 9], 4) == [3, 5, 1, 1]\nassert sum(hitung_bin(list(range(50)), 5)) == 50'),
+  'k5-m6-b5': A({
+    judul: 'Grafik Perbandingan dan Komposisi',
+    tujuan: 'Kamu bisa membuat grafik batang terurut, batang berkelompok, dan batang bertumpuk 100% untuk membandingkan dan menunjukkan komposisi.',
+    isi: `<h3>Pilihan</h3>
+<ul><li><b>Batang terurut</b>: membandingkan satu metrik antar kategori.</li>
+<li><b>Batang berkelompok</b>: membandingkan dua dimensi (kota × kategori); cocok untuk sedikit kelompok.</li>
+<li><b>Batang bertumpuk 100%</b>: komposisi tiap kelompok (porsi kategori di setiap kota).</li></ul>
+<p>pandas memudahkan: <code>pivot.plot(kind="bar", stacked=True, ax=ax)</code>.</p>
+<pre class="run"><code>${AGG}${DATA_PY.pesanan}
+p = pesanan.pivot_table(index="kota", columns="kategori", values="total", aggfunc="sum")
+porsi = p.div(p.sum(axis=1), axis=0)
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.5))
+p.sum(axis=1).sort_values(ascending=False).div(1e6).plot(kind="bar", ax=a1, title="Omzet per kota (juta)")
+porsi.plot(kind="barh", stacked=True, ax=a2, title="Komposisi kategori per kota", legend=False)
+a2.set_xlim(0, 1)
+print(porsi.round(2))
+plt.close(fig)</code></pre>`,
+    ringkasan: ['Batang terurut untuk satu metrik antar kategori.', 'Batang berkelompok untuk dua dimensi, bertumpuk 100% untuk komposisi.', 'pandas plot dengan stacked=True mempercepat pembuatan.'],
+    tugas: '<p>Tulis fungsi <code>komposisi(df, baris, kolom, nilai)</code> yang mengembalikan pivot table sum yang dinormalisasi per baris (setiap baris berjumlah 1), dibulatkan 2 desimal.</p>',
+    starter: 'def komposisi(df, baris, kolom, nilai):\n    return df.pivot_table(index=baris, columns=kolom, values=nilai, aggfunc="sum")\n',
+    solution: 'def komposisi(df, baris, kolom, nilai):\n    p = df.pivot_table(index=baris, columns=kolom, values=nilai, aggfunc="sum", fill_value=0)\n    return p.div(p.sum(axis=1), axis=0).round(2)\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"kota": ["A", "A", "B"], "kat": ["x", "y", "x"], "total": [30, 70, 5]})\nk = komposisi(df, "kota", "kat", "total")\nassert k.loc["A", "x"] == 0.3 and k.loc["A", "y"] == 0.7 and k.loc["B", "x"] == 1.0',
+  }),
 
-  'k5-m6-b5': ART(
-    'Kamu bisa menyusun beberapa grafik dalam satu gambar dengan subplots dan menambahkan anotasi.',
-    `<h3>Panel dan anotasi</h3>
-<p><code>plt.subplots(baris, kolom)</code> membuat banyak panel. Gunakan <code>fig.tight_layout()</code> agar tidak bertumpuk. Anotasi (<code>ax.annotate</code>, <code>ax.axhline</code>) menandai titik penting seperti puncak atau target, sehingga pembaca langsung melihat poinnya.</p>
-<pre class="run"><code>import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-fig, axes = plt.subplots(2, 2, figsize=(6, 4))
-axes[0, 0].plot([1, 2, 3], [3, 1, 2])
-axes[0, 0].axhline(2, color="red", linestyle="--")
-fig.tight_layout()
-print(len(fig.axes), axes.shape)</code></pre>`,
-    ['subplots(baris, kolom) membuat banyak panel dalam satu gambar.', 'tight_layout mencegah panel bertumpuk.', 'Anotasi dan garis acuan menandai titik penting.'],
-    '<p>Tulis <code>jumlah_panel(baris, kolom)</code> yang membuat <code>plt.subplots(baris, kolom)</code> dan mengembalikan jumlah Axes pada figure (int). Tutup figure.</p>',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef jumlah_panel(baris, kolom):\n    return 0\n\nprint(jumlah_panel(1, 2))\n',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndef jumlah_panel(baris, kolom):\n    fig, _ = plt.subplots(baris, kolom)\n    n = len(fig.axes)\n    plt.close(fig)\n    return n\n\nprint(jumlah_panel(1, 2))\n',
-    'assert jumlah_panel(1, 2) == 2\nassert jumlah_panel(2, 3) == 6\nassert jumlah_panel(1, 1) == 1'),
+  'k5-m6-b6': A({
+    judul: 'Grafik Distribusi dan Hubungan',
+    tujuan: 'Kamu bisa membuat histogram, boxplot per kelompok, dan scatter dengan garis tren untuk menunjukkan distribusi dan hubungan.',
+    isi: `<h3>Distribusi</h3>
+<p>Histogram memperlihatkan bentuk sebaran (atur <code>bins</code>); boxplot berdampingan membandingkan sebaran antar kelompok.</p>
+<h3>Hubungan</h3>
+<p>Scatter memperlihatkan pola dua variabel numerik. Tambahkan garis tren dengan <code>np.polyfit</code>, dan <code>alpha</code> transparan bila titik banyak bertumpuk.</p>
+<pre class="run"><code>${AGG}import numpy as np
+rng = np.random.default_rng(1)
+iklan = rng.uniform(1, 10, 80); omzet = 20 + 5 * iklan + rng.normal(0, 6, 80)
+b, a = np.polyfit(iklan, omzet, 1)
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 3.5))
+a1.scatter(iklan, omzet, alpha=0.6)
+xs = np.linspace(1, 10, 10); a1.plot(xs, a + b * xs, color="red")
+a1.set_title(f"Tiap tambah Rp1 juta iklan, omzet naik ±Rp{b:.1f} juta"); a1.set_xlabel("iklan (juta)"); a1.set_ylabel("omzet (juta)")
+a2.boxplot([omzet[iklan < 5], omzet[iklan >= 5]]); a2.set_xticks([1, 2], ["iklan < 5", "iklan ≥ 5"]); a2.set_title("Sebaran omzet per kelompok iklan")
+print(round(b, 2), round(a, 2))
+plt.close(fig)</code></pre>`,
+    ringkasan: ['Histogram dan boxplot menunjukkan distribusi.', 'Scatter dengan garis tren menunjukkan hubungan.', 'Transparansi alpha membantu saat titik bertumpuk.'],
+    tugas: '<p>Tulis fungsi <code>garis_tren(x, y)</code> yang memakai <code>np.polyfit</code> derajat 1 dan mengembalikan tuple <code>(kemiringan, intersep)</code> dibulatkan 2 desimal.</p>',
+    starter: 'import numpy as np\n\ndef garis_tren(x, y):\n    return (0.0, 0.0)\n',
+    solution: 'import numpy as np\n\ndef garis_tren(x, y):\n    b, a = np.polyfit(x, y, 1)\n    return (round(float(b), 2), round(float(a), 2))\n',
+    test: 'assert garis_tren([1, 2, 3, 4], [3, 5, 7, 9]) == (2.0, 1.0)',
+  }),
 
-  'k5-m6-b6': ART(
-    'Kamu bisa membuat heatmap untuk matriks korelasi dan memilih warna yang aksesibel.',
-    `<h3>Heatmap dan warna</h3>
-<p>Heatmap mewarnai sel matriks menurut nilainya: ideal untuk matriks korelasi atau tabel silang besar. Pilih palet yang sesuai: <b>sekuensial</b> (terang ke gelap) untuk besaran, <b>divergen</b> (dua warna dengan titik tengah netral) untuk nilai positif/negatif seperti korelasi. Hindari pelangi, dan jangan mengandalkan merah-hijau saja karena banyak orang buta warna. Tambahkan angka di sel untuk ketepatan.</p>
-<pre class="run"><code>import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
-m = np.array([[1, 0.8, -0.2], [0.8, 1, 0.1], [-0.2, 0.1, 1]])
-fig, ax = plt.subplots()
-gambar = ax.imshow(m, cmap="coolwarm", vmin=-1, vmax=1)
-print(gambar.get_array().shape, gambar.get_clim())</code></pre>`,
-    ['Heatmap mewarnai sel matriks menurut nilai.', 'Pakai palet divergen untuk korelasi dan sekuensial untuk besaran.', 'Hindari pelangi dan kombinasi merah-hijau saja; tambahkan angka di sel.'],
-    '<p>Tulis <code>heatmap_info(m)</code> yang membuat <code>ax.imshow(m, vmin=-1, vmax=1)</code> dan mengembalikan <code>(bentuk, batas_warna)</code>: bentuk array sebagai tuple dan <code>get_clim()</code> sebagai tuple float. Tutup figure.</p>',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\nimport numpy as np\n\ndef heatmap_info(m):\n    return (), ()\n\nprint(heatmap_info([[1, 0], [0, 1]]))\n',
-    'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\nimport numpy as np\n\ndef heatmap_info(m):\n    fig, ax = plt.subplots()\n    g = ax.imshow(np.array(m), vmin=-1, vmax=1)\n    hasil = tuple(g.get_array().shape), tuple(float(v) for v in g.get_clim())\n    plt.close(fig)\n    return hasil\n\nprint(heatmap_info([[1, 0], [0, 1]]))\n',
-    'assert heatmap_info([[1, 0.8, -0.2], [0.8, 1, 0.1], [-0.2, 0.1, 1]]) == ((3, 3), (-1.0, 1.0))\nassert heatmap_info([[1, 2]])[0] == (1, 2)'),
-
-  'k5-m6-b7': ART(
-    'Kamu bisa mengenali grafik yang menyesatkan dan menyusun grafik yang jujur untuk bercerita dengan data.',
-    `<h3>Grafik jujur</h3>
-<p>Beberapa cara grafik menyesatkan: sumbu batang tidak mulai dari nol (selisih kecil tampak besar), potongan periode yang dipilih-pilih, skala yang berbeda untuk perbandingan, dan 3D yang mendistorsi. Cerita yang baik: judul berisi temuan ("Omzet Jumat 2x lebih tinggi"), sorot bagian penting dengan warna sementara sisanya abu-abu, dan sertakan sumber dan satuan.</p>
-<pre class="run"><code>def tinggi_tampak(a, b, mulai):
-    return round((b - mulai) / (a - mulai), 2)
-print(tinggi_tampak(98, 100, 0), tinggi_tampak(98, 100, 97))</code></pre>`,
-    ['Sumbu yang tidak mulai dari nol membesar-besarkan selisih.', 'Judul sebaiknya menyampaikan temuan, dengan sorotan warna pada bagian penting.', 'Sertakan sumber dan satuan.'],
-    '<p>Tulis <code>tinggi_tampak(a, b, mulai)</code> yang mengembalikan rasio tinggi batang <code>b</code> terhadap <code>a</code> bila sumbu dimulai dari <code>mulai</code> (<code>(b - mulai) / (a - mulai)</code>) dibulatkan 2 desimal.</p>',
-    'def tinggi_tampak(a, b, mulai):\n    return 0.0\n\nprint(tinggi_tampak(98, 100, 0))\n',
-    'def tinggi_tampak(a, b, mulai):\n    return round((b - mulai) / (a - mulai), 2)\n\nprint(tinggi_tampak(98, 100, 0))\n',
-    'assert tinggi_tampak(98, 100, 0) == 1.02\nassert tinggi_tampak(98, 100, 97) == 3.0\nassert tinggi_tampak(50, 100, 0) == 2.0'),
+  'k5-m6-b7': A({
+    judul: 'Data Storytelling: Menyusun Cerita dengan Grafik',
+    tujuan: 'Kamu bisa menyusun presentasi temuan dengan alur konteks, temuan, dan rekomendasi yang didukung grafik.',
+    isi: `<h3>Struktur cerita</h3>
+<ol><li><b>Konteks</b>: masalah dan mengapa penting ("rating turun dari 4.3 ke 3.9").</li>
+<li><b>Temuan</b>: 2-3 bukti utama, masing-masing satu grafik dengan judul pesan.</li>
+<li><b>Rekomendasi</b>: tindakan, dampak yang diharapkan, dan cara mengukur.</li></ol>
+<h3>Teknik</h3>
+<ul><li>Mulai dari kesimpulan (piramida terbalik).</li><li>Sorot elemen penting dengan warna; abu-abukan sisanya.</li><li>Tambahkan anotasi yang menjelaskan "kenapa".</li><li>Sesuaikan detail dengan audiens: manajer butuh dampak, tim teknis butuh metode.</li></ul>
+<pre class="run"><code>${DATA_PY.pesanan}
+puas = (pesanan["rating"] >= 4).groupby(pesanan["kategori"]).mean()
+terendah = puas.idxmin()
+cerita = [
+    f"Konteks: {100 * (pesanan['rating'] >= 4).mean():.0f}% pesanan Jan-Jun 2024 mendapat rating 4-5.",
+    f"Temuan: kategori {terendah} paling rendah dengan {100 * puas.min():.0f}% pesanan puas.",
+    f"Rekomendasi: periksa ulasan {terendah} untuk menemukan penyebab utama, target naik 5 poin dalam 2 bulan.",
+]
+print("\\n".join(cerita))</code></pre>`,
+    ringkasan: ['Cerita data: konteks, temuan, rekomendasi.', 'Mulai dari kesimpulan dan sorot elemen penting.', 'Sesuaikan detail dengan audiens.'],
+    tugas: '<p>Tulis fungsi <code>kalimat_temuan(segmen, nilai, rata)</code> yang mengembalikan <code>"SEGMEN X% di atas rata-rata."</code> atau <code>"SEGMEN X% di bawah rata-rata."</code> dengan X persen selisih absolut terhadap rata (bulat), atau <code>"SEGMEN sama dengan rata-rata."</code>.</p>',
+    starter: 'def kalimat_temuan(segmen, nilai, rata):\n    return ""\n',
+    solution: 'def kalimat_temuan(segmen, nilai, rata):\n    if nilai == rata:\n        return f"{segmen} sama dengan rata-rata."\n    arah = "di atas" if nilai > rata else "di bawah"\n    return f"{segmen} {round(abs(nilai - rata) / rata * 100)}% {arah} rata-rata."\n',
+    test: 'assert kalimat_temuan("Jakarta", 120, 100) == "Jakarta 20% di atas rata-rata." and kalimat_temuan("Medan", 75, 100) == "Medan 25% di bawah rata-rata."\nassert kalimat_temuan("A", 5, 5) == "A sama dengan rata-rata."',
+  }),
 
   'k5-m6-b8': UJI('Data Visualization', [
-    ['Untuk membandingkan omzet antar cabang, grafik yang paling tepat adalah...', ['Batang', 'Scatter', 'Histogram', 'Garis waktu'], 0, 'Batang membandingkan nilai antar kategori.'],
-    ['Untuk menunjukkan tren omzet per bulan, grafik yang tepat adalah...', ['Pie', 'Garis', 'Heatmap', 'Boxplot'], 1, 'Garis memperlihatkan perubahan dari waktu ke waktu.'],
-    ['Untuk melihat hubungan dua variabel numerik, gunakan...', ['Batang', 'Scatter plot', 'Pie', 'Tabel'], 1, 'Scatter memetakan pasangan nilai.'],
-    ['Sumbu batang yang tidak dimulai dari nol dapat...', ['Memperjelas data', 'Membesar-besarkan perbedaan kecil', 'Tidak berpengaruh', 'Menghapus data'], 1, 'Tinggi batang tidak lagi sebanding dengan nilainya.'],
-    ['Pola yang disarankan untuk membuat grafik dengan matplotlib adalah...', ['Hanya plt.plot terus', 'fig, ax = plt.subplots() lalu menggambar lewat ax', 'Menggambar di terminal', 'Tidak ada pola'], 1, 'Objek Figure dan Axes memberi kendali penuh.'],
-    ['Boxplot terutama menunjukkan...', ['Tren waktu', 'Ringkasan lima angka dan pencilan', 'Proporsi', 'Peta'], 1, 'Min, Q1, median, Q3, maks, dan titik pencilan.'],
-    ['Palet warna yang cocok untuk korelasi positif dan negatif adalah...', ['Sekuensial satu warna', 'Divergen dengan titik tengah netral', 'Pelangi', 'Acak'], 1, 'Dua warna berlawanan menandai tanda dan besar nilai.'],
-    ['Judul grafik yang baik adalah...', ['"Grafik 1"', 'Kalimat yang menyampaikan temuan, misalnya "Omzet Jumat 2x lebih tinggi"', 'Kosong', 'Nama berkas'], 1, 'Judul yang menyampaikan temuan mengarahkan pembaca pada pesan.'],
-    ['tight_layout berguna untuk...', ['Menambah data', 'Mencegah elemen grafik saling bertumpuk', 'Mengubah warna', 'Menghapus sumbu'], 1, 'Mengatur jarak antar panel dan label.'],
-    ['Warna yang aman bagi penderita buta warna dengan menghindari...', ['Kombinasi merah-hijau saja sebagai pembeda', 'Biru', 'Abu-abu', 'Garis putus-putus'], 0, 'Banyak orang tak dapat membedakan merah dan hijau, jadi gunakan pembeda lain juga.'],
+    ['Judul grafik yang paling baik adalah...', ['Grafik 1', 'Omzet per kota', 'Jakarta menyumbang 35% omzet', 'Data'], 2, 'Judul yang menyatakan pesan langsung menyampaikan temuan.'],
+    ['Grafik yang tepat untuk tren omzet 12 bulan adalah...', ['Pie', 'Garis', 'Histogram', 'Scatter'], 1, 'Garis menonjolkan perubahan berurutan.'],
+    ['Pie chart sebaiknya dihindari bila...', ['Hanya 2 irisan', 'Irisannya banyak dan mirip besarnya', 'Data persen', 'Ada judul'], 1, 'Sudut sulit dibandingkan mata manusia.'],
+    ['Sumbu y grafik batang sebaiknya...', ['Dimulai dari nol', 'Dimulai dari nilai terkecil', 'Disembunyikan', 'Logaritmik selalu'], 0, 'Panjang batang mewakili besaran dari nol.'],
+    ['Pada matplotlib, objek area grafik tempat memanggil set_title adalah...', ['Figure', 'Axes', 'Legend', 'Canvas'], 1, 'Axes adalah satu area plot di dalam figure.'],
+    ['Parameter seaborn untuk mewarnai menurut kategori adalah...', ['color', 'hue', 'bins', 'alpha'], 1, 'hue memisahkan warna per nilai kategori.'],
+    ['Untuk komposisi kategori di setiap kota, grafik yang tepat adalah...', ['Batang bertumpuk 100%', 'Histogram', 'Scatter', 'Garis'], 0, 'Setiap batang menunjukkan porsi yang berjumlah 100%.'],
+    ['Struktur cerita data yang dianjurkan adalah...', ['Metode, kode, kesimpulan', 'Konteks, temuan, rekomendasi', 'Grafik acak', 'Tabel mentah'], 1, 'Audiens memahami masalah, bukti, dan tindakan.'],
   ]),
 });
