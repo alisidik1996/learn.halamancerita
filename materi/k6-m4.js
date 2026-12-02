@@ -129,19 +129,29 @@ print(d, s.mean(d) / (s.stdev(d) / len(d) ** 0.5))</code></pre>`,
     'import statistics\n\ndef t_berpasangan(sebelum, sesudah):\n    d = [y - x for x, y in zip(sebelum, sesudah)]\n    return round(statistics.mean(d) / (statistics.stdev(d) / len(d) ** 0.5), 4)\n\nprint(t_berpasangan([10, 12, 9, 11, 13], [12, 14, 10, 13, 14]))\n',
     'assert t_berpasangan([10, 12, 9, 11, 13], [12, 14, 10, 13, 14]) == 6.532\nassert t_berpasangan([12, 14, 10, 13, 14], [10, 12, 9, 11, 13]) == -6.532'),
 
-  'k6-m4-b10': ART(
-    'Kamu bisa menguji proporsi (misalnya tingkat konversi) dengan statistik z.',
-    `<h3>Uji proporsi satu sampel</h3>
-<p>Untuk data ya/tidak (klik, beli, berhenti berlangganan), kita menguji apakah proporsi sebenarnya berbeda dari nilai acuan p0. Statistiknya:</p>
-<p><code>z = (p̂ - p0) / √(p0 (1 - p0) / n)</code>, dengan <code>p̂ = x / n</code>.</p>
-<p>Pendekatan normal layak bila <code>n·p0 ≥ 10</code> dan <code>n·(1 - p0) ≥ 10</code>. Contoh: 60 dari 100 pengunjung mendaftar, apakah berbeda dari target 50%?</p>
-<pre class="run"><code>x, n, p0 = 60, 100, 0.5
-print((x / n - p0) / (p0 * (1 - p0) / n) ** 0.5)</code></pre>`,
-    ['Uji proporsi memakai z = (p̂ - p0) / √(p0(1-p0)/n).', 'Pendekatan normal butuh n·p0 dan n·(1-p0) minimal sekitar 10.', 'Proporsi yang sama dari n lebih besar menghasilkan |z| lebih besar.'],
-    '<p>Tulis <code>z_proporsi(x, n, p0)</code> yang mengembalikan statistik z dibulatkan 4 desimal.</p>',
-    'def z_proporsi(x, n, p0):\n    return 0.0\n\nprint(z_proporsi(60, 100, 0.5))\n',
-    'def z_proporsi(x, n, p0):\n    return round((x / n - p0) / (p0 * (1 - p0) / n) ** 0.5, 4)\n\nprint(z_proporsi(60, 100, 0.5))\n',
-    'assert z_proporsi(60, 100, 0.5) == 2.0\nassert z_proporsi(50, 100, 0.5) == 0.0\nassert z_proporsi(240, 400, 0.5) == 4.0'),
+  'k6-m4-b10': A({
+    judul: 'Regresi Linear dan Uji Signifikansi Koefisien',
+    tujuan: 'Kamu bisa menaksir koefisien regresi linear, menghitung standard error dan statistik t koefisien, serta menafsirkan R².',
+    isi: `<h3>Regresi sebagai inferensi</h3>
+<p>Regresi linear <code>y = β₀ + β₁x + ε</code> tidak hanya untuk prediksi; ia juga menjawab "apakah x benar-benar berhubungan dengan y, atau kebetulan?". Hipotesisnya H0: β₁ = 0.</p>
+<ul><li>Taksiran kemiringan: <code>b₁ = Σ(x - x̄)(y - ȳ) / Σ(x - x̄)²</code>.</li>
+<li>Galat baku: <code>SE(b₁) = √(s² / Σ(x - x̄)²)</code>, dengan <code>s² = Σ residual² / (n - 2)</code>.</li>
+<li>Statistik <code>t = b₁ / SE(b₁)</code> dengan derajat bebas n - 2; p-value dari distribusi t.</li>
+<li><b>R²</b>: proporsi variasi y yang dijelaskan x.</li></ul>
+<p>Di Python: <code>scipy.stats.linregress</code> (satu variabel) atau <code>statsmodels.OLS</code> (banyak variabel, tabel ringkasan lengkap).</p>
+<pre class="run"><code>import numpy as np
+from scipy import stats
+iklan = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+omzet = np.array([22, 25, 31, 33, 37, 42, 44, 50])
+r = stats.linregress(iklan, omzet)
+print(f"omzet = {r.intercept:.2f} + {r.slope:.2f} × iklan")
+print(f"SE kemiringan {r.stderr:.3f}, t = {r.slope / r.stderr:.2f}, p = {r.pvalue:.2e}, R² = {r.rvalue ** 2:.3f}")</code></pre>`,
+    ringkasan: ['Regresi menguji apakah koefisien berbeda dari nol (H0: β₁ = 0).', 't = koefisien / standard error, dengan derajat bebas n - 2.', 'R² mengukur proporsi variasi yang dijelaskan model.'],
+    tugas: '<p>Tulis fungsi <code>t_kemiringan(x, y)</code> tanpa SciPy yang menghitung statistik t untuk kemiringan regresi linear sederhana, dibulatkan 3 desimal.</p>',
+    starter: 'def t_kemiringan(x, y):\n    return 0.0\n',
+    solution: 'def t_kemiringan(x, y):\n    n = len(x)\n    mx, my = sum(x) / n, sum(y) / n\n    sxx = sum((a - mx) ** 2 for a in x)\n    b1 = sum((a - mx) * (b - my) for a, b in zip(x, y)) / sxx\n    b0 = my - b1 * mx\n    s2 = sum((b - (b0 + b1 * a)) ** 2 for a, b in zip(x, y)) / (n - 2)\n    return round(b1 / (s2 / sxx) ** 0.5, 3)\n',
+    test: 'from scipy import stats\nx = [1, 2, 3, 4, 5, 6, 7, 8]\ny = [22, 25, 31, 33, 37, 42, 44, 50]\nr = stats.linregress(x, y)\nassert t_kemiringan(x, y) == round(r.slope / r.stderr, 3)',
+  }),
 
   'k6-m4-b11': ART(
     'Kamu bisa menghitung statistik chi-square untuk membandingkan frekuensi teramati dan harapan.',

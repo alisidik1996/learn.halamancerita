@@ -59,17 +59,27 @@ print(round(luas, 4))</code></pre>`,
     'def luas_densitas(f, a, b, n=1000):\n    h = (b - a) / n\n    total = sum((f(a + i * h) + f(a + (i + 1) * h)) / 2 * h for i in range(n))\n    return round(total, 4)\n\nprint(luas_densitas(lambda x: 2 * x, 0, 1))\n',
     'f = lambda x: 2 * x\nassert luas_densitas(f, 0, 1) == 1.0\nassert luas_densitas(f, 0, 0.5) == 0.25\nassert luas_densitas(lambda x: 1.0, 2, 5) == 3.0'),
 
-  'k6-m3-b5': ART(
-    'Kamu bisa menghitung peluang pada distribusi seragam kontinu.',
-    `<h3>Distribusi seragam</h3>
-<p>Pada distribusi seragam di [a, b], semua nilai dalam rentang sama mungkin, jadi PDF-nya datar setinggi <code>1/(b - a)</code>. Peluang rentang [lo, hi] sama dengan panjang irisannya dengan [a, b] dibagi panjang total. Contoh: bus datang acak antara menit 0 sampai 10, peluang menunggu 2 sampai 5 menit adalah 3/10.</p>
-<pre class="run"><code>a, b, lo, hi = 0, 10, 2, 5
-print((min(hi, b) - max(lo, a)) / (b - a))</code></pre>`,
-    ['Distribusi seragam memberi kepadatan sama di seluruh rentang [a, b].', 'Peluang rentang = panjang irisan dibagi (b - a).', 'Rentang di luar [a, b] berpeluang 0.'],
-    '<p>Tulis <code>peluang_seragam(a, b, lo, hi)</code> yang mengembalikan peluang X berada di [lo, hi] bila X seragam di [a, b], dibulatkan 4 desimal. Pastikan hasil tidak negatif.</p>',
-    'def peluang_seragam(a, b, lo, hi):\n    return 0.0\n\nprint(peluang_seragam(0, 10, 2, 5))\n',
-    'def peluang_seragam(a, b, lo, hi):\n    irisan = max(0, min(hi, b) - max(lo, a))\n    return round(irisan / (b - a), 4)\n\nprint(peluang_seragam(0, 10, 2, 5))\n',
-    'assert peluang_seragam(0, 10, 2, 5) == 0.3\nassert peluang_seragam(0, 10, -5, 3) == 0.3\nassert peluang_seragam(0, 10, 12, 20) == 0.0'),
+  'k6-m3-b5': A({
+    judul: 'Distribusi Seragam dan Simulasi Monte Carlo',
+    tujuan: 'Kamu memahami distribusi seragam dan bisa memakai simulasi Monte Carlo untuk menaksir peluang dan nilai yang sulit dihitung dengan rumus.',
+    isi: `<h3>Distribusi seragam</h3>
+<p>Pada distribusi seragam kontinu di [a, b], semua nilai sama mungkin; peluang rentang [lo, hi] adalah panjang irisannya dibagi (b - a). Bilangan acak seragam adalah bahan dasar semua simulasi.</p>
+<h3>Monte Carlo</h3>
+<p>Simulasi Monte Carlo menaksir besaran dengan mengulang percobaan acak ribuan kali lalu menghitung proporsi atau rata-rata hasilnya. Cocok bila rumusnya rumit: risiko proyek terlambat, peluang stok habis, nilai π. Galat taksiran mengecil sebanding 1/√n, jadi 4 kali lebih banyak simulasi membuat galat kira-kira separuhnya.</p>
+<pre class="run"><code>import numpy as np
+rng = np.random.default_rng(0)
+n = 100_000
+x, y = rng.uniform(0, 1, n), rng.uniform(0, 1, n)
+print("taksiran pi:", round(4 * np.mean(x ** 2 + y ** 2 <= 1), 4))
+# proyek 3 tahap, durasi tiap tahap seragam (hari); peluang selesai lebih dari 30 hari?
+durasi = rng.uniform(5, 12, n) + rng.uniform(8, 14, n) + rng.uniform(4, 9, n)
+print("P(durasi > 30 hari):", round(np.mean(durasi > 30), 3), "| rata-rata:", round(durasi.mean(), 1))</code></pre>`,
+    ringkasan: ['Distribusi seragam memberi kepadatan sama pada rentang [a, b].', 'Monte Carlo menaksir peluang atau nilai dengan banyak percobaan acak.', 'Galat taksiran mengecil sebanding 1/√n.'],
+    tugas: '<p>Tulis fungsi <code>peluang_jumlah_lebih(batas, n, seed)</code> yang mensimulasikan n kali pelemparan dua dadu dengan <code>numpy.random.default_rng(seed)</code> (<code>integers(1, 7)</code>) dan mengembalikan proporsi jumlah mata yang lebih dari batas, dibulatkan 3 desimal.</p>',
+    starter: 'import numpy as np\n\ndef peluang_jumlah_lebih(batas, n, seed):\n    return 0.0\n',
+    solution: 'import numpy as np\n\ndef peluang_jumlah_lebih(batas, n, seed):\n    rng = np.random.default_rng(seed)\n    jumlah = rng.integers(1, 7, n) + rng.integers(1, 7, n)\n    return round(float(np.mean(jumlah > batas)), 3)\n',
+    test: 'p = peluang_jumlah_lebih(9, 200000, 0)\nassert abs(p - 6 / 36) < 0.01\nassert peluang_jumlah_lebih(12, 1000, 1) == 0.0',
+  }),
 
   'k6-m3-b6': ART(
     'Kamu mengenal distribusi normal dan bisa menghitung nilai PDF-nya.',

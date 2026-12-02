@@ -12,6 +12,58 @@ Object.assign(global, window);
 for (const f of fs.readdirSync(path.join(root, 'materi'))) if (/^k\d/.test(f)) require(path.join(root, 'materi', f));
 
 const bersih = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+// Judul manual untuk artikel yang ditulis dengan ART() tanpa field judul.
+const MANUAL = {
+  'k6-m1-b1': 'Data Univariat, Bivariat, dan Multivariat',
+  'k6-m1-b2': 'Ukuran Pemusatan: Mean, Median, dan Modus',
+  'k6-m1-b3': 'Ukuran Sebaran: Varians dan Simpangan Baku',
+  'k6-m1-b4': 'Persentil, Kuartil, dan IQR',
+  'k6-m1-b5': 'Z-Score dan Standardisasi Data',
+  'k6-m1-b6': 'Skewness dan Kurtosis: Bentuk Distribusi',
+  'k6-m1-b7': 'Histogram dan Distribusi Frekuensi',
+  'k6-m1-b8': 'Kovarians: Arah Hubungan Dua Variabel',
+  'k6-m1-b9': 'Korelasi Pearson',
+  'k6-m1-b10': 'Korelasi Peringkat Spearman',
+  'k6-m1-b11': 'Matriks Korelasi untuk Data Multivariat',
+  'k6-m1-b12': 'Regresi Linear Sederhana dengan Kuadrat Terkecil',
+  'k6-m1-b13': 'Paradoks Simpson pada Data Multivariat',
+  'k6-m2-b1': 'Ruang Sampel, Kejadian, dan Peluang Klasik',
+  'k6-m2-b2': 'Aturan Penjumlahan dan Komplemen',
+  'k6-m2-b3': 'Peluang Bersyarat',
+  'k6-m2-b4': 'Kejadian Independen dan Aturan Perkalian',
+  'k6-m2-b5': 'Teorema Bayes',
+  'k6-m2-b6': 'Kombinatorik: Permutasi dan Kombinasi',
+  'k6-m2-b7': 'Variabel Acak, Nilai Harapan, dan Varians',
+  'k6-m2-b8': 'Hukum Bilangan Besar dan Simulasi Peluang',
+  'k6-m2-b9': 'Peluang Setidaknya Satu Kejadian',
+  'k6-m3-b1': 'Variabel Acak Diskret dan Fungsi Massa Peluang',
+  'k6-m3-b2': 'Distribusi Binomial',
+  'k6-m3-b3': 'Distribusi Poisson',
+  'k6-m3-b4': 'Variabel Acak Kontinu dan Fungsi Kepadatan Peluang',
+  'k6-m3-b6': 'Distribusi Normal',
+  'k6-m3-b7': 'Z-Score dan Fungsi Distribusi Kumulatif Normal',
+  'k6-m3-b8': 'Aturan Empiris 68-95-99.7',
+  'k6-m3-b9': 'Distribusi Eksponensial untuk Waktu Tunggu',
+  'k6-m3-b10': 'Teorema Limit Pusat dan Uji Normalitas',
+  'k6-m4-b1': 'Populasi, Sampel, dan Sampling Acak',
+  'k6-m4-b2': 'Standard Error Rata-Rata',
+  'k6-m4-b3': 'Interval Kepercayaan',
+  'k6-m4-b4': 'Kerangka Uji Hipotesis: H0, H1, dan Alpha',
+  'k6-m4-b5': 'Uji Z dan Arti P-Value',
+  'k6-m4-b6': 'Error Tipe I, Tipe II, dan Power',
+  'k6-m4-b7': 'Uji T Satu Sampel',
+  'k6-m4-b8': 'Uji T Dua Sampel Independen (Welch)',
+  'k6-m4-b9': 'Uji T Berpasangan',
+  'k6-m4-b11': 'Uji Chi-Square',
+  'k6-m4-b12': 'ANOVA Satu Arah',
+  'k6-m4-b13': 'Bootstrap untuk Interval Kepercayaan',
+  'k6-m5-b1': 'Konsep A/B Testing dan Pengacakan',
+  'k6-m5-b2': 'Menghitung Konversi dan Lift',
+  'k6-m5-b3': 'Menentukan Ukuran Sampel Eksperimen',
+  'k6-m5-b4': 'Uji Z Dua Proporsi',
+  'k6-m5-b5': 'Interval Kepercayaan Selisih dan Signifikansi Bisnis',
+  'k6-m5-b6': 'Jebakan A/B Testing: Peeking, Uji Berganda, dan SRM',
+};
 const hasil = {};
 const tanpa = [];
 for (const k of window.KELAS) for (const m of k.modul) for (const b of m.butir) {
@@ -19,6 +71,7 @@ for (const k of window.KELAS) for (const m of k.modul) for (const b of m.butir) 
   const c = window.MATERI[b.id];
   if (!c) continue;
   if (c.judul) { hasil[b.id] = c.judul; continue; }
+  if (MANUAL[b.id]) { hasil[b.id] = MANUAL[b.id]; continue; }
   if (b.jenis === 'ujian') { hasil[b.id] = 'Ujian Modul ' + m.nomor; continue; }
   const isi = c.html.replace(/<div class="note">[\s\S]*?<\/div>/, '');
   if (b.jenis === 'artikel') {

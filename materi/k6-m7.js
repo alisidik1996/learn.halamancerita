@@ -5,10 +5,10 @@ Object.assign(window.MATERI, {
     `<h3>Yang sudah kamu pelajari</h3>
 <ul><li><b>Statistik deskriptif</b>: ukuran pemusatan dan sebaran, korelasi, regresi sederhana.</li>
 <li><b>Probabilitas</b>: aturan peluang, peluang bersyarat, teorema Bayes, nilai harapan.</li>
-<li><b>Distribusi</b>: binomial, Poisson, seragam, normal, eksponensial, dan teorema limit pusat.</li>
-<li><b>Statistik inferensial</b>: interval kepercayaan, uji hipotesis, uji t, proporsi, chi-square, ANOVA, bootstrap.</li>
+<li><b>Distribusi</b>: binomial, Poisson, seragam, normal, eksponensial, simulasi Monte Carlo, dan teorema limit pusat.</li>
+<li><b>Statistik inferensial</b>: interval kepercayaan, uji hipotesis, uji z dan t, regresi linear, chi-square, ANOVA, bootstrap.</li>
 <li><b>A/B testing</b>: desain, ukuran sampel, uji, dan jebakan umum.</li>
-<li><b>Matematika untuk AI</b>: vektor, matriks, eigen, turunan, gradient descent, loss, dan satu neuron.</li></ul>
+<li><b>Matematika untuk AI</b>: vektor, matriks, eigen dan PCA, gradien, gradient descent, backpropagation, neuron, citra dan konvolusi, representasi teks, time series, dan ARIMA.</li></ul>
 <h3>Langkah berikutnya</h3>
 <p>Terapkan semuanya pada data nyata: ambil dataset yang kamu minati, rumuskan pertanyaan, pilih metode yang tepat, dan laporkan hasilnya dengan jujur tentang ketidakpastian. Lanjutkan ke kelas penerapan data science untuk mengerjakan proyek dari ujung ke ujung.</p>
 <pre class="run"><code>import statistics
