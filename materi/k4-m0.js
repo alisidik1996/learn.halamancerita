@@ -1,120 +1,180 @@
-// Kelas 4 (Machine Learning untuk Pemula), Modul 0: Persiapan Belajar (7 artikel singkat).
+// Kelas 4 Belajar Machine Learning untuk Pemula, Modul 0: Persiapan Belajar.
+// Urutan: tentang kelas -> prasyarat -> alat & library -> dataset bawaan -> X dan y -> matematika yang dibutuhkan -> cara bereksperimen.
 Object.assign(window.MATERI, {
-  'k4-m0-b1': ART(
-    'Kamu tahu apa yang akan dipelajari di kelas Machine Learning ini dan apa yang perlu disiapkan.',
-    `<h3>Selamat datang</h3>
-<p>Machine learning (ML) adalah cara membuat komputer belajar pola dari data, lalu memakai pola itu untuk memprediksi hal baru. Rekomendasi film, filter spam, dan perkiraan harga rumah semuanya memakai ML. Kelas ini membawamu dari konsep dasar sampai membangun, mengevaluasi, dan menyetel model dengan scikit-learn.</p>
-<h3>Peta kelas</h3>
-<ul><li>Konsep dasar dan alur kerja ML.</li><li>Klasifikasi, regresi, dan clustering.</li><li>Feature engineering, overfitting, dan hyperparameter tuning.</li><li>Proyek akhir yang kamu simpan di portofolio.</li></ul>
-<pre class="run"><code>modul = ["Konsep", "Workflow", "Klasifikasi", "Regresi", "Clustering", "Feature Engineering", "Overfitting", "Tuning"]
-for no, nama in enumerate(modul, start=1):
-    print(no, nama)</code></pre>`,
-    ['ML membuat komputer belajar pola dari data untuk memprediksi hal baru.', 'Kelas ini mencakup klasifikasi, regresi, clustering, feature engineering, overfitting, dan tuning.', 'Kamu mengakhiri kelas dengan sebuah proyek untuk portofolio.'],
-    '<p>Hitung jumlah modul inti di list <code>modul</code> ke variabel <code>jumlah</code>, dan simpan modul terakhir ke <code>terakhir</code>.</p>',
-    'modul = ["Konsep", "Workflow", "Klasifikasi", "Regresi", "Clustering"]\njumlah = None\nterakhir = None\nprint(jumlah, terakhir)\n',
-    'modul = ["Konsep", "Workflow", "Klasifikasi", "Regresi", "Clustering"]\njumlah = len(modul)\nterakhir = modul[-1]\nprint(jumlah, terakhir)\n',
-    'assert jumlah == 5 and terakhir == "Clustering"'),
-
-  'k4-m0-b2': ART(
-    'Kamu tahu cara belajar ML yang efektif: eksperimen kecil, baca hasil, dan ulangi.',
-    `<h3>Belajar ML itu eksperimen</h3>
-<p>Pola belajar yang disarankan: baca konsepnya, jalankan contoh, ubah satu hal (misalnya jumlah data atau parameter), lalu amati bagaimana hasilnya berubah. ML penuh dengan "mengapa hasilnya begini?", dan menjawabnya lewat percobaan membangun intuisi lebih cepat daripada menghafal rumus.</p>
-<ul><li>Catat hipotesis sebelum menjalankan: apa yang kamu kira akan terjadi?</li><li>Ubah <b>satu</b> hal per percobaan agar penyebabnya jelas.</li><li>Kunci angka acak (<code>seed</code>) supaya hasil bisa diulang.</li></ul>
-<pre class="run"><code>import numpy as np
-rng = np.random.default_rng(42)
-print(rng.integers(1, 100, size=5))
-rng = np.random.default_rng(42)
-print(rng.integers(1, 100, size=5))   # sama persis karena seed sama</code></pre>`,
-    ['Belajar ML paling efektif lewat eksperimen kecil dan membaca hasilnya.', 'Ubah satu hal per percobaan agar penyebab perubahan jelas.', 'Kunci seed agar hasil bisa diulang dan dibandingkan.'],
-    '<p>Tulis fungsi <code>acak_tetap(seed)</code> yang mengembalikan list 3 bilangan bulat acak 1 sampai 99 memakai <code>np.random.default_rng(seed)</code> dan <code>integers</code>. Seed sama harus menghasilkan list sama.</p>',
-    'import numpy as np\n\ndef acak_tetap(seed):\n    return []\n\nprint(acak_tetap(1))\n',
-    'import numpy as np\n\ndef acak_tetap(seed):\n    rng = np.random.default_rng(seed)\n    return [int(x) for x in rng.integers(1, 100, size=3)]\n\nprint(acak_tetap(1))\n',
-    'a = acak_tetap(7)\nassert len(a) == 3 and all(1 <= x <= 99 for x in a)\nassert a == acak_tetap(7)\nassert all(type(x) is int for x in a)'),
-
-  'k4-m0-b3': ART(
-    'Kamu mengenal pustaka utama untuk ML di Python dan fungsi masing-masing.',
-    `<h3>Tumpukan pustaka ML</h3>
-<ul>
-<li><b>NumPy</b>: array dan hitungan numerik cepat.</li>
-<li><b>pandas</b>: tabel data (DataFrame).</li>
-<li><b>matplotlib</b>: grafik.</li>
-<li><b>scikit-learn</b>: algoritma ML, pembagian data, evaluasi, dan tuning dengan antarmuka seragam.</li>
-</ul>
-<p>Semuanya bisa dijalankan di editor ini; pustaka akan dimuat otomatis saat pertama kali diimpor.</p>
-<pre class="run"><code>import numpy as np
-import sklearn
-from sklearn.linear_model import LinearRegression
-
-X = np.array([[1], [2], [3], [4]])
-y = np.array([2, 4, 6, 8])
-model = LinearRegression().fit(X, y)
-print(model.predict([[5]]))</code></pre>`,
-    ['NumPy untuk hitungan, pandas untuk tabel, matplotlib untuk grafik, scikit-learn untuk model.', 'Antarmuka scikit-learn seragam: buat model, fit, lalu predict.', 'Pustaka dimuat otomatis saat diimpor di editor ini.'],
-    '<p>Latih <code>LinearRegression</code> pada <code>X = [[1],[2],[3]]</code> dan <code>y = [3,6,9]</code>, lalu simpan prediksi untuk input 10 (angka bulat) di <code>prediksi</code>.</p>',
-    'from sklearn.linear_model import LinearRegression\n\nX = [[1], [2], [3]]\ny = [3, 6, 9]\nprediksi = None\nprint(prediksi)\n',
-    'from sklearn.linear_model import LinearRegression\n\nX = [[1], [2], [3]]\ny = [3, 6, 9]\nmodel = LinearRegression().fit(X, y)\nprediksi = round(float(model.predict([[10]])[0]))\nprint(prediksi)\n',
-    'assert prediksi == 30'),
-
-  'k4-m0-b4': ART(
-    'Kamu mengenal dataset yang dipakai sepanjang kelas dan cara memuatnya.',
-    `<h3>Dataset bawaan scikit-learn</h3>
-<p>Kita memakai dataset kecil yang sudah ada di scikit-learn: <b>iris</b> (jenis bunga), <b>breast cancer</b> (diagnosis), dan data buatan. Dataset kecil memudahkan kita fokus pada konsep. Setiap dataset punya <code>data</code> (fitur) dan <code>target</code> (label).</p>
+  'k4-m0-b1': A({
+    judul: 'Tentang Kelas Machine Learning dan Peta Belajarnya',
+    tujuan: 'Kamu tahu isi kelas ini, urutan modulnya, dan proyek yang akan kamu bangun di akhir.',
+    isi: `<h3>Isi kelas</h3>
+<table><thead><tr><th>Modul</th><th>Isi</th></tr></thead><tbody>
+<tr><td>1. Hi, Machine Learning!</td><td>konsep ML, jenis pembelajaran, peran ML di industri, model pertama</td></tr>
+<tr><td>2. ML Workflow</td><td>dari masalah, data, praproses, pembagian data, pelatihan, evaluasi, sampai deployment</td></tr>
+<tr><td>3. Klasifikasi</td><td>KNN, Logistic Regression, Decision Tree, Random Forest, SVM, Naive Bayes, metrik klasifikasi</td></tr>
+<tr><td>4. Regresi</td><td>regresi linear, polinomial, regularisasi, metrik regresi, model berbasis pohon</td></tr>
+<tr><td>5. Clustering</td><td>K-Means, memilih k, hierarchical, DBSCAN, PCA</td></tr>
+<tr><td>6. Feature Engineering</td><td>missing value, encoding, scaling, transformasi, fitur baru, kebocoran data</td></tr>
+<tr><td>7. Overfitting dan Underfitting</td><td>bias-varians, learning curve, validasi silang, regularisasi</td></tr>
+<tr><td>8. Hyperparameter Tuning</td><td>GridSearchCV, RandomizedSearchCV, tuning dalam pipeline</td></tr>
+<tr><td>9-10. Penutup dan Proyek Akhir</td><td>membangun model ML dari ujung ke ujung</td></tr></tbody></table>
 <pre class="run"><code>from sklearn.datasets import load_iris
+from sklearn.neighbors import KNeighborsClassifier
+X, y = load_iris(return_X_y=True)
+model = KNeighborsClassifier().fit(X, y)
+print("Prediksi bunga baru:", model.predict([[5.1, 3.5, 1.4, 0.2]]))</code></pre>
+<p>Empat baris di atas sudah melatih model klasifikasi pertama. Kelas ini menjelaskan apa yang terjadi di balik setiap baris dan bagaimana memastikan modelnya benar-benar bagus.</p>`,
+    ringkasan: ['Kelas ini membahas konsep, workflow, klasifikasi, regresi, clustering, feature engineering, overfitting, dan tuning.', 'scikit-learn memakai pola yang sama: buat model, fit, predict.', 'Kelas ditutup dengan proyek membangun model dari ujung ke ujung.'],
+    tugas: '<p>Tulis fungsi <code>jumlah_kelas_iris()</code> yang memuat dataset iris dan mengembalikan banyaknya kelas unik pada target.</p>',
+    starter: 'from sklearn.datasets import load_iris\n\ndef jumlah_kelas_iris():\n    return 0\n\nprint(jumlah_kelas_iris())\n',
+    solution: 'from sklearn.datasets import load_iris\n\ndef jumlah_kelas_iris():\n    X, y = load_iris(return_X_y=True)\n    return len(set(y))\n\nprint(jumlah_kelas_iris())\n',
+    test: 'assert jumlah_kelas_iris() == 3',
+  }),
 
-iris = load_iris()
-print(iris.data.shape, iris.target.shape)
-print(iris.feature_names)
-print(list(iris.target_names))
-print(iris.data[0], iris.target[0])</code></pre>`,
-    ['Dataset bawaan scikit-learn kecil dan siap pakai.', 'Atribut data berisi fitur dan target berisi label.', 'feature_names dan target_names menjelaskan isi kolom dan kelas.'],
-    '<p>Muat <code>load_iris()</code>. Simpan jumlah sampel di <code>n_sampel</code>, jumlah fitur di <code>n_fitur</code>, dan jumlah kelas unik di <code>n_kelas</code>.</p>',
-    'from sklearn.datasets import load_iris\n\niris = load_iris()\nn_sampel = n_fitur = n_kelas = None\nprint(n_sampel, n_fitur, n_kelas)\n',
-    'from sklearn.datasets import load_iris\n\niris = load_iris()\nn_sampel, n_fitur = iris.data.shape\nn_kelas = len(set(iris.target))\nprint(n_sampel, n_fitur, n_kelas)\n',
-    'assert (n_sampel, n_fitur, n_kelas) == (150, 4, 3)'),
-
-  'k4-m0-b5': ART(
-    'Kamu bisa memakai NumPy untuk menyimpan dan mengolah data fitur sebagai array.',
-    `<h3>Data ML adalah array</h3>
-<p>Hampir semua algoritma ML menerima data berbentuk array dua dimensi: <b>baris = sampel</b>, <b>kolom = fitur</b>. Label disimpan sebagai array satu dimensi.</p>
+  'k4-m0-b2': A({
+    judul: 'Prasyarat: Python, NumPy, pandas, dan Statistik Dasar',
+    tujuan: 'Kamu bisa memeriksa kesiapanmu dalam Python, NumPy, pandas, dan statistik dasar sebelum belajar ML.',
+    isi: `<h3>Yang perlu dikuasai</h3>
+<ul><li><b>Python</b>: list, dictionary, fungsi, loop, list comprehension.</li>
+<li><b>NumPy</b>: array, operasi vektor, <code>shape</code>, indeks dan boolean mask.</li>
+<li><b>pandas</b>: DataFrame, memilih kolom, menyaring, <code>groupby</code>, nilai kosong.</li>
+<li><b>Statistik</b>: rata-rata, median, simpangan baku, korelasi, distribusi.</li></ul>
+<p>Bila salah satu masih goyah, ulangi Kelas 3 (Python) atau Kelas 5 (Analisis Data). Kamu tidak perlu menguasai kalkulus untuk memakai scikit-learn, tetapi pemahaman intuisi matematika akan dibahas seperlunya.</p>
 <pre class="run"><code>import numpy as np
+import pandas as pd
+df = pd.DataFrame({"luas": [36, 45, 60, 72, 90], "harga": [350, 420, 560, 650, 820]})
+print(df.describe().loc[["mean", "std"]])
+print("korelasi luas-harga:", round(df["luas"].corr(df["harga"]), 3))
+arr = df.to_numpy()
+print(arr.shape, arr[arr[:, 0] > 50])</code></pre>`,
+    ringkasan: ['Kuasai dasar Python, NumPy, pandas, dan statistik deskriptif.', 'Korelasi dan sebaran membantu memahami data sebelum memodelkan.', 'Matematika lanjutan dibahas seperlunya saat dibutuhkan.'],
+    tugas: '<p>Tulis fungsi <code>korelasi(x, y)</code> yang memakai pandas atau NumPy untuk mengembalikan korelasi Pearson dua list, dibulatkan 3 desimal.</p>',
+    starter: 'import numpy as np\n\ndef korelasi(x, y):\n    return 0.0\n\nprint(korelasi([36, 45, 60, 72, 90], [350, 420, 560, 650, 820]))\n',
+    solution: 'import numpy as np\n\ndef korelasi(x, y):\n    return round(float(np.corrcoef(x, y)[0, 1]), 3)\n\nprint(korelasi([36, 45, 60, 72, 90], [350, 420, 560, 650, 820]))\n',
+    test: 'assert korelasi([1, 2, 3], [2, 4, 6]) == 1.0\nassert korelasi([1, 2, 3], [3, 2, 1]) == -1.0\nassert 0.99 < korelasi([36, 45, 60, 72, 90], [350, 420, 560, 650, 820]) <= 1',
+  }),
 
-X = np.array([[170, 65], [160, 50], [180, 80]])   # tinggi, berat
-print(X.shape)            # (3, 2): 3 sampel, 2 fitur
-print(X.mean(axis=0))     # rata-rata tiap fitur
-print(X[:, 0])            # semua nilai fitur pertama</code></pre>`,
-    ['Data fitur berbentuk array 2D: baris untuk sampel dan kolom untuk fitur.', 'axis=0 meringkas per kolom (per fitur).', 'Slicing X[:, j] mengambil satu fitur.'],
-    '<p>Dari array <code>X</code>, simpan rata-rata tiap kolom sebagai list Python (dibulatkan 1 desimal) di <code>rata</code>.</p>',
-    'import numpy as np\n\nX = np.array([[170, 65], [160, 50], [180, 80]])\nrata = None\nprint(rata)\n',
-    'import numpy as np\n\nX = np.array([[170, 65], [160, 50], [180, 80]])\nrata = [round(float(v), 1) for v in X.mean(axis=0)]\nprint(rata)\n',
-    'assert rata == [170.0, 65.0]'),
+  'k4-m0-b3': A({
+    judul: 'Alat dan Library Machine Learning',
+    tujuan: 'Kamu mengenal library utama ML di Python, kegunaannya, dan konsep API estimator scikit-learn.',
+    isi: `<h3>Ekosistem</h3>
+<table><thead><tr><th>Library</th><th>Kegunaan</th></tr></thead><tbody>
+<tr><td>NumPy, pandas</td><td>data numerik dan tabel</td></tr>
+<tr><td>matplotlib, seaborn</td><td>visualisasi</td></tr>
+<tr><td><b>scikit-learn</b></td><td>ML klasik: praproses, model, evaluasi, tuning</td></tr>
+<tr><td>XGBoost, LightGBM</td><td>gradient boosting untuk data tabel</td></tr>
+<tr><td>TensorFlow/Keras, PyTorch</td><td>deep learning</td></tr>
+<tr><td>joblib</td><td>menyimpan model</td></tr></tbody></table>
+<h3>API estimator scikit-learn</h3>
+<ul><li><b>Estimator</b>: objek yang belajar dari data lewat <code>fit(X, y)</code>.</li>
+<li><b>Predictor</b>: punya <code>predict(X)</code> dan sering <code>predict_proba(X)</code>.</li>
+<li><b>Transformer</b>: punya <code>transform(X)</code> atau <code>fit_transform</code> (misalnya scaler).</li>
+<li>Hyperparameter diatur saat membuat objek: <code>KNeighborsClassifier(n_neighbors=5)</code>; parameter hasil belajar berakhiran garis bawah: <code>coef_</code>, <code>classes_</code>.</li></ul>
+<pre class="run"><code>import sklearn
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
+X = [[1], [2], [3]]; y = [2, 4, 6]
+skala = StandardScaler().fit(X)
+print(skala.transform(X).ravel())
+m = LinearRegression().fit(X, y)
+print(m.coef_, m.intercept_, m.get_params())
+print("versi scikit-learn:", sklearn.__version__)</code></pre>`,
+    ringkasan: ['scikit-learn adalah library utama ML klasik di Python.', 'Estimator belajar lewat fit, predictor memprediksi, transformer mengubah data.', 'Hyperparameter diatur saat membuat objek; hasil belajar berakhiran garis bawah.'],
+    tugas: '<p>Tulis fungsi <code>koefisien(X, y)</code> yang melatih <code>LinearRegression</code> dan mengembalikan tuple <code>(kemiringan, intersep)</code> dibulatkan 2 desimal untuk data satu fitur.</p>',
+    starter: 'from sklearn.linear_model import LinearRegression\n\ndef koefisien(X, y):\n    return (0.0, 0.0)\n\nprint(koefisien([[1], [2], [3]], [3, 5, 7]))\n',
+    solution: 'from sklearn.linear_model import LinearRegression\n\ndef koefisien(X, y):\n    m = LinearRegression().fit(X, y)\n    return (round(float(m.coef_[0]), 2), round(float(m.intercept_), 2))\n\nprint(koefisien([[1], [2], [3]], [3, 5, 7]))\n',
+    test: 'assert koefisien([[1], [2], [3]], [3, 5, 7]) == (2.0, 1.0)\nassert koefisien([[0], [1]], [5, 5]) == (0.0, 5.0)',
+  }),
 
-  'k4-m0-b6': ART(
-    'Kamu tahu bekal matematika minimal untuk ML dan bisa menghitung jarak dan rata-rata dengan kode.',
-    `<h3>Matematika yang dibutuhkan</h3>
-<p>Kamu tidak perlu jago matematika untuk mulai. Cukup paham: rata-rata dan simpangan baku, jarak antar titik, persamaan garis, dan sedikit peluang. Modul-modul berikut memperkenalkannya saat dibutuhkan, dan Kelas 6 membahasnya mendalam.</p>
+  'k4-m0-b4': A({
+    judul: 'Dataset untuk Berlatih: Bawaan scikit-learn dan Sumber Terbuka',
+    tujuan: 'Kamu bisa memuat dataset bawaan scikit-learn, mengenali bentuknya, dan tahu sumber dataset terbuka lain.',
+    isi: `<h3>Dataset bawaan</h3>
+<table><thead><tr><th>Fungsi</th><th>Masalah</th><th>Ukuran</th></tr></thead><tbody>
+<tr><td><code>load_iris</code></td><td>klasifikasi 3 jenis bunga</td><td>150 × 4</td></tr>
+<tr><td><code>load_breast_cancer</code></td><td>klasifikasi tumor ganas/jinak</td><td>569 × 30</td></tr>
+<tr><td><code>load_wine</code></td><td>klasifikasi 3 jenis anggur</td><td>178 × 13</td></tr>
+<tr><td><code>load_diabetes</code></td><td>regresi perkembangan penyakit</td><td>442 × 10</td></tr>
+<tr><td><code>make_classification</code>, <code>make_blobs</code></td><td>data sintetis sesuai kebutuhan</td><td>bebas</td></tr></tbody></table>
+<p><code>as_frame=True</code> mengembalikan DataFrame pandas lengkap dengan nama kolom. Sumber lain: Kaggle, UCI ML Repository, OpenML (<code>fetch_openml</code>), dan data.go.id.</p>
+<pre class="run"><code>from sklearn.datasets import load_breast_cancer, make_blobs
+data = load_breast_cancer(as_frame=True)
+df = data.frame
+print(df.shape)
+print(df["target"].value_counts().rename(index=dict(enumerate(data.target_names))))
+X, y = make_blobs(n_samples=200, centers=3, random_state=0)
+print(X.shape, set(y))</code></pre>`,
+    ringkasan: ['scikit-learn punya dataset bawaan untuk klasifikasi dan regresi.', 'as_frame=True memberi DataFrame dengan nama kolom.', 'make_classification dan make_blobs membuat data sintetis.'],
+    tugas: '<p>Tulis fungsi <code>info_dataset()</code> yang memuat <code>load_wine</code> dan mengembalikan tuple <code>(jumlah_baris, jumlah_fitur, jumlah_kelas)</code>.</p>',
+    starter: 'from sklearn.datasets import load_wine\n\ndef info_dataset():\n    return (0, 0, 0)\n\nprint(info_dataset())\n',
+    solution: 'from sklearn.datasets import load_wine\n\ndef info_dataset():\n    X, y = load_wine(return_X_y=True)\n    return (X.shape[0], X.shape[1], len(set(y)))\n\nprint(info_dataset())\n',
+    test: 'assert info_dataset() == (178, 13, 3)',
+  }),
+
+  'k4-m0-b5': A({
+    judul: 'Data untuk Model: Matriks Fitur X dan Target y',
+    tujuan: 'Kamu bisa menyiapkan data dari DataFrame menjadi matriks fitur X dan target y dengan bentuk yang benar.',
+    isi: `<h3>Bentuk data ML</h3>
+<ul><li><b>X</b>: matriks 2 dimensi berukuran (n_sampel, n_fitur). Setiap baris satu contoh, setiap kolom satu fitur.</li>
+<li><b>y</b>: vektor 1 dimensi berukuran (n_sampel,) berisi target.</li></ul>
+<p>Kesalahan umum: memberi X satu dimensi. Satu fitur pun harus 2D: <code>df[["luas"]]</code> (dua kurung) atau <code>arr.reshape(-1, 1)</code>. Fitur harus berupa angka; kategori diubah dulu (dibahas di Modul 6).</p>
 <pre class="run"><code>import numpy as np
+import pandas as pd
+df = pd.DataFrame({"luas": [36, 45, 60, 72], "kamar": [1, 2, 2, 3], "harga": [350, 420, 560, 650]})
+X = df[["luas", "kamar"]]
+y = df["harga"]
+print(X.shape, y.shape)
+print(df["luas"].shape, df[["luas"]].shape)        # 1D vs 2D
+arr = np.array([36, 45, 60])
+print(arr.reshape(-1, 1).shape)</code></pre>`,
+    ringkasan: ['X berbentuk 2D (sampel, fitur), y berbentuk 1D (sampel,).', 'Satu fitur tetap harus 2D: df[["kolom"]] atau reshape(-1, 1).', 'Fitur harus berupa angka sebelum masuk model.'],
+    tugas: '<p>Tulis fungsi <code>pisah_xy(df, target)</code> yang mengembalikan tuple <code>(X, y)</code>: X berisi semua kolom selain target (DataFrame), y kolom target (Series).</p>',
+    starter: 'import pandas as pd\n\ndef pisah_xy(df, target):\n    return (df, df)\n',
+    solution: 'import pandas as pd\n\ndef pisah_xy(df, target):\n    return (df.drop(columns=[target]), df[target])\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"a": [1, 2], "b": [3, 4], "y": [0, 1]})\nX, y = pisah_xy(df, "y")\nassert list(X.columns) == ["a", "b"] and y.tolist() == [0, 1] and X.shape == (2, 2)',
+  }),
 
-a = np.array([1, 2])
-b = np.array([4, 6])
-print(np.linalg.norm(a - b))     # jarak Euclid = 5.0
-print(np.mean([2, 4, 6]), np.std([2, 4, 6]))</code></pre>`,
-    ['Bekal dasar: rata-rata, simpangan baku, jarak, persamaan garis, dan peluang.', 'Jarak Euclid dihitung dengan norma selisih dua vektor.', 'Matematika diperkenalkan saat dibutuhkan, dan dibahas mendalam di Kelas 6.'],
-    '<p>Tulis fungsi <code>jarak(a, b)</code> yang mengembalikan jarak Euclid dua titik (list angka sama panjang) sebagai float.</p>',
-    'import numpy as np\n\ndef jarak(a, b):\n    return 0.0\n\nprint(jarak([1, 2], [4, 6]))\n',
-    'import numpy as np\n\ndef jarak(a, b):\n    return float(np.linalg.norm(np.array(a) - np.array(b)))\n\nprint(jarak([1, 2], [4, 6]))\n',
-    'assert jarak([1, 2], [4, 6]) == 5.0\nassert jarak([0, 0, 0], [1, 2, 2]) == 3.0\nassert jarak([3], [3]) == 0.0'),
+  'k4-m0-b6': A({
+    judul: 'Matematika yang Dibutuhkan untuk Machine Learning',
+    tujuan: 'Kamu mengenal konsep matematika di balik ML (aljabar linear, statistik, kalkulus) pada tingkat intuisi.',
+    isi: `<h3>Tiga bidang</h3>
+<table><thead><tr><th>Bidang</th><th>Konsep</th><th>Dipakai di</th></tr></thead><tbody>
+<tr><td>Aljabar linear</td><td>vektor, matriks, dot product, jarak</td><td>representasi data, regresi linear, KNN, PCA</td></tr>
+<tr><td>Statistik dan peluang</td><td>rata-rata, varians, distribusi, Teorema Bayes</td><td>evaluasi, Naive Bayes, probabilitas prediksi</td></tr>
+<tr><td>Kalkulus</td><td>turunan, gradien</td><td>gradient descent untuk melatih model</td></tr></tbody></table>
+<p>Contoh: KNN menghitung <b>jarak Euclidean</b> <code>√Σ(aᵢ - bᵢ)²</code> antara dua titik; regresi linear menghitung <b>dot product</b> bobot dan fitur. Matematika ini dibahas lebih dalam di Kelas 6.</p>
+<pre class="run"><code>import numpy as np
+a = np.array([5.1, 3.5])
+b = np.array([6.2, 2.9])
+print("jarak:", round(float(np.sqrt(((a - b) ** 2).sum())), 3), round(float(np.linalg.norm(a - b)), 3))
+w = np.array([2.0, 0.5]); x = np.array([3, 4])
+print("prediksi linear:", w @ x + 1.0)</code></pre>`,
+    ringkasan: ['Aljabar linear merepresentasikan data dan model.', 'Statistik dan peluang dipakai untuk evaluasi dan model probabilistik.', 'Kalkulus (gradien) dipakai untuk melatih model.'],
+    tugas: '<p>Tulis fungsi <code>jarak_euclid(a, b)</code> yang mengembalikan jarak Euclidean dua list angka, dibulatkan 3 desimal, tanpa library.</p>',
+    starter: 'def jarak_euclid(a, b):\n    return 0.0\n\nprint(jarak_euclid([0, 0], [3, 4]))\n',
+    solution: 'def jarak_euclid(a, b):\n    return round(sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5, 3)\n\nprint(jarak_euclid([0, 0], [3, 4]))\n',
+    test: 'assert jarak_euclid([0, 0], [3, 4]) == 5.0\nassert jarak_euclid([1, 1, 1], [1, 1, 1]) == 0.0\nassert jarak_euclid([5.1, 3.5], [6.2, 2.9]) == 1.253',
+  }),
 
-  'k4-m0-b7': ART(
-    'Kamu bisa menyusun rencana belajar yang realistis untuk menyelesaikan kelas ini.',
-    `<h3>Rencana belajar</h3>
-<p>Kelas ini berdurasi sekitar 90 jam. Bagi menjadi target mingguan, sisakan waktu untuk proyek akhir, dan beri cadangan 20 persen untuk minggu yang meleset. Ukur kemajuan dari model yang bisa kamu bangun, bukan dari jam belajar.</p>
-<pre class="run"><code>import math
-total_jam, per_minggu = 90, 8
-minggu = math.ceil(total_jam / per_minggu)
-print(minggu, "minggu;", math.ceil(minggu * 1.2), "minggu dengan cadangan")</code></pre>`,
-    ['Kelas ini sekitar 90 jam, jadi bagi menjadi target mingguan.', 'Tambahkan cadangan sekitar 20 persen untuk minggu yang meleset.', 'Ukur kemajuan dari model yang bisa kamu bangun.'],
-    '<p>Dengan <code>total_jam = 90</code> dan <code>per_minggu = 6</code>, hitung <code>minggu</code> (dibulatkan ke atas) dan <code>minggu_cadangan</code> (minggu dikali 1.2, dibulatkan ke atas).</p>',
-    'import math\n\ntotal_jam, per_minggu = 90, 6\nminggu = minggu_cadangan = None\nprint(minggu, minggu_cadangan)\n',
-    'import math\n\ntotal_jam, per_minggu = 90, 6\nminggu = math.ceil(total_jam / per_minggu)\nminggu_cadangan = math.ceil(minggu * 1.2)\nprint(minggu, minggu_cadangan)\n',
-    'assert minggu == 15 and minggu_cadangan == 18'),
+  'k4-m0-b7': A({
+    judul: 'Machine Learning sebagai Eksperimen: Baseline dan Reproduksibilitas',
+    tujuan: 'Kamu bisa membangun model baseline, membandingkan model secara adil, dan menjaga eksperimen bisa diulang.',
+    isi: `<h3>Cara kerja praktisi</h3>
+<ol><li>Mulai dari <b>baseline</b>: tebakan paling sederhana (kelas terbanyak untuk klasifikasi, rata-rata untuk regresi). Model yang tidak mengalahkan baseline tidak berguna.</li>
+<li>Ubah satu hal setiap kali (fitur, model, atau hyperparameter) dan catat hasilnya.</li>
+<li>Bandingkan dengan data uji yang sama dan metrik yang sama.</li>
+<li>Tetapkan <code>random_state</code> pada pembagian data dan model agar hasil bisa diulang.</li></ol>
+<pre class="run"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.dummy import DummyClassifier
+from sklearn.tree import DecisionTreeClassifier
+X, y = load_breast_cancer(return_X_y=True)
+X_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
+catatan = {}
+for nama, m in [("baseline", DummyClassifier(strategy="most_frequent")), ("pohon", DecisionTreeClassifier(max_depth=4, random_state=42))]:
+    catatan[nama] = round(m.fit(X_l, y_l).score(X_u, y_u), 3)
+print(catatan)</code></pre>`,
+    ringkasan: ['Selalu bandingkan model dengan baseline sederhana.', 'Ubah satu hal setiap kali dan catat hasilnya.', 'random_state membuat eksperimen bisa diulang.'],
+    tugas: '<p>Tulis fungsi <code>akurasi_baseline(y)</code> yang mengembalikan akurasi bila selalu menebak kelas terbanyak, dibulatkan 3 desimal.</p>',
+    starter: 'def akurasi_baseline(y):\n    return 0.0\n\nprint(akurasi_baseline([0, 1, 1, 1]))\n',
+    solution: 'from collections import Counter\n\ndef akurasi_baseline(y):\n    return round(Counter(y).most_common(1)[0][1] / len(y), 3)\n\nprint(akurasi_baseline([0, 1, 1, 1]))\n',
+    test: 'assert akurasi_baseline([0, 1, 1, 1]) == 0.75\nassert akurasi_baseline(["a", "b", "c"]) == 0.333',
+  }),
 });

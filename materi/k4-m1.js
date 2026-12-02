@@ -1,229 +1,282 @@
-// Kelas 4 (ML), Modul 1: Hi, Machine Learning! (11 artikel + 1 ujian).
+// Kelas 4 Machine Learning, Modul 1: Hi, Machine Learning!
+// Urutan: definisi -> AI/ML/DL -> ML di industri -> jenis pembelajaran -> istilah dasar -> klasifikasi/regresi/clustering -> model pertama KNN
+//         -> data latih & uji -> pola fit/predict/score -> keterbatasan ML -> etika -> ujian.
 Object.assign(window.MATERI, {
-  'k4-m1-b1': ART(
-    'Kamu bisa menjelaskan apa itu machine learning dan bedanya dengan pemrograman biasa lewat contoh yang bisa dijalankan.',
-    `<h3>Aturan ditulis manusia vs aturan dipelajari komputer</h3>
-<p>Pada pemrograman biasa, kamu menulis <b>aturan</b>: "jika belanja di atas 500 ribu, beri diskon". Pada machine learning, kamu memberi <b>data beserta jawabannya</b>, dan komputer menemukan aturannya sendiri. Aturan hasil belajar itu disebut <b>model</b>.</p>
-<p>Contoh paling sederhana: menebak lulus atau tidak dari jam belajar. Kita biarkan data menentukan batasnya.</p>
-<pre class="run"><code>jam_lulus = [6, 7, 8, 9]
-jam_gagal = [1, 2, 3, 4]
-ambang = (sum(jam_lulus) / 4 + sum(jam_gagal) / 4) / 2     # titik tengah dua kelompok
-print("ambang:", ambang)
-print("5 jam ->", "lulus" if 5 &gt;= ambang else "gagal")</code></pre>
-<p>Ambang 5.0 tidak kita tulis sendiri: ia dipelajari dari data. Algoritma sungguhan melakukan hal serupa dengan banyak fitur dan rumus lebih canggih.</p>`,
-    ['Pemrograman biasa: manusia menulis aturan; ML: aturan dipelajari dari data dan jawaban.', 'Hasil belajar disebut model yang dipakai memprediksi data baru.', 'Contoh paling sederhana: ambang yang dipelajari dari dua kelompok data.'],
-    '<p>Tulis <code>pelajari_ambang(positif, negatif)</code> yang mengembalikan titik tengah antara rata-rata <code>positif</code> dan rata-rata <code>negatif</code>.</p>',
-    'def pelajari_ambang(positif, negatif):\n    return 0\n\nprint(pelajari_ambang([6, 8], [2, 4]))\n',
-    'def pelajari_ambang(positif, negatif):\n    return (sum(positif) / len(positif) + sum(negatif) / len(negatif)) / 2\n\nprint(pelajari_ambang([6, 8], [2, 4]))\n',
-    'assert pelajari_ambang([6, 8], [2, 4]) == 5.0\nassert pelajari_ambang([10], [0]) == 5.0\nassert pelajari_ambang([9, 11], [1, 3, 5]) == 6.5'),
+  'k4-m1-b1': A({
+    judul: 'Apa Itu Machine Learning',
+    tujuan: 'Kamu bisa menjelaskan machine learning, perbedaannya dengan pemrograman berbasis aturan, dan kapan ML layak dipakai.',
+    isi: `<h3>Definisi</h3>
+<p>Machine learning adalah cabang AI yang membuat komputer <b>belajar pola dari data</b> sehingga bisa membuat prediksi atau keputusan tanpa diprogram aturan satu per satu. Definisi klasik Tom Mitchell: program dikatakan belajar dari pengalaman E untuk tugas T dengan ukuran kinerja P bila kinerjanya pada T, diukur dengan P, meningkat dengan E.</p>
+<h3>Kapan memakai ML</h3>
+<ul><li>Aturannya terlalu rumit untuk ditulis manual (mengenali tulisan tangan, mendeteksi spam).</li>
+<li>Polanya berubah seiring waktu (perilaku penipuan).</li>
+<li>Ada cukup data historis beserta jawabannya.</li></ul>
+<p>Bila aturannya sederhana dan stabil ("diskon 10% untuk belanja di atas Rp500.000"), aturan biasa lebih murah, jelas, dan mudah dijelaskan.</p>
+<pre class="run"><code>from sklearn.tree import DecisionTreeClassifier
+# fitur: [panjang_email, jumlah_tautan, ada_kata_hadiah]
+X = [[120, 0, 0], [80, 1, 0], [300, 8, 1], [250, 6, 1], [100, 0, 0], [400, 10, 1]]
+y = ["bukan spam", "bukan spam", "spam", "spam", "bukan spam", "spam"]
+model = DecisionTreeClassifier(random_state=0).fit(X, y)
+print(model.predict([[280, 7, 1], [90, 0, 0]]))</code></pre>`,
+    ringkasan: ['ML membuat komputer belajar pola dari data untuk memprediksi.', 'ML cocok bila aturan rumit, berubah, dan data historis tersedia.', 'Aturan sederhana dan stabil lebih baik ditulis manual.'],
+    tugas: '<p>Tulis fungsi <code>pakai_ml(aturan_rumit, ada_data, pola_berubah)</code> yang mengembalikan <code>True</code> bila ada data dan (aturannya rumit atau polanya berubah).</p>',
+    starter: 'def pakai_ml(aturan_rumit, ada_data, pola_berubah):\n    return True\n\nprint(pakai_ml(False, True, False))\n',
+    solution: 'def pakai_ml(aturan_rumit, ada_data, pola_berubah):\n    return ada_data and (aturan_rumit or pola_berubah)\n\nprint(pakai_ml(False, True, False))\n',
+    test: 'assert pakai_ml(True, True, False) is True and pakai_ml(False, True, True) is True\nassert pakai_ml(False, True, False) is False and pakai_ml(True, False, True) is False',
+  }),
 
-  'k4-m1-b2': ART(
-    'Kamu bisa membedakan AI, machine learning, deep learning, dan data science serta hubungannya.',
-    `<h3>Lingkaran di dalam lingkaran</h3>
-<ul>
-<li><b>AI (kecerdasan buatan)</b>: payung terluas, yaitu membuat mesin berperilaku cerdas.</li>
-<li><b>Machine learning</b>: bagian AI yang belajar pola dari data.</li>
-<li><b>Deep learning</b>: bagian ML yang memakai jaringan saraf berlapis banyak. Unggul pada gambar, suara, dan teks.</li>
-<li><b>Data science</b>: bidang yang memakai statistik, pemrograman, dan ML untuk menjawab pertanyaan dari data. Berpotongan dengan semuanya.</li>
-</ul>
-<pre class="run"><code>cakupan = {"AI": 4, "Machine learning": 3, "Deep learning": 2}
-for nama, tingkat in sorted(cakupan.items(), key=lambda p: -p[1]):
-    print("  " * (4 - tingkat) + nama)</code></pre>`,
-    ['AI adalah payung terluas, ML bagiannya, dan deep learning bagian dari ML.', 'Deep learning memakai jaringan saraf berlapis dan unggul pada gambar, suara, dan teks.', 'Data science memakai ML sebagai salah satu alat untuk menjawab pertanyaan dari data.'],
-    '<p>Tulis <code>lebih_luas(a, b)</code> yang mengembalikan bidang yang lebih luas dari dua nama (urutan luas: <code>"AI"</code> > <code>"ML"</code> > <code>"DL"</code>).</p>',
-    'URUTAN = ["AI", "ML", "DL"]\n\ndef lebih_luas(a, b):\n    return None\n\nprint(lebih_luas("DL", "ML"))\n',
-    'URUTAN = ["AI", "ML", "DL"]\n\ndef lebih_luas(a, b):\n    return a if URUTAN.index(a) < URUTAN.index(b) else b\n\nprint(lebih_luas("DL", "ML"))\n',
-    'assert lebih_luas("DL", "ML") == "ML"\nassert lebih_luas("AI", "DL") == "AI"\nassert lebih_luas("ML", "AI") == "AI"'),
+  'k4-m1-b2': A({
+    judul: 'AI, Machine Learning, dan Deep Learning',
+    tujuan: 'Kamu bisa membedakan AI, machine learning, dan deep learning serta contoh masing-masing.',
+    isi: `<h3>Lingkaran di dalam lingkaran</h3>
+<ul><li><b>Artificial Intelligence (AI)</b>: bidang luas untuk membuat sistem yang berperilaku cerdas, termasuk sistem berbasis aturan.</li>
+<li><b>Machine Learning</b>: bagian dari AI yang belajar dari data.</li>
+<li><b>Deep Learning</b>: bagian dari ML yang memakai jaringan saraf berlapis banyak; unggul untuk gambar, suara, dan teks, tetapi butuh banyak data dan komputasi.</li></ul>
+<table><thead><tr><th>Aspek</th><th>ML klasik</th><th>Deep learning</th></tr></thead><tbody>
+<tr><td>Data</td><td>tabel, ratusan sampai jutaan baris</td><td>gambar, teks, suara; biasanya sangat banyak</td></tr>
+<tr><td>Fitur</td><td>dirancang manusia (feature engineering)</td><td>dipelajari otomatis</td></tr>
+<tr><td>Komputasi</td><td>CPU cukup</td><td>sering butuh GPU</td></tr>
+<tr><td>Contoh</td><td>skor kredit, prediksi churn</td><td>pengenalan wajah, penerjemahan, chatbot</td></tr></tbody></table>
+<pre class="run"><code>from sklearn.neural_network import MLPClassifier
+from sklearn.datasets import load_digits
+X, y = load_digits(return_X_y=True)
+nn = MLPClassifier(hidden_layer_sizes=(32,), max_iter=300, random_state=0).fit(X[:1500], y[:1500])
+print("akurasi jaringan saraf kecil:", round(nn.score(X[1500:], y[1500:]), 3))</code></pre>`,
+    ringkasan: ['AI paling luas, ML bagian dari AI, deep learning bagian dari ML.', 'ML klasik unggul di data tabel dengan fitur rancangan manusia.', 'Deep learning unggul di gambar, teks, suara dan butuh banyak data.'],
+    tugas: '<p>Tulis fungsi <code>pilih_pendekatan(jenis_data, jumlah_data)</code> yang mengembalikan <code>"deep learning"</code> bila jenis data <code>"gambar"</code>, <code>"teks"</code>, atau <code>"suara"</code> dan jumlah data minimal 10000; selain itu <code>"ml klasik"</code>.</p>',
+    starter: 'def pilih_pendekatan(jenis_data, jumlah_data):\n    return "deep learning"\n\nprint(pilih_pendekatan("tabel", 5000))\n',
+    solution: 'def pilih_pendekatan(jenis_data, jumlah_data):\n    if jenis_data in ("gambar", "teks", "suara") and jumlah_data >= 10000:\n        return "deep learning"\n    return "ml klasik"\n\nprint(pilih_pendekatan("tabel", 5000))\n',
+    test: 'assert pilih_pendekatan("tabel", 5000) == "ml klasik" and pilih_pendekatan("gambar", 50000) == "deep learning"\nassert pilih_pendekatan("teks", 100) == "ml klasik"',
+  }),
 
-  'k4-m1-b3': ART(
-    'Kamu bisa mengenali contoh penerapan ML di sekitarmu dan menentukan jenis tugas ML-nya.',
-    `<h3>ML ada di mana-mana</h3>
-<ul>
-<li><b>E-commerce</b>: rekomendasi produk, prediksi pelanggan berhenti.</li>
-<li><b>Perbankan</b>: deteksi penipuan, penilaian kredit.</li>
-<li><b>Transportasi</b>: perkiraan waktu tiba dan harga.</li>
-<li><b>Kesehatan</b>: membantu membaca citra medis.</li>
-<li><b>Pertanian</b>: prediksi panen dan deteksi penyakit tanaman.</li>
-</ul>
-<p>Setiap masalah bisa dipetakan ke jenis tugas: memprediksi <b>kategori</b> (klasifikasi), <b>angka</b> (regresi), atau <b>mengelompokkan</b> tanpa label (clustering).</p>
-<pre class="run"><code>kasus = {"email spam atau bukan": "klasifikasi", "harga rumah": "regresi", "segmen pelanggan": "clustering"}
-for k, v in kasus.items():
-    print(f"{k:25} -> {v}")</code></pre>`,
-    ['ML dipakai di e-commerce, perbankan, transportasi, kesehatan, dan pertanian.', 'Tugas ML dipetakan menjadi klasifikasi (kategori), regresi (angka), atau clustering (kelompok).', 'Mengenali jenis tugas adalah langkah pertama memilih algoritma.'],
-    '<p>Tulis <code>jenis_tugas(deskripsi)</code>: bila deskripsi mengandung kata <code>"harga"</code> atau <code>"jumlah"</code> kembalikan <code>"regresi"</code>; bila mengandung <code>"kelompok"</code> atau <code>"segmen"</code> kembalikan <code>"clustering"</code>; selain itu <code>"klasifikasi"</code>.</p>',
-    'def jenis_tugas(deskripsi):\n    return None\n\nprint(jenis_tugas("prediksi harga mobil"))\n',
-    'def jenis_tugas(deskripsi):\n    d = deskripsi.lower()\n    if "harga" in d or "jumlah" in d:\n        return "regresi"\n    if "kelompok" in d or "segmen" in d:\n        return "clustering"\n    return "klasifikasi"\n\nprint(jenis_tugas("prediksi harga mobil"))\n',
-    'assert jenis_tugas("prediksi harga mobil") == "regresi"\nassert jenis_tugas("segmen pelanggan") == "clustering"\nassert jenis_tugas("apakah email spam") == "klasifikasi"\nassert jenis_tugas("Jumlah penjualan besok") == "regresi"'),
+  'k4-m1-b3': A({
+    judul: 'Peran Machine Learning di Industri',
+    tujuan: 'Kamu mengenal penerapan ML di berbagai industri dan metrik bisnis yang dipengaruhinya.',
+    isi: `<h3>Penerapan per industri</h3>
+<table><thead><tr><th>Industri</th><th>Penerapan</th><th>Jenis masalah</th></tr></thead><tbody>
+<tr><td>E-commerce</td><td>rekomendasi produk, prediksi permintaan</td><td>rekomendasi, regresi</td></tr>
+<tr><td>Perbankan dan fintech</td><td>skor kredit, deteksi penipuan</td><td>klasifikasi, deteksi anomali</td></tr>
+<tr><td>Telekomunikasi</td><td>prediksi pelanggan berhenti (churn)</td><td>klasifikasi</td></tr>
+<tr><td>Transportasi</td><td>estimasi waktu tiba, tarif dinamis</td><td>regresi</td></tr>
+<tr><td>Kesehatan</td><td>deteksi penyakit dari citra medis</td><td>klasifikasi gambar</td></tr>
+<tr><td>Pertanian</td><td>prediksi hasil panen dari cuaca</td><td>regresi</td></tr>
+<tr><td>Pemasaran</td><td>segmentasi pelanggan</td><td>clustering</td></tr></tbody></table>
+<p>Nilai ML diukur dari dampak bisnis: churn turun berapa persen, kerugian penipuan berkurang berapa rupiah, stok terbuang berkurang berapa ton. Model dengan akurasi tinggi tetapi tidak dipakai tidak memberi nilai.</p>
+<pre class="run"><code>pelanggan, churn_awal, churn_sesudah, nilai_per_pelanggan = 100_000, 0.05, 0.04, 1_200_000
+selamat = pelanggan * (churn_awal - churn_sesudah)
+print(f"{selamat:.0f} pelanggan bertahan, nilai Rp{selamat * nilai_per_pelanggan:,.0f}")</code></pre>`,
+    ringkasan: ['ML dipakai di e-commerce, perbankan, telekomunikasi, transportasi, kesehatan, dan lainnya.', 'Jenis masalahnya: klasifikasi, regresi, clustering, rekomendasi, anomali.', 'Nilai ML diukur dari dampak bisnis, bukan akurasi saja.'],
+    tugas: '<p>Tulis fungsi <code>nilai_pengurangan_churn(pelanggan, churn_awal, churn_baru, nilai)</code> yang mengembalikan nilai rupiah dari pelanggan yang berhasil dipertahankan, dibulatkan ke bilangan bulat.</p>',
+    starter: 'def nilai_pengurangan_churn(pelanggan, churn_awal, churn_baru, nilai):\n    return 0\n\nprint(nilai_pengurangan_churn(100000, 0.05, 0.04, 1200000))\n',
+    solution: 'def nilai_pengurangan_churn(pelanggan, churn_awal, churn_baru, nilai):\n    return round(pelanggan * (churn_awal - churn_baru) * nilai)\n\nprint(nilai_pengurangan_churn(100000, 0.05, 0.04, 1200000))\n',
+    test: 'assert nilai_pengurangan_churn(100000, 0.05, 0.04, 1200000) == 1200000000\nassert nilai_pengurangan_churn(10, 0.1, 0.1, 5) == 0',
+  }),
 
-  'k4-m1-b4': ART(
-    'Kamu bisa membedakan supervised, unsupervised, dan reinforcement learning dan memilih yang sesuai.',
-    `<h3>Tiga cara belajar</h3>
-<ul>
-<li><b>Supervised</b>: data punya label. Model belajar memetakan fitur ke label. Cabangnya klasifikasi dan regresi.</li>
-<li><b>Unsupervised</b>: tanpa label. Model mencari struktur, misalnya clustering dan reduksi dimensi.</li>
-<li><b>Reinforcement</b>: agen belajar dari hadiah dan hukuman saat berinteraksi dengan lingkungan, misalnya game dan robot.</li>
-</ul>
-<p>Pertanyaan pembeda: <i>adakah kolom jawaban yang ingin diprediksi?</i> Bila ada, supervised.</p>
-<pre class="run"><code>def jenis_belajar(punya_label, ada_hadiah=False):
-    if ada_hadiah:
-        return "reinforcement"
-    return "supervised" if punya_label else "unsupervised"
+  'k4-m1-b4': A({
+    judul: 'Jenis Pembelajaran: Supervised, Unsupervised, Semi-Supervised, dan Reinforcement',
+    tujuan: 'Kamu bisa menggolongkan masalah ke jenis pembelajaran yang tepat.',
+    isi: `<h3>Empat jenis</h3>
+<table><thead><tr><th>Jenis</th><th>Data</th><th>Contoh</th></tr></thead><tbody>
+<tr><td><b>Supervised</b></td><td>berlabel</td><td>prediksi harga rumah, deteksi spam</td></tr>
+<tr><td><b>Unsupervised</b></td><td>tanpa label</td><td>segmentasi pelanggan, reduksi dimensi</td></tr>
+<tr><td><b>Semi-supervised</b></td><td>sedikit berlabel, banyak tanpa label</td><td>klasifikasi dokumen saat pelabelan mahal</td></tr>
+<tr><td><b>Reinforcement</b></td><td>interaksi lingkungan dan imbalan</td><td>robot, game, sistem rekomendasi adaptif</td></tr></tbody></table>
+<p>Supervised paling banyak dipakai di industri. Pelabelan sering menjadi biaya terbesar: label bisa berasal dari riwayat (pelanggan benar-benar berhenti atau tidak) atau dari anotasi manusia.</p>
+<pre class="run"><code>from sklearn.cluster import KMeans
+from sklearn.linear_model import LogisticRegression
+X = [[1, 2], [1, 4], [2, 3], [8, 8], [9, 7], [8, 9]]
+print("unsupervised:", KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(X))
+y = [0, 0, 0, 1, 1, 1]
+print("supervised:", LogisticRegression().fit(X, y).predict([[2, 2], [9, 9]]))</code></pre>`,
+    ringkasan: ['Supervised memakai label, unsupervised tidak.', 'Semi-supervised memakai sedikit label dan banyak data tanpa label.', 'Reinforcement belajar dari imbalan atas tindakan.'],
+    tugas: '<p>Tulis fungsi <code>jenis_pembelajaran(persen_berlabel, ada_imbalan)</code>: <code>"reinforcement"</code> bila ada imbalan; <code>"supervised"</code> bila persen berlabel 100; <code>"unsupervised"</code> bila 0; selain itu <code>"semi-supervised"</code>.</p>',
+    starter: 'def jenis_pembelajaran(persen_berlabel, ada_imbalan):\n    return "supervised"\n\nprint(jenis_pembelajaran(0, False))\n',
+    solution: 'def jenis_pembelajaran(persen_berlabel, ada_imbalan):\n    if ada_imbalan:\n        return "reinforcement"\n    if persen_berlabel == 100:\n        return "supervised"\n    if persen_berlabel == 0:\n        return "unsupervised"\n    return "semi-supervised"\n\nprint(jenis_pembelajaran(0, False))\n',
+    test: 'assert jenis_pembelajaran(100, False) == "supervised" and jenis_pembelajaran(0, False) == "unsupervised"\nassert jenis_pembelajaran(5, False) == "semi-supervised" and jenis_pembelajaran(0, True) == "reinforcement"',
+  }),
 
-print(jenis_belajar(True), jenis_belajar(False), jenis_belajar(False, True))</code></pre>`,
-    ['Supervised memakai label, unsupervised mencari struktur tanpa label, reinforcement belajar dari hadiah.', 'Supervised punya dua cabang: klasifikasi dan regresi.', 'Pertanyaan pembeda: adakah kolom jawaban yang ingin diprediksi?'],
-    '<p>Lengkapi <code>jenis_belajar(punya_label, ada_hadiah=False)</code> seperti contoh: hadiah menang atas label.</p>',
-    'def jenis_belajar(punya_label, ada_hadiah=False):\n    return None\n\nprint(jenis_belajar(True))\n',
-    'def jenis_belajar(punya_label, ada_hadiah=False):\n    if ada_hadiah:\n        return "reinforcement"\n    return "supervised" if punya_label else "unsupervised"\n\nprint(jenis_belajar(True))\n',
-    'assert jenis_belajar(True) == "supervised"\nassert jenis_belajar(False) == "unsupervised"\nassert jenis_belajar(True, True) == "reinforcement"'),
+  'k4-m1-b5': A({
+    judul: 'Istilah Dasar: Sampel, Fitur, Label, Model, Parameter, dan Hyperparameter',
+    tujuan: 'Kamu memahami kosakata dasar ML yang dipakai di seluruh kelas.',
+    isi: `<h3>Kosakata</h3>
+<table><thead><tr><th>Istilah</th><th>Arti</th><th>Contoh (prediksi harga rumah)</th></tr></thead><tbody>
+<tr><td>Sampel / observasi</td><td>satu baris data</td><td>satu rumah</td></tr>
+<tr><td>Fitur (X)</td><td>kolom masukan</td><td>luas, jumlah kamar, lokasi</td></tr>
+<tr><td>Label / target (y)</td><td>yang diprediksi</td><td>harga</td></tr>
+<tr><td>Model</td><td>fungsi hasil belajar yang memetakan X ke y</td><td>harga ≈ 8 × luas + 50</td></tr>
+<tr><td>Parameter</td><td>nilai yang dipelajari dari data</td><td>angka 8 dan 50</td></tr>
+<tr><td>Hyperparameter</td><td>pengaturan yang dipilih sebelum belajar</td><td>kedalaman pohon, jumlah tetangga</td></tr>
+<tr><td>Pelatihan (training)</td><td>proses mencari parameter terbaik</td><td><code>fit</code></td></tr>
+<tr><td>Inferensi</td><td>memakai model untuk data baru</td><td><code>predict</code></td></tr></tbody></table>
+<pre class="run"><code>from sklearn.linear_model import LinearRegression
+from sklearn.neighbors import KNeighborsRegressor
+X = [[36], [45], [60], [72]]; y = [338, 410, 530, 626]
+lin = LinearRegression().fit(X, y)
+print("parameter dipelajari:", round(lin.coef_[0], 2), round(lin.intercept_, 2))
+knn = KNeighborsRegressor(n_neighbors=2)          # hyperparameter dipilih manusia
+print("hyperparameter:", knn.get_params()["n_neighbors"])</code></pre>`,
+    ringkasan: ['Sampel adalah baris, fitur adalah masukan, label adalah yang diprediksi.', 'Parameter dipelajari dari data, hyperparameter dipilih sebelum belajar.', 'fit melatih, predict melakukan inferensi.'],
+    tugas: '<p>Tulis fungsi <code>jenis_nilai(nama)</code> yang mengembalikan <code>"hyperparameter"</code> untuk <code>"n_neighbors"</code>, <code>"max_depth"</code>, <code>"C"</code>, <code>"learning_rate"</code>, dan <code>"parameter"</code> untuk <code>"coef_"</code>, <code>"intercept_"</code>, <code>"cluster_centers_"</code>. Lainnya <code>None</code>.</p>',
+    starter: 'def jenis_nilai(nama):\n    return None\n\nprint(jenis_nilai("coef_"))\n',
+    solution: 'def jenis_nilai(nama):\n    if nama in ("n_neighbors", "max_depth", "C", "learning_rate"):\n        return "hyperparameter"\n    if nama in ("coef_", "intercept_", "cluster_centers_"):\n        return "parameter"\n    return None\n\nprint(jenis_nilai("coef_"))\n',
+    test: 'assert jenis_nilai("coef_") == "parameter" and jenis_nilai("max_depth") == "hyperparameter"\nassert jenis_nilai("C") == "hyperparameter" and jenis_nilai("x") is None',
+  }),
 
-  'k4-m1-b5': ART(
-    'Kamu memahami istilah sampel, fitur, label, dan model, serta bisa memisahkan fitur dan label dari sebuah tabel.',
-    `<h3>Kosakata dasar</h3>
-<ul>
-<li><b>Sampel (instance)</b>: satu baris data, misalnya satu rumah.</li>
-<li><b>Fitur (feature)</b>: kolom masukan, misalnya luas dan jumlah kamar.</li>
-<li><b>Label/target</b>: kolom jawaban yang diprediksi, misalnya harga.</li>
-<li><b>Model</b>: aturan hasil belajar yang memetakan fitur ke label.</li>
-</ul>
-<p>Konvensinya: fitur disimpan di <code>X</code> (huruf besar, 2 dimensi) dan label di <code>y</code> (huruf kecil, 1 dimensi).</p>
-<pre class="run"><code>data = [
-    {"luas": 36, "kamar": 2, "harga": 340},
-    {"luas": 45, "kamar": 3, "harga": 410},
-]
-X = [[d["luas"], d["kamar"]] for d in data]
-y = [d["harga"] for d in data]
-print(X, y)</code></pre>`,
-    ['Sampel adalah satu baris, fitur adalah kolom masukan, label adalah kolom jawaban.', 'Model memetakan fitur ke label.', 'Konvensi: X untuk fitur (2 dimensi) dan y untuk label (1 dimensi).'],
-    '<p>Tulis <code>pisah_xy(data, kolom_label)</code> yang mengembalikan <code>(X, y)</code>: <code>X</code> list berisi nilai semua kolom selain <code>kolom_label</code> (urutan kunci dictionary), <code>y</code> list nilai kolom label.</p>',
-    'def pisah_xy(data, kolom_label):\n    return [], []\n\nprint(pisah_xy([{"a": 1, "b": 2, "y": 9}], "y"))\n',
-    'def pisah_xy(data, kolom_label):\n    X = [[v for k, v in d.items() if k != kolom_label] for d in data]\n    y = [d[kolom_label] for d in data]\n    return X, y\n\nprint(pisah_xy([{"a": 1, "b": 2, "y": 9}], "y"))\n',
-    'X, y = pisah_xy([{"a": 1, "b": 2, "y": 9}, {"a": 3, "b": 4, "y": 7}], "y")\nassert X == [[1, 2], [3, 4]] and y == [9, 7]\nassert pisah_xy([], "y") == ([], [])'),
+  'k4-m1-b6': A({
+    judul: 'Tiga Tugas Utama: Klasifikasi, Regresi, dan Clustering',
+    tujuan: 'Kamu bisa mengenali tugas ML dari pertanyaan bisnisnya.',
+    isi: `<h3>Mengenali tugas dari pertanyaan</h3>
+<table><thead><tr><th>Pertanyaan</th><th>Tugas</th><th>Keluaran</th></tr></thead><tbody>
+<tr><td>Apakah transaksi ini penipuan?</td><td>klasifikasi biner</td><td>ya/tidak</td></tr>
+<tr><td>Jenis bunga apa ini?</td><td>klasifikasi multikelas</td><td>satu dari beberapa kelas</td></tr>
+<tr><td>Berapa harga rumah ini?</td><td>regresi</td><td>angka kontinu</td></tr>
+<tr><td>Berapa permintaan minggu depan?</td><td>regresi (time series)</td><td>angka</td></tr>
+<tr><td>Kelompok pelanggan apa saja yang ada?</td><td>clustering</td><td>nomor kelompok</td></tr></tbody></table>
+<p>Satu masalah bisa dirumuskan beberapa cara. "Berapa hari pelanggan akan bertahan?" adalah regresi, sedangkan "apakah pelanggan berhenti dalam 30 hari?" adalah klasifikasi. Pilih rumusan yang paling mudah ditindaklanjuti bisnis.</p>
+<pre class="run"><code>from sklearn.datasets import load_iris, load_diabetes
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+Xi, yi = load_iris(return_X_y=True)
+Xd, yd = load_diabetes(return_X_y=True)
+print("klasifikasi:", DecisionTreeClassifier(max_depth=3, random_state=0).fit(Xi, yi).predict(Xi[:3]))
+print("regresi:", DecisionTreeRegressor(max_depth=3, random_state=0).fit(Xd, yd).predict(Xd[:3]).round(1))</code></pre>`,
+    ringkasan: ['Klasifikasi memprediksi kategori, regresi memprediksi angka.', 'Clustering menemukan kelompok tanpa label.', 'Rumusan masalah menentukan tugasnya; pilih yang mudah ditindaklanjuti.'],
+    tugas: '<p>Tulis fungsi <code>tugas_ml(punya_label, target_angka)</code> yang mengembalikan <code>"clustering"</code> bila tidak punya label, <code>"regresi"</code> bila target berupa angka, selain itu <code>"klasifikasi"</code>.</p>',
+    starter: 'def tugas_ml(punya_label, target_angka):\n    return "klasifikasi"\n\nprint(tugas_ml(False, False))\n',
+    solution: 'def tugas_ml(punya_label, target_angka):\n    if not punya_label:\n        return "clustering"\n    return "regresi" if target_angka else "klasifikasi"\n\nprint(tugas_ml(False, False))\n',
+    test: 'assert tugas_ml(False, False) == "clustering" and tugas_ml(True, True) == "regresi" and tugas_ml(True, False) == "klasifikasi"',
+  }),
 
-  'k4-m1-b6': ART(
-    'Kamu memahami alur sederhana ML (data, latih, prediksi, evaluasi) dan baseline sebagai pembanding.',
-    `<h3>Alur dasar</h3>
-<ol><li>Siapkan data (fitur dan label).</li><li>Bagi menjadi data latih dan data uji.</li><li>Latih model dengan data latih.</li><li>Prediksi data uji.</li><li>Bandingkan prediksi dengan label asli.</li></ol>
-<h3>Selalu punya baseline</h3>
-<p>Sebelum mencoba model rumit, buat tebakan paling sederhana, misalnya selalu menebak kelas terbanyak. Model yang tidak mengalahkan baseline tidak berguna.</p>
-<pre class="run"><code>from collections import Counter
-
-label = ["spam", "bukan", "bukan", "bukan", "spam", "bukan"]
-terbanyak = Counter(label).most_common(1)[0][0]
-akurasi = sum(1 for l in label if l == terbanyak) / len(label)
-print(terbanyak, round(akurasi, 3))</code></pre>`,
-    ['Alur dasar: data, bagi, latih, prediksi, evaluasi.', 'Baseline adalah tebakan sederhana, misalnya selalu kelas terbanyak.', 'Model harus mengalahkan baseline agar berguna.'],
-    '<p>Tulis <code>baseline(label)</code> yang mengembalikan tuple <code>(kelas_terbanyak, akurasi)</code>, akurasi dibulatkan 3 desimal.</p>',
-    'def baseline(label):\n    return None, 0.0\n\nprint(baseline(["a", "b", "a"]))\n',
-    'from collections import Counter\n\ndef baseline(label):\n    kelas, jumlah = Counter(label).most_common(1)[0]\n    return kelas, round(jumlah / len(label), 3)\n\nprint(baseline(["a", "b", "a"]))\n',
-    'assert baseline(["a", "b", "a"]) == ("a", 0.667)\nassert baseline(["x"] * 4) == ("x", 1.0)\nassert baseline(["spam", "bukan", "bukan", "bukan", "spam", "bukan"]) == ("bukan", 0.667)'),
-
-  'k4-m1-b7': ART(
-    'Kamu bisa membangun model k-nearest neighbors (k-NN) sederhana dari nol untuk memahami cara model "belajar".',
-    `<h3>k-NN: tanya tetangga terdekat</h3>
-<p>Ide k-NN: untuk memprediksi titik baru, cari titik data latih yang paling dekat, lalu ikuti label mereka. Dengan k = 1, ikuti label satu tetangga terdekat. Tidak ada rumus rumit, hanya jarak.</p>
+  'k4-m1-b7': A({
+    judul: 'Model Pertama: K-Nearest Neighbors',
+    tujuan: 'Kamu memahami cara kerja KNN dan bisa melatih serta memakai KNN dengan scikit-learn.',
+    isi: `<h3>Cara kerja KNN</h3>
+<p>K-Nearest Neighbors memprediksi data baru dengan melihat <b>k tetangga terdekat</b> di data latih. Klasifikasi memakai suara terbanyak, regresi memakai rata-rata tetangga. KNN tidak benar-benar "belajar" parameter; ia menyimpan data latih (lazy learner), sehingga prediksi melambat bila data sangat besar.</p>
+<ul><li>k kecil: peka derau (overfitting). k besar: terlalu halus (underfitting).</li>
+<li>Jarak dipengaruhi skala fitur, jadi standarkan fitur lebih dulu (Modul 6).</li></ul>
 <pre class="run"><code>import numpy as np
+from sklearn.neighbors import KNeighborsClassifier
+X = np.array([[1, 1], [1, 2], [2, 1], [6, 6], [6, 7], [7, 6]])
+y = np.array(["A", "A", "A", "B", "B", "B"])
+baru = np.array([2, 2])
+jarak = np.linalg.norm(X - baru, axis=1)
+terdekat = np.argsort(jarak)[:3]
+print("tetangga:", y[terdekat], "jarak:", jarak[terdekat].round(2))
+knn = KNeighborsClassifier(n_neighbors=3).fit(X, y)
+print(knn.predict([[2, 2], [5, 5]]), knn.predict_proba([[4, 4]]))</code></pre>`,
+    ringkasan: ['KNN memprediksi dari k tetangga terdekat: suara terbanyak atau rata-rata.', 'k kecil peka derau, k besar terlalu halus.', 'KNN berbasis jarak sehingga skala fitur sangat berpengaruh.'],
+    tugas: '<p>Tulis fungsi <code>knn_manual(X, y, titik, k)</code> tanpa scikit-learn yang mengembalikan kelas terbanyak di antara k tetangga terdekat (jarak Euclidean).</p>',
+    starter: 'def knn_manual(X, y, titik, k):\n    return y[0]\n\nprint(knn_manual([[1, 1], [6, 6], [7, 6]], ["A", "B", "B"], [6, 5], 1))\n',
+    solution: 'from collections import Counter\n\ndef knn_manual(X, y, titik, k):\n    jarak = sorted((sum((a - b) ** 2 for a, b in zip(x, titik)) ** 0.5, label) for x, label in zip(X, y))\n    return Counter(label for _, label in jarak[:k]).most_common(1)[0][0]\n\nprint(knn_manual([[1, 1], [6, 6], [7, 6]], ["A", "B", "B"], [6, 5], 1))\n',
+    test: 'X = [[1, 1], [1, 2], [2, 1], [6, 6], [6, 7], [7, 6]]\ny = ["A", "A", "A", "B", "B", "B"]\nassert knn_manual(X, y, [2, 2], 3) == "A" and knn_manual(X, y, [6, 5], 3) == "B"',
+  }),
 
-X = np.array([[1, 1], [2, 1], [8, 9], [9, 8]])
-y = ["kecil", "kecil", "besar", "besar"]
-
-def nn(titik):
-    jarak = np.linalg.norm(X - np.array(titik), axis=1)
-    return y[int(np.argmin(jarak))]
-
-print(nn([2, 2]), nn([7, 8]))</code></pre>`,
-    ['k-NN memprediksi dengan label tetangga terdekat dari data latih.', 'Inti algoritmanya hanya perhitungan jarak.', 'Model k-NN "belajar" dengan menyimpan data latih.'],
-    '<p>Tulis <code>nn_prediksi(X, y, titik)</code> (k = 1) yang mengembalikan label titik latih terdekat (jarak Euclid) dari <code>titik</code>.</p>',
-    'import numpy as np\n\ndef nn_prediksi(X, y, titik):\n    return None\n\nprint(nn_prediksi([[0, 0], [10, 10]], ["a", "b"], [9, 9]))\n',
-    'import numpy as np\n\ndef nn_prediksi(X, y, titik):\n    jarak = np.linalg.norm(np.array(X) - np.array(titik), axis=1)\n    return y[int(np.argmin(jarak))]\n\nprint(nn_prediksi([[0, 0], [10, 10]], ["a", "b"], [9, 9]))\n',
-    'assert nn_prediksi([[0, 0], [10, 10]], ["a", "b"], [9, 9]) == "b"\nassert nn_prediksi([[1, 1], [2, 1], [8, 9]], ["k", "k", "b"], [2, 2]) == "k"\nassert nn_prediksi([[5, 5]], ["x"], [100, 100]) == "x"'),
-
-  'k4-m1-b8': ART(
-    'Kamu memahami mengapa data dibagi menjadi data latih dan data uji dan bisa melakukannya dengan kode.',
-    `<h3>Menguji pada data yang belum pernah dilihat</h3>
-<p>Siswa yang diuji dengan soal latihan yang sama persis bisa saja hanya menghafal. Model juga. Maka sebagian data (misalnya 20 persen) disimpan sebagai <b>data uji</b> dan tidak dipakai saat melatih. Skor pada data uji mencerminkan kemampuan pada data baru.</p>
-<pre class="run"><code>import numpy as np
-
-n = 10
-rng = np.random.default_rng(0)
-indeks = rng.permutation(n)
-batas = int(n * 0.8)
-latih, uji = indeks[:batas], indeks[batas:]
-print(sorted(latih.tolist()), sorted(uji.tolist()))</code></pre>
-<p>Di scikit-learn: <code>train_test_split(X, y, test_size=0.2, random_state=0)</code>.</p>`,
-    ['Data uji disimpan terpisah untuk mengukur kemampuan pada data baru.', 'Acak data sebelum dibagi dan kunci seed agar hasil bisa diulang.', 'scikit-learn menyediakan train_test_split.'],
-    '<p>Tulis <code>bagi_indeks(n, rasio_uji, seed)</code> yang mengembalikan <code>(latih, uji)</code> berupa dua list indeks (terurut naik) setelah mengacak <code>range(n)</code> dengan <code>np.random.default_rng(seed).permutation</code>. Jumlah uji = <code>round(n * rasio_uji)</code>.</p>',
-    'import numpy as np\n\ndef bagi_indeks(n, rasio_uji, seed):\n    return [], []\n\nprint(bagi_indeks(10, 0.2, 0))\n',
-    'import numpy as np\n\ndef bagi_indeks(n, rasio_uji, seed):\n    idx = np.random.default_rng(seed).permutation(n)\n    n_uji = round(n * rasio_uji)\n    uji = sorted(int(i) for i in idx[:n_uji])\n    latih = sorted(int(i) for i in idx[n_uji:])\n    return latih, uji\n\nprint(bagi_indeks(10, 0.2, 0))\n',
-    'latih, uji = bagi_indeks(10, 0.2, 0)\nassert len(uji) == 2 and len(latih) == 8\nassert sorted(latih + uji) == list(range(10)) and not set(latih) & set(uji)\nassert bagi_indeks(10, 0.2, 0) == (latih, uji)'),
-
-  'k4-m1-b9': ART(
-    'Kamu mengenal antarmuka seragam scikit-learn (fit, predict, score) dan bisa melatih model pertamamu.',
-    `<h3>Tiga langkah yang sama untuk hampir semua model</h3>
-<ol><li><code>model = AlgoritmaX(parameter)</code>: buat model.</li><li><code>model.fit(X_latih, y_latih)</code>: latih.</li><li><code>model.predict(X_uji)</code>: prediksi, dan <code>model.score(X_uji, y_uji)</code> untuk akurasi.</li></ol>
-<p>Karena antarmukanya seragam, mengganti algoritma cukup mengganti baris pertama.</p>
-<pre class="run"><code>from sklearn.datasets import load_iris
+  'k4-m1-b8': A({
+    judul: 'Data Latih dan Data Uji: Menilai Model dengan Jujur',
+    tujuan: 'Kamu bisa membagi data latih dan uji dengan train_test_split dan memahami kenapa menilai di data latih menyesatkan.',
+    isi: `<h3>Generalisasi</h3>
+<p>Tujuan model adalah bekerja baik pada <b>data baru</b>, bukan menghafal data latih. Karena itu sebagian data disisihkan sebagai <b>data uji</b> yang tidak pernah dilihat saat pelatihan. Skor di data uji memperkirakan kinerja di dunia nyata.</p>
+<ul><li><code>test_size=0.2</code>: 20% untuk uji (umumnya 20 sampai 30%).</li>
+<li><code>random_state</code>: pembagian bisa diulang.</li>
+<li><code>stratify=y</code>: proporsi kelas sama di latih dan uji, penting untuk kelas tidak seimbang.</li></ul>
+<pre class="run"><code>from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
+X, y = load_breast_cancer(return_X_y=True)
+X_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+m = KNeighborsClassifier(n_neighbors=1).fit(X_l, y_l)
+print("skor latih:", round(m.score(X_l, y_l), 3), "skor uji:", round(m.score(X_u, y_u), 3))
+print("proporsi kelas 1 latih/uji:", round(y_l.mean(), 3), round(y_u.mean(), 3))</code></pre>
+<p>Dengan k = 1, skor latih pasti 1.0 karena setiap titik adalah tetangga terdekat dirinya sendiri. Skor uji yang lebih rendah adalah gambaran yang jujur.</p>`,
+    ringkasan: ['Model dinilai di data uji yang tidak dilihat saat pelatihan.', 'train_test_split dengan test_size, random_state, dan stratify.', 'Skor latih yang sempurna bukan bukti model bagus.'],
+    tugas: '<p>Tulis fungsi <code>skor_uji(X, y, k)</code> yang membagi data (test_size=0.25, random_state=0, stratify=y), melatih KNN dengan k tetangga, dan mengembalikan akurasi uji dibulatkan 3 desimal.</p>',
+    starter: 'from sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\ndef skor_uji(X, y, k):\n    return 0.0\n',
+    solution: 'from sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\ndef skor_uji(X, y, k):\n    X_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)\n    return round(KNeighborsClassifier(n_neighbors=k).fit(X_l, y_l).score(X_u, y_u), 3)\n',
+    test: 'from sklearn.datasets import load_iris\nX, y = load_iris(return_X_y=True)\ns = skor_uji(X, y, 5)\nassert 0.85 <= s <= 1.0',
+  }),
 
-X, y = load_iris(return_X_y=True)
-X_latih, X_uji, y_latih, y_uji = train_test_split(X, y, test_size=0.2, random_state=0)
-model = KNeighborsClassifier(n_neighbors=3).fit(X_latih, y_latih)
-print(round(model.score(X_uji, y_uji), 3))</code></pre>`,
-    ['Antarmuka scikit-learn: buat model, fit, lalu predict atau score.', 'Mengganti algoritma cukup mengganti baris pembuatan model.', 'score pada data uji memberi akurasi untuk klasifikasi.'],
-    '<p>Tulis <code>akurasi_knn(k)</code>: muat iris, bagi dengan <code>test_size=0.2, random_state=0</code>, latih <code>KNeighborsClassifier(n_neighbors=k)</code>, kembalikan akurasi uji (float).</p>',
-    'from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\ndef akurasi_knn(k):\n    return 0.0\n\nprint(akurasi_knn(3))\n',
-    'from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\ndef akurasi_knn(k):\n    X, y = load_iris(return_X_y=True)\n    Xl, Xu, yl, yu = train_test_split(X, y, test_size=0.2, random_state=0)\n    return float(KNeighborsClassifier(n_neighbors=k).fit(Xl, yl).score(Xu, yu))\n\nprint(akurasi_knn(3))\n',
-    'a = akurasi_knn(3)\nassert 0.9 <= a <= 1.0 and isinstance(a, float)\nassert akurasi_knn(1) > 0.9'),
+  'k4-m1-b9': A({
+    judul: 'Pola Kerja scikit-learn: fit, predict, dan score',
+    tujuan: 'Kamu bisa memakai pola yang sama untuk berbagai model dan menukar model dengan mudah.',
+    isi: `<h3>Tiga langkah yang sama</h3>
+<ol><li><b>Buat</b> objek model dengan hyperparameternya.</li><li><b>fit(X_latih, y_latih)</b> untuk melatih.</li><li><b>predict(X_baru)</b> untuk memprediksi, <b>score(X_uji, y_uji)</b> untuk menilai (akurasi untuk klasifikasi, R² untuk regresi).</li></ol>
+<p>Karena semua model punya API yang sama (polimorfisme), membandingkan banyak model cukup dengan loop.</p>
+<pre class="run"><code>from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.naive_bayes import GaussianNB
+X, y = load_wine(return_X_y=True)
+X_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.3, random_state=1, stratify=y)
+for model in [KNeighborsClassifier(), DecisionTreeClassifier(random_state=1), RandomForestClassifier(random_state=1), GaussianNB()]:
+    model.fit(X_l, y_l)
+    print(f"{type(model).__name__:25} {model.score(X_u, y_u):.3f}")</code></pre>`,
+    ringkasan: ['Semua model scikit-learn memakai pola buat, fit, predict, score.', 'score memberi akurasi (klasifikasi) atau R² (regresi).', 'API seragam memudahkan membandingkan banyak model.'],
+    tugas: '<p>Tulis fungsi <code>model_terbaik(models, X_l, y_l, X_u, y_u)</code> yang melatih setiap model di dictionary <code>{nama: model}</code> dan mengembalikan nama model dengan skor uji tertinggi.</p>',
+    starter: 'def model_terbaik(models, X_l, y_l, X_u, y_u):\n    return list(models)[0]\n',
+    solution: 'def model_terbaik(models, X_l, y_l, X_u, y_u):\n    skor = {nama: m.fit(X_l, y_l).score(X_u, y_u) for nama, m in models.items()}\n    return max(skor, key=skor.get)\n',
+    test: 'from sklearn.datasets import load_iris\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.neighbors import KNeighborsClassifier\nX, y = load_iris(return_X_y=True)\nm = {"dummy": DummyClassifier(), "knn": KNeighborsClassifier()}\nassert model_terbaik(m, X[::2], y[::2], X[1::2], y[1::2]) == "knn"',
+  }),
 
-  'k4-m1-b10': ART(
-    'Kamu memahami batasan ML: kualitas data, bias, dan data tidak seimbang, serta bisa memeriksa keseimbangan kelas.',
-    `<h3>ML bukan sihir</h3>
-<ul>
-<li><b>Garbage in, garbage out</b>: data buruk menghasilkan model buruk.</li>
-<li><b>Bias</b>: model meniru pola data lama, termasuk ketidakadilan di dalamnya.</li>
-<li><b>Data tidak seimbang</b>: bila 95 persen data berkelas A, model yang selalu menebak A tampak akurat 95 persen padahal tak berguna.</li>
-<li><b>Korelasi bukan sebab-akibat</b>.</li>
-</ul>
-<pre class="run"><code>from collections import Counter
-label = ["normal"] * 95 + ["penipuan"] * 5
-for k, n in Counter(label).items():
-    print(k, n / len(label))</code></pre>`,
-    ['Kualitas data menentukan kualitas model, dan bias pada data diwarisi model.', 'Data tidak seimbang membuat akurasi menyesatkan.', 'Periksa proporsi kelas sebelum melatih model.'],
-    '<p>Tulis <code>proporsi_kelas(label)</code> yang mengembalikan dictionary kelas ke proporsi (dibulatkan 3 desimal), dan <code>tidak_seimbang(label, batas=0.2)</code> yang bernilai <code>True</code> bila proporsi kelas terkecil kurang dari <code>batas</code>.</p>',
-    'def proporsi_kelas(label):\n    return {}\n\ndef tidak_seimbang(label, batas=0.2):\n    return False\n\nprint(proporsi_kelas(["a", "a", "b"]))\n',
-    'from collections import Counter\n\ndef proporsi_kelas(label):\n    return {k: round(n / len(label), 3) for k, n in Counter(label).items()}\n\ndef tidak_seimbang(label, batas=0.2):\n    return min(proporsi_kelas(label).values()) < batas\n\nprint(proporsi_kelas(["a", "a", "b"]))\n',
-    'assert proporsi_kelas(["a", "a", "b"]) == {"a": 0.667, "b": 0.333}\nassert tidak_seimbang(["n"] * 95 + ["p"] * 5) is True\nassert tidak_seimbang(["a", "b"] * 5) is False'),
+  'k4-m1-b10': A({
+    judul: 'Keterbatasan Machine Learning',
+    tujuan: 'Kamu memahami batasan ML: kebutuhan data, korelasi bukan sebab-akibat, pergeseran data, dan ketidakpastian prediksi.',
+    isi: `<h3>ML bukan sihir</h3>
+<ul><li><b>Butuh data yang cukup dan relevan</b>: model tidak bisa belajar pola yang tidak ada di data.</li>
+<li><b>Garbage in, garbage out</b>: data kotor atau bias menghasilkan model buruk.</li>
+<li><b>Korelasi bukan sebab-akibat</b>: model menemukan asosiasi; ia tidak tahu apakah fitur menyebabkan target.</li>
+<li><b>Pergeseran data (drift)</b>: perilaku dunia berubah, model lama memburuk dan perlu dilatih ulang.</li>
+<li><b>Ekstrapolasi</b>: di luar rentang data latih, prediksi bisa sangat keliru.</li>
+<li><b>Interpretasi</b>: model kompleks sulit dijelaskan.</li></ul>
+<pre class="run"><code>import numpy as np
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.linear_model import LinearRegression
+X = np.arange(0, 10).reshape(-1, 1); y = 3 * X.ravel() + 5
+pohon = DecisionTreeRegressor().fit(X, y)
+garis = LinearRegression().fit(X, y)
+print("di dalam rentang (x=5):", pohon.predict([[5]]), garis.predict([[5]]))
+print("di luar rentang (x=50):", pohon.predict([[50]]), garis.predict([[50]]))</code></pre>
+<p>Pohon keputusan tidak bisa memprediksi di atas nilai tertinggi yang pernah ia lihat: untuk x = 50 ia tetap menjawab 32, padahal polanya 155.</p>`,
+    ringkasan: ['ML butuh data cukup, bersih, dan relevan.', 'Model menemukan korelasi, bukan sebab-akibat.', 'Waspadai drift dan prediksi di luar rentang data latih.'],
+    tugas: '<p>Tulis fungsi <code>di_luar_rentang(X_latih, x_baru)</code> yang mengembalikan <code>True</code> bila nilai satu fitur <code>x_baru</code> lebih kecil dari minimum atau lebih besar dari maksimum list <code>X_latih</code>.</p>',
+    starter: 'def di_luar_rentang(X_latih, x_baru):\n    return False\n\nprint(di_luar_rentang([0, 9], 50))\n',
+    solution: 'def di_luar_rentang(X_latih, x_baru):\n    return x_baru < min(X_latih) or x_baru > max(X_latih)\n\nprint(di_luar_rentang([0, 9], 50))\n',
+    test: 'assert di_luar_rentang([0, 9], 50) is True and di_luar_rentang([0, 9], 5) is False and di_luar_rentang([0, 9], -1) is True',
+  }),
 
-  'k4-m1-b11': ART(
-    'Kamu memahami tanggung jawab etika dalam ML: privasi, keadilan, dan transparansi.',
-    `<h3>Model memengaruhi manusia</h3>
-<ul>
-<li><b>Privasi</b>: lindungi data pribadi; kumpulkan hanya yang perlu. Di Indonesia berlaku UU Pelindungan Data Pribadi.</li>
-<li><b>Keadilan</b>: periksa apakah model berkinerja buruk pada kelompok tertentu.</li>
-<li><b>Transparansi</b>: jelaskan batas kemampuan model dan jangan membesar-besarkan akurasi.</li>
-<li><b>Akuntabilitas</b>: manusia tetap bertanggung jawab atas keputusan yang memakai model.</li>
-</ul>
-<pre class="run"><code>def samarkan_email(email):
-    nama, domain = email.split("@")
-    return nama[0] + "***@" + domain
-
-print(samarkan_email("rina.wati@mail.com"))</code></pre>`,
-    ['Lindungi privasi dan kumpulkan hanya data yang diperlukan.', 'Periksa keadilan model pada berbagai kelompok.', 'Bersikap transparan tentang batas kemampuan model.'],
-    '<p>Tulis <code>samarkan_nomor(nomor)</code> yang mengganti semua digit kecuali 3 digit terakhir dengan <code>*</code>. Contoh: <code>"081234567890"</code> menjadi <code>"*********890"</code>.</p>',
-    'def samarkan_nomor(nomor):\n    return nomor\n\nprint(samarkan_nomor("081234567890"))\n',
-    'def samarkan_nomor(nomor):\n    return "*" * (len(nomor) - 3) + nomor[-3:]\n\nprint(samarkan_nomor("081234567890"))\n',
-    'assert samarkan_nomor("081234567890") == "*********890"\nassert samarkan_nomor("12345") == "**345"'),
+  'k4-m1-b11': A({
+    judul: 'Etika dan Dampak Model Machine Learning',
+    tujuan: 'Kamu memahami risiko bias, privasi, dan transparansi pada model ML serta cara dasar memeriksanya.',
+    isi: `<h3>Model memengaruhi manusia</h3>
+<p>Model menentukan siapa yang mendapat pinjaman, iklan apa yang muncul, atau lamaran mana yang dibaca. Kesalahan model bisa merugikan kelompok tertentu.</p>
+<ul><li><b>Bias data</b>: model rekrutmen yang belajar dari data lama bisa meniru diskriminasi.</li>
+<li><b>Fitur sensitif</b>: jenis kelamin, agama, suku, atau proksinya (misalnya kode pos) perlu diperiksa.</li>
+<li><b>Privasi</b>: patuhi UU Pelindungan Data Pribadi; minimalkan data pribadi.</li>
+<li><b>Transparansi</b>: jelaskan alasan keputusan dan sediakan jalur keberatan.</li></ul>
+<h3>Memeriksa keadilan sederhana</h3>
+<p>Bandingkan tingkat keputusan positif antar kelompok. Rasio yang jauh dari 1 (aturan 80%: di bawah 0.8) menandakan perlu ditinjau.</p>
+<pre class="run"><code>import pandas as pd
+hasil = pd.DataFrame({"kelompok": ["A"] * 5 + ["B"] * 5, "disetujui": [1, 1, 1, 0, 1, 1, 0, 0, 1, 0]})
+tingkat = hasil.groupby("kelompok")["disetujui"].mean()
+print(tingkat)
+print("rasio dampak:", round(tingkat.min() / tingkat.max(), 2))</code></pre>`,
+    ringkasan: ['Model bisa meniru bias dari data historis.', 'Periksa fitur sensitif dan proksinya, jaga privasi, jelaskan keputusan.', 'Bandingkan tingkat keputusan positif antar kelompok (aturan 80%).'],
+    tugas: '<p>Tulis fungsi <code>rasio_dampak(kelompok, keputusan)</code> yang menerima dua list sejajar dan mengembalikan rasio tingkat keputusan positif terendah dibagi tertinggi antar kelompok, dibulatkan 2 desimal.</p>',
+    starter: 'def rasio_dampak(kelompok, keputusan):\n    return 1.0\n',
+    solution: 'def rasio_dampak(kelompok, keputusan):\n    kumpul = {}\n    for g, k in zip(kelompok, keputusan):\n        kumpul.setdefault(g, []).append(k)\n    tingkat = [sum(v) / len(v) for v in kumpul.values()]\n    return round(min(tingkat) / max(tingkat), 2)\n',
+    test: 'assert rasio_dampak(["A"] * 5 + ["B"] * 5, [1, 1, 1, 0, 1, 1, 0, 0, 1, 0]) == 0.5\nassert rasio_dampak(["A", "B"], [1, 1]) == 1.0',
+  }),
 
   'k4-m1-b12': UJI('Hi, Machine Learning!', [
-    ['Perbedaan utama ML dengan pemrograman biasa adalah...', ['ML tidak memakai data', 'Pada ML aturan dipelajari dari data dan jawabannya', 'ML tidak butuh komputer', 'Pemrograman biasa memakai label'], 1, 'Pada pemrograman biasa manusia menulis aturan, sedangkan pada ML komputer menemukan aturan (model) dari data beserta jawabannya.'],
-    ['Hubungan yang benar antara AI, ML, dan deep learning adalah...', ['DL mencakup AI', 'ML bagian dari AI dan DL bagian dari ML', 'AI bagian dari DL', 'Ketiganya terpisah'], 1, 'AI payung terluas, ML adalah cabangnya, dan deep learning cabang ML yang memakai jaringan saraf berlapis.'],
-    ['Memprediksi harga rumah dari luas dan lokasi adalah tugas...', ['Klasifikasi', 'Regresi', 'Clustering', 'Reinforcement'], 1, 'Jawabannya berupa angka kontinu (harga), jadi regresi.'],
-    ['Data pelanggan tanpa label ingin dikelompokkan menurut kemiripan. Ini...', ['Supervised', 'Unsupervised', 'Reinforcement', 'Regresi'], 1, 'Tanpa label dan mencari struktur adalah unsupervised learning (clustering).'],
-    ['Dalam X dan y pada scikit-learn, X berisi...', ['Label', 'Fitur berbentuk array 2 dimensi', 'Hasil prediksi', 'Nama model'], 1, 'X menyimpan fitur (baris sampel, kolom fitur), sedangkan y menyimpan label.'],
-    ['Mengapa data dibagi menjadi data latih dan uji?', ['Agar komputer lebih cepat', 'Untuk mengukur kemampuan model pada data yang belum pernah dilihat', 'Untuk mengurangi fitur', 'Agar data seimbang'], 1, 'Data uji tidak dipakai saat belajar sehingga skornya mencerminkan performa pada data baru.'],
-    ['Urutan pemakaian scikit-learn yang benar adalah...', ['predict, fit, buat model', 'buat model, fit, predict', 'fit, buat model, predict', 'score, fit, buat model'], 1, 'Buat objek model, latih dengan fit, lalu prediksi dengan predict atau nilai dengan score.'],
-    ['Pada data berisi 95 persen kelas A, model yang selalu menebak A memiliki akurasi sekitar...', ['5 persen', '50 persen', '95 persen', '0 persen'], 2, 'Akurasinya tinggi tetapi tidak berguna. Itu sebabnya data tidak seimbang membuat akurasi menyesatkan.'],
-    ['Baseline berguna sebagai...', ['Model terbaik', 'Pembanding sederhana yang harus dikalahkan model', 'Pengganti data uji', 'Cara menghapus fitur'], 1, 'Model yang tidak lebih baik dari tebakan sederhana tidak memberi nilai tambah.'],
-    ['Praktik etis dalam ML mencakup...', ['Mengumpulkan semua data pribadi sebanyak mungkin', 'Melindungi privasi dan memeriksa keadilan model', 'Menyembunyikan batas kemampuan model', 'Mengabaikan bias data'], 1, 'Etika ML meliputi privasi, keadilan, transparansi, dan akuntabilitas.'],
+    ['Machine learning paling tepat dipakai bila...', ['Aturannya sederhana dan tetap', 'Polanya rumit dan ada data historis', 'Tidak ada data', 'Hanya butuh satu perhitungan'], 1, 'ML belajar pola rumit dari contoh data.'],
+    ['Deep learning adalah...', ['Lebih luas dari AI', 'Bagian dari ML yang memakai jaringan saraf berlapis', 'Sinonim statistik', 'Sistem aturan'], 1, 'AI mencakup ML, dan ML mencakup deep learning.'],
+    ['Segmentasi pelanggan tanpa label adalah contoh...', ['Supervised', 'Unsupervised', 'Reinforcement', 'Regresi'], 1, 'Tidak ada label; algoritma menemukan kelompok sendiri.'],
+    ['Nilai yang dipilih sebelum pelatihan, seperti jumlah tetangga KNN, disebut...', ['Parameter', 'Hyperparameter', 'Label', 'Fitur'], 1, 'Parameter dipelajari dari data, hyperparameter dipilih manusia.'],
+    ['Memprediksi waktu tiba pengemudi adalah tugas...', ['Klasifikasi', 'Regresi', 'Clustering', 'Reinforcement'], 1, 'Targetnya angka kontinu.'],
+    ['KNN dengan k = 1 cenderung...', ['Underfitting', 'Overfitting karena peka derau', 'Selalu terbaik', 'Tidak bisa dipakai'], 1, 'Satu tetangga membuat prediksi sangat dipengaruhi titik individual.'],
+    ['Kenapa model dinilai pada data uji?', ['Lebih cepat', 'Memperkirakan kinerja pada data baru secara jujur', 'Data latih rusak', 'Aturan scikit-learn'], 1, 'Data uji tidak pernah dilihat model saat pelatihan.'],
+    ['stratify=y pada train_test_split bertujuan...', ['Mengacak fitur', 'Menjaga proporsi kelas di data latih dan uji', 'Menambah data', 'Menghapus duplikat'], 1, 'Penting terutama untuk kelas tidak seimbang.'],
+    ['Pernyataan yang benar tentang hasil model ML adalah...', ['Model membuktikan sebab-akibat', 'Model menemukan asosiasi, bukan otomatis sebab-akibat', 'Model selalu benar di luar rentang data', 'Model tidak perlu dilatih ulang'], 1, 'Kausalitas butuh desain eksperimen atau analisis khusus.'],
+    ['Aturan 80% dalam pemeriksaan keadilan membandingkan...', ['Akurasi latih dan uji', 'Tingkat keputusan positif antar kelompok', 'Jumlah fitur', 'Ukuran data'], 1, 'Rasio di bawah 0.8 menandakan perlu ditinjau.'],
   ]),
 });

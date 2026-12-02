@@ -1,290 +1,479 @@
-// Kelas 4 (ML), Modul 2: Machine Learning Workflow (18 artikel + 1 ujian).
+// Kelas 4 Machine Learning, Modul 2: Machine Learning Workflow.
+// Urutan: masalah -> data -> EDA -> missing -> pembersihan -> outlier -> encoding -> scaling -> seleksi fitur -> pembagian data
+//         -> validasi silang -> pemilihan model -> pelatihan -> evaluasi -> pipeline -> menyimpan -> deployment & monitoring -> dokumentasi -> ujian.
 Object.assign(window.MATERI, {
-  'k4-m2-b1': ART(
-    'Kamu bisa merumuskan masalah ML: tujuan bisnis, target yang diprediksi, jenis tugas, dan ukuran keberhasilan.',
-    `<h3>Mulai dari pertanyaan, bukan dari algoritma</h3>
-<p>Proyek ML yang gagal sering gagal sejak awal karena masalahnya tidak jelas. Tanyakan: <b>keputusan apa</b> yang akan dibantu model? <b>Apa yang diprediksi</b> (target)? <b>Data apa</b> yang tersedia saat prediksi dibuat? <b>Bagaimana</b> kita tahu model berhasil?</p>
-<ul><li>Target kategori: klasifikasi.</li><li>Target angka: regresi.</li><li>Tanpa target: clustering.</li></ul>
-<pre class="run"><code>def tentukan_tugas(target):
-    if all(isinstance(t, (int, float)) for t in target) and len(set(target)) &gt; 10:
-        return "regresi"
-    return "klasifikasi"
+  'k4-m2-b1': A({
+    judul: 'Merumuskan Masalah dan Metrik Keberhasilan',
+    tujuan: 'Kamu bisa mengubah kebutuhan bisnis menjadi rumusan masalah ML dengan target, fitur, dan metrik yang jelas.',
+    isi: `<h3>Mulai dari pertanyaan, bukan algoritma</h3>
+<p>Workflow ML: <b>rumusan masalah → data → praproses → pembagian data → pemodelan → evaluasi → deployment → monitoring</b>. Langkah pertama paling menentukan. Jawab:</p>
+<ol><li>Keputusan apa yang ingin dibantu? (misalnya memilih pelanggan untuk kampanye retensi)</li>
+<li>Apa targetnya dan kapan diketahui? (berhenti berlangganan dalam 30 hari)</li>
+<li>Fitur apa yang tersedia <b>saat prediksi dibuat</b>?</li>
+<li>Metrik teknis apa (recall, MAE) dan metrik bisnis apa (biaya yang dihemat)?</li>
+<li>Baseline apa yang harus dikalahkan?</li></ol>
+<pre class="run"><code>rumusan = {
+    "keputusan": "pilih pelanggan untuk diberi promo retensi",
+    "target": "berhenti dalam 30 hari (1/0)",
+    "tugas": "klasifikasi biner",
+    "metrik_teknis": "recall kelas berhenti",
+    "metrik_bisnis": "pelanggan yang bertahan per Rp promo",
+    "baseline": "pilih pelanggan dengan keluhan terbanyak",
+}
+for k, v in rumusan.items():
+    print(f"{k:14}: {v}")</code></pre>`,
+    ringkasan: ['Workflow ML dimulai dari rumusan masalah, bukan algoritma.', 'Tetapkan target, fitur yang tersedia saat prediksi, dan metrik teknis serta bisnis.', 'Tentukan baseline yang harus dikalahkan.'],
+    tugas: '<p>Tulis fungsi <code>rumusan_lengkap(r)</code> yang mengembalikan list kunci wajib yang belum ada di dictionary <code>r</code>, urut: <code>["target", "tugas", "metrik_teknis", "baseline"]</code>.</p>',
+    starter: 'def rumusan_lengkap(r):\n    return []\n\nprint(rumusan_lengkap({"target": "churn"}))\n',
+    solution: 'def rumusan_lengkap(r):\n    return [k for k in ["target", "tugas", "metrik_teknis", "baseline"] if k not in r]\n\nprint(rumusan_lengkap({"target": "churn"}))\n',
+    test: 'assert rumusan_lengkap({"target": "churn"}) == ["tugas", "metrik_teknis", "baseline"]\nassert rumusan_lengkap({"target": 1, "tugas": 1, "metrik_teknis": 1, "baseline": 1}) == []',
+  }),
 
-print(tentukan_tugas([340, 410, 520, 275, 390, 610, 450, 480, 330, 700, 515]))
-print(tentukan_tugas(["lulus", "gagal", "lulus"]))</code></pre>`,
-    ['Mulai dari keputusan bisnis, target, data yang tersedia, dan ukuran keberhasilan.', 'Jenis target menentukan jenis tugas: kategori, angka, atau tanpa target.', 'Rumuskan masalah sebelum memilih algoritma.'],
-    '<p>Tulis <code>tentukan_tugas(target)</code>: <code>"regresi"</code> bila semua target angka dan jumlah nilai unik lebih dari 10; selain itu <code>"klasifikasi"</code>.</p>',
-    'def tentukan_tugas(target):\n    return None\n\nprint(tentukan_tugas([1, 0, 1]))\n',
-    'def tentukan_tugas(target):\n    if all(isinstance(t, (int, float)) for t in target) and len(set(target)) > 10:\n        return "regresi"\n    return "klasifikasi"\n\nprint(tentukan_tugas([1, 0, 1]))\n',
-    'assert tentukan_tugas([1, 0, 1, 1]) == "klasifikasi"\nassert tentukan_tugas(list(range(30))) == "regresi"\nassert tentukan_tugas(["a", "b"]) == "klasifikasi"'),
+  'k4-m2-b2': A({
+    judul: 'Mengumpulkan dan Memahami Sumber Data',
+    tujuan: 'Kamu bisa mengidentifikasi sumber data, menggabungkannya, dan memeriksa apakah data cukup untuk pemodelan.',
+    isi: `<h3>Sumber data</h3>
+<ul><li>Basis data internal (transaksi, CRM, log aplikasi) lewat SQL.</li><li>Berkas CSV/Excel, API, data publik (BPS, Kaggle).</li><li>Pelabelan manual bila label belum ada.</li></ul>
+<h3>Periksa kecukupan</h3>
+<ul><li><b>Jumlah</b>: aturan kasar minimal puluhan contoh per fitur dan ratusan contoh per kelas.</li>
+<li><b>Keterwakilan</b>: periode, wilayah, dan segmen mencakup kondisi saat model dipakai.</li>
+<li><b>Waktu</b>: fitur harus diambil dari sebelum target terjadi, agar tidak bocor.</li></ul>
+<pre class="run"><code>import pandas as pd
+pelanggan = pd.DataFrame({"id": [1, 2, 3, 4], "umur": [25, 41, 33, 52]})
+transaksi = pd.DataFrame({"id": [1, 1, 2, 3, 3, 3], "nilai": [50, 70, 120, 30, 40, 20]})
+fitur = transaksi.groupby("id")["nilai"].agg(total="sum", frekuensi="count").reset_index()
+data = pelanggan.merge(fitur, on="id", how="left").fillna({"total": 0, "frekuensi": 0})
+print(data)</code></pre>
+<p>Pelanggan 4 belum pernah bertransaksi; <code>how="left"</code> mempertahankannya dan nilainya diisi 0 alih-alih hilang dari data.</p>`,
+    ringkasan: ['Data berasal dari basis data internal, berkas, API, atau data publik.', 'Periksa jumlah, keterwakilan, dan urutan waktu fitur terhadap target.', 'Gabungkan tabel dengan merge dan agregasi per entitas.'],
+    tugas: '<p>Tulis fungsi <code>gabung_fitur(pelanggan, transaksi)</code> yang mengembalikan DataFrame pelanggan dengan kolom <code>total</code> (jumlah nilai transaksi, 0 bila tidak ada) memakai merge left.</p>',
+    starter: 'import pandas as pd\n\ndef gabung_fitur(pelanggan, transaksi):\n    return pelanggan\n',
+    solution: 'import pandas as pd\n\ndef gabung_fitur(pelanggan, transaksi):\n    total = transaksi.groupby("id")["nilai"].sum().rename("total").reset_index()\n    hasil = pelanggan.merge(total, on="id", how="left")\n    hasil["total"] = hasil["total"].fillna(0)\n    return hasil\n',
+    test: 'import pandas as pd\np = pd.DataFrame({"id": [1, 2, 3]})\nt = pd.DataFrame({"id": [1, 1, 2], "nilai": [5, 7, 3]})\nassert gabung_fitur(p, t)["total"].tolist() == [12, 3, 0]',
+  }),
 
-  'k4-m2-b2': ART(
-    'Kamu memahami sumber dan cara mengumpulkan data untuk ML, serta menggabungkan beberapa sumber.',
-    `<h3>Sumber data</h3>
-<p>Data bisa berasal dari basis data internal, berkas CSV, API, log aplikasi, survei, atau dataset publik (data.go.id, Kaggle). Pertimbangkan: apakah data mewakili situasi nyata, cukup banyak, cukup baru, dan legal dipakai?</p>
-<p>Sering kita harus menggabungkan beberapa sumber memakai kolom kunci seperti id pelanggan.</p>
-<pre class="run"><code>a = [{"id": 1, "umur": 25}, {"id": 2, "umur": 31}]
-b = [{"id": 2, "kota": "Bandung"}, {"id": 1, "kota": "Jakarta"}]
-b_idx = {r["id"]: r for r in b}
-print([{**r, **b_idx[r["id"]]} for r in a])</code></pre>`,
-    ['Data bisa berasal dari basis data, berkas, API, log, survei, atau dataset publik.', 'Nilai sumber: mewakili kasus nyata, cukup banyak, baru, dan legal.', 'Penggabungan sumber memakai kolom kunci.'],
-    '<p>Tulis <code>gabung(a, b)</code> yang menggabungkan dua list dictionary berdasarkan kunci <code>"id"</code> (hanya id yang ada di <code>a</code>); kolom dari <code>b</code> ditambahkan ke baris <code>a</code>. Bila id tidak ada di <code>b</code>, baris <code>a</code> dibiarkan.</p>',
-    'def gabung(a, b):\n    return a\n\nprint(gabung([{"id": 1}], [{"id": 1, "x": 5}]))\n',
-    'def gabung(a, b):\n    idx = {r["id"]: r for r in b}\n    return [{**r, **idx.get(r["id"], {})} for r in a]\n\nprint(gabung([{"id": 1}], [{"id": 1, "x": 5}]))\n',
-    'assert gabung([{"id": 1, "u": 2}, {"id": 3, "u": 9}], [{"id": 1, "k": "B"}]) == [{"id": 1, "u": 2, "k": "B"}, {"id": 3, "u": 9}]\nassert gabung([], [{"id": 1}]) == []'),
+  'k4-m2-b3': A({
+    judul: 'Exploratory Data Analysis untuk Machine Learning',
+    tujuan: 'Kamu bisa menjalankan EDA yang relevan untuk ML: sebaran target, tipe fitur, nilai kosong, dan korelasi dengan target.',
+    isi: `<h3>Pertanyaan EDA sebelum memodelkan</h3>
+<ul><li>Bagaimana sebaran target? Klasifikasi: seimbang atau tidak. Regresi: miring atau ada nilai ekstrem.</li>
+<li>Fitur mana numerik, mana kategori? Berapa nilai unik kategori?</li>
+<li>Berapa persen nilai kosong per kolom?</li>
+<li>Fitur mana yang paling berkorelasi dengan target? Ada fitur yang hampir identik satu sama lain?</li></ul>
+<pre class="run"><code>from sklearn.datasets import load_breast_cancer
+df = load_breast_cancer(as_frame=True).frame
+print("ukuran:", df.shape)
+print("proporsi target:", df["target"].value_counts(normalize=True).round(3).to_dict())
+print("kolom kosong:", int(df.isna().sum().sum()))
+kor = df.corr()["target"].drop("target").abs().sort_values(ascending=False)
+print(kor.head(5).round(3))</code></pre>`,
+    ringkasan: ['EDA untuk ML memeriksa target, tipe fitur, nilai kosong, dan korelasi.', 'Ketidakseimbangan target memengaruhi metrik dan pembagian data.', 'Korelasi dengan target memberi petunjuk awal fitur penting.'],
+    tugas: '<p>Tulis fungsi <code>fitur_terkuat(df, target, n)</code> yang mengembalikan list n nama fitur dengan korelasi absolut terbesar terhadap target.</p>',
+    starter: 'def fitur_terkuat(df, target, n):\n    return []\n',
+    solution: 'def fitur_terkuat(df, target, n):\n    kor = df.corr()[target].drop(target).abs().sort_values(ascending=False)\n    return list(kor.index[:n])\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"a": [1, 2, 3, 4], "b": [4, 1, 3, 2], "c": [8, 6, 4, 2], "y": [1, 2, 3, 4]})\nassert set(fitur_terkuat(df, "y", 2)) == {"a", "c"}',
+  }),
 
-  'k4-m2-b3': ART(
-    'Kamu bisa memahami data awal lewat ringkasan statistik tiap kolom.',
-    `<h3>Kenali data sebelum memodelkannya</h3>
-<p>Langkah pertama setelah data terkumpul: lihat bentuknya, tipe kolom, nilai kosong, dan ringkasan statistik (min, maks, rata-rata, median). Ringkasan ini sering langsung membocorkan masalah: umur 250 tahun, harga negatif, atau kolom yang hampir kosong.</p>
+  'k4-m2-b4': A({
+    judul: 'Menangani Nilai Kosong: Menghapus atau Mengisi',
+    tujuan: 'Kamu bisa memilih antara menghapus dan mengisi nilai kosong, serta memakai SimpleImputer dengan benar.',
+    isi: `<h3>Pilihan</h3>
+<table><thead><tr><th>Cara</th><th>Kapan</th></tr></thead><tbody>
+<tr><td>Hapus baris (<code>dropna</code>)</td><td>sedikit baris kosong dan acak</td></tr>
+<tr><td>Hapus kolom</td><td>kolom kosong sebagian besar dan tidak penting</td></tr>
+<tr><td>Isi median/mean</td><td>numerik; median lebih tahan pencilan</td></tr>
+<tr><td>Isi modus atau "Tidak diketahui"</td><td>kategori</td></tr>
+<tr><td>Imputasi model (KNN, iteratif)</td><td>pola kosong berhubungan dengan fitur lain</td></tr></tbody></table>
+<p>Aturan penting: statistik pengisi (misalnya median) <b>dihitung dari data latih saja</b>, lalu diterapkan ke data uji. <code>SimpleImputer</code> melakukannya lewat <code>fit</code> di data latih dan <code>transform</code> di keduanya.</p>
 <pre class="run"><code>import numpy as np
-umur = [22, 25, 31, 29, 250]
-print(min(umur), max(umur), np.mean(umur), np.median(umur))</code></pre>
-<p>Rata-rata 71,4 dan median 29 berjauhan: tanda adanya pencilan.</p>`,
-    ['Lihat bentuk, tipe, nilai kosong, dan ringkasan statistik tiap kolom.', 'Rata-rata dan median yang berjauhan menandakan pencilan.', 'Ringkasan membantu menemukan nilai mustahil lebih awal.'],
-    '<p>Tulis <code>ringkas(nilai)</code> yang mengembalikan tuple <code>(min, maks, rata, median)</code> dengan rata dibulatkan 1 desimal.</p>',
-    'import numpy as np\n\ndef ringkas(nilai):\n    return None\n\nprint(ringkas([1, 2, 3]))\n',
-    'import numpy as np\n\ndef ringkas(nilai):\n    return (min(nilai), max(nilai), round(float(np.mean(nilai)), 1), float(np.median(nilai)))\n\nprint(ringkas([1, 2, 3]))\n',
-    'assert ringkas([22, 25, 31, 29, 250]) == (22, 250, 71.4, 29.0)\nassert ringkas([5]) == (5, 5, 5.0, 5.0)'),
+from sklearn.impute import SimpleImputer
+X_latih = np.array([[25, 5.0], [np.nan, 7.0], [40, np.nan], [35, 6.0]])
+X_uji = np.array([[np.nan, np.nan]])
+imp = SimpleImputer(strategy="median").fit(X_latih)
+print("median latih:", imp.statistics_)
+print(imp.transform(X_latih))
+print(imp.transform(X_uji))</code></pre>`,
+    ringkasan: ['Hapus bila kosongnya sedikit, isi bila ingin mempertahankan data.', 'Median untuk numerik, modus atau label khusus untuk kategori.', 'Statistik pengisi dihitung dari data latih saja.'],
+    tugas: '<p>Tulis fungsi <code>isi_median(latih, uji)</code> yang memakai <code>SimpleImputer(strategy="median")</code> di-fit pada array latih dan mengembalikan hasil transform array uji sebagai list of list.</p>',
+    starter: 'import numpy as np\nfrom sklearn.impute import SimpleImputer\n\ndef isi_median(latih, uji):\n    return uji\n',
+    solution: 'import numpy as np\nfrom sklearn.impute import SimpleImputer\n\ndef isi_median(latih, uji):\n    imp = SimpleImputer(strategy="median").fit(np.array(latih, dtype=float))\n    return imp.transform(np.array(uji, dtype=float)).tolist()\n',
+    test: 'import numpy as np\nassert isi_median([[1, 10], [3, 30], [np.nan, 20]], [[np.nan, np.nan]]) == [[2.0, 20.0]]',
+  }),
 
-  'k4-m2-b4': ART(
-    'Kamu bisa membersihkan data dasar: membuang duplikat, menyeragamkan teks, dan mengonversi tipe.',
-    `<h3>Pembersihan</h3>
-<p>Masalah umum: baris ganda, penulisan tidak konsisten ("Jakarta" vs "jakarta "), angka tersimpan sebagai teks, dan format tanggal berbeda. Pembersihan harus dicatat agar bisa diulang pada data baru.</p>
-<pre class="run"><code>mentah = [("Ani", " 25 "), ("ani", "25"), ("Budi", "31")]
-bersih = {(n.strip().title(), int(u)) for n, u in mentah}
-print(sorted(bersih))</code></pre>`,
-    ['Bersihkan duplikat, ketidakkonsistenan teks, dan tipe data yang salah.', 'Urutan penting: seragamkan teks dulu agar duplikat terdeteksi.', 'Catat langkah pembersihan agar bisa diulang pada data baru.'],
-    '<p>Tulis <code>bersihkan(baris)</code> yang menerima list pasangan <code>(nama, umur_teks)</code>, menyeragamkan nama (<code>strip().title()</code>), mengubah umur menjadi <code>int</code>, membuang duplikat, dan mengembalikan list terurut.</p>',
-    'def bersihkan(baris):\n    return []\n\nprint(bersihkan([("ani", "25")]))\n',
-    'def bersihkan(baris):\n    return sorted({(n.strip().title(), int(u)) for n, u in baris})\n\nprint(bersihkan([("ani", "25")]))\n',
-    'assert bersihkan([("Ani", " 25 "), ("ani", "25"), ("Budi", "31")]) == [("Ani", 25), ("Budi", 31)]\nassert bersihkan([]) == []'),
+  'k4-m2-b5': A({
+    judul: 'Membersihkan Data: Duplikat, Tipe, dan Nilai Tidak Konsisten',
+    tujuan: 'Kamu bisa membersihkan duplikat, memperbaiki tipe data, dan menyeragamkan nilai kategori sebelum pemodelan.',
+    isi: `<h3>Masalah umum</h3>
+<ul><li><b>Duplikat</b> membuat model melihat contoh yang sama berkali-kali dan bisa bocor ke data uji.</li>
+<li><b>Tipe salah</b>: angka tersimpan sebagai teks ("1.250"), tanggal sebagai teks.</li>
+<li><b>Kategori tidak seragam</b>: "Jakarta", "jakarta ", "DKI Jakarta".</li>
+<li><b>Nilai mustahil</b>: umur 230, harga negatif.</li></ul>
+<pre class="run"><code>import pandas as pd
+df = pd.DataFrame({
+    "kota": ["Jakarta", "jakarta ", "Bandung", "DKI Jakarta", "Bandung"],
+    "pendapatan": ["5.000.000", "5.000.000", "7.500.000", "6.200.000", "7.500.000"],
+    "umur": [30, 30, 230, 41, 28],
+})
+d = df.copy()
+d["kota"] = d["kota"].str.strip().str.title().replace({"Dki Jakarta": "Jakarta"})
+d["pendapatan"] = d["pendapatan"].str.replace(".", "", regex=False).astype(int)
+d = d[d["umur"].between(17, 100)].drop_duplicates()
+print(d)
+print(d.dtypes)</code></pre>`,
+    ringkasan: ['Hapus duplikat agar tidak bocor ke data uji.', 'Perbaiki tipe data angka dan tanggal yang tersimpan sebagai teks.', 'Seragamkan kategori dan buang nilai mustahil.'],
+    tugas: '<p>Tulis fungsi <code>bersihkan(df)</code> untuk kolom <code>kota</code> (strip dan title) dan <code>pendapatan</code> (teks dengan titik ribuan menjadi int), lalu hapus duplikat dan reset index.</p>',
+    starter: 'import pandas as pd\n\ndef bersihkan(df):\n    return df\n',
+    solution: 'import pandas as pd\n\ndef bersihkan(df):\n    d = df.copy()\n    d["kota"] = d["kota"].str.strip().str.title()\n    d["pendapatan"] = d["pendapatan"].str.replace(".", "", regex=False).astype(int)\n    return d.drop_duplicates().reset_index(drop=True)\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"kota": ["jakarta ", "Jakarta"], "pendapatan": ["5.000.000", "5.000.000"]})\nh = bersihkan(df)\nassert len(h) == 1 and h.loc[0, "kota"] == "Jakarta" and h.loc[0, "pendapatan"] == 5000000',
+  }),
 
-  'k4-m2-b5': ART(
-    'Kamu bisa menangani nilai kosong (missing values) dengan membuang atau mengisinya.',
-    `<h3>Dua pilihan utama</h3>
-<ul><li><b>Membuang</b> baris atau kolom (bila nilai kosong sedikit atau kolomnya hampir kosong).</li><li><b>Mengisi (imputasi)</b> dengan median, rata-rata, modus, atau nilai khusus.</li></ul>
-<p>Median lebih aman daripada rata-rata bila ada pencilan. Hitung nilai pengisi dari <b>data latih saja</b>, lalu terapkan ke data uji agar tidak bocor.</p>
+  'k4-m2-b6': A({
+    judul: 'Mendeteksi dan Menangani Outlier dengan Aturan IQR',
+    tujuan: 'Kamu bisa mendeteksi outlier dengan IQR dan memilih penanganan yang tepat: biarkan, potong, atau hapus.',
+    isi: `<h3>Aturan IQR</h3>
+<p>IQR = Q3 - Q1. Nilai di bawah <code>Q1 - 1.5 × IQR</code> atau di atas <code>Q3 + 1.5 × IQR</code> dianggap outlier.</p>
+<h3>Penanganan</h3>
+<ul><li><b>Periksa dulu</b>: salah input (umur 230) atau nilai sah yang jarang (pelanggan kaya)?</li>
+<li>Salah input: perbaiki atau hapus.</li>
+<li>Nilai sah: biarkan, <b>potong</b> (clip/winsorize) ke batas, atau transformasi log.</li>
+<li>Model berbasis pohon relatif tahan outlier; regresi linear dan KNN tidak.</li></ul>
 <pre class="run"><code>import numpy as np
-x = [10, None, 30, 20, None]
-med = np.median([v for v in x if v is not None])
-print([med if v is None else v for v in x])</code></pre>`,
-    ['Nilai kosong bisa dibuang atau diisi (imputasi).', 'Median lebih tahan terhadap pencilan daripada rata-rata.', 'Hitung nilai pengisi dari data latih saja agar tidak terjadi kebocoran.'],
-    '<p>Tulis <code>isi_median(x)</code> yang mengganti <code>None</code> di list <code>x</code> dengan median nilai yang ada (float) dan mengembalikan list baru.</p>',
-    'def isi_median(x):\n    return x\n\nprint(isi_median([1, None, 3]))\n',
-    'import numpy as np\n\ndef isi_median(x):\n    med = float(np.median([v for v in x if v is not None]))\n    return [med if v is None else v for v in x]\n\nprint(isi_median([1, None, 3]))\n',
-    'assert isi_median([10, None, 30, 20, None]) == [10, 20.0, 30, 20, 20.0]\nassert isi_median([1, 2]) == [1, 2]'),
-
-  'k4-m2-b6': ART(
-    'Kamu bisa mendeteksi pencilan dengan aturan IQR.',
-    `<h3>Aturan IQR</h3>
-<p>Hitung kuartil 1 (Q1) dan kuartil 3 (Q3), lalu IQR = Q3 - Q1. Nilai di bawah <code>Q1 - 1.5 x IQR</code> atau di atas <code>Q3 + 1.5 x IQR</code> dianggap pencilan. Pencilan belum tentu salah; periksa dulu sebelum dibuang.</p>
-<pre class="run"><code>import numpy as np
-x = np.array([10, 12, 11, 13, 12, 95])
-q1, q3 = np.percentile(x, [25, 75])
+gaji = np.array([5, 6, 6, 7, 7, 8, 9, 10, 45])
+q1, q3 = np.percentile(gaji, [25, 75])
 iqr = q3 - q1
-print(x[(x &lt; q1 - 1.5 * iqr) | (x &gt; q3 + 1.5 * iqr)])</code></pre>`,
-    ['IQR = Q3 - Q1, dan pencilan berada di luar Q1 - 1.5 IQR sampai Q3 + 1.5 IQR.', 'Pencilan belum tentu salah, jadi periksa dulu sebelum membuang.', 'Pencilan memengaruhi rata-rata dan banyak model.'],
-    '<p>Tulis <code>pencilan_iqr(x)</code> yang mengembalikan list nilai pencilan menurut aturan IQR (percentile NumPy bawaan) sesuai urutan asli.</p>',
-    'def pencilan_iqr(x):\n    return []\n\nprint(pencilan_iqr([10, 12, 11, 13, 12, 95]))\n',
-    'import numpy as np\n\ndef pencilan_iqr(x):\n    q1, q3 = np.percentile(x, [25, 75])\n    iqr = q3 - q1\n    return [v for v in x if v < q1 - 1.5 * iqr or v > q3 + 1.5 * iqr]\n\nprint(pencilan_iqr([10, 12, 11, 13, 12, 95]))\n',
-    'assert pencilan_iqr([10, 12, 11, 13, 12, 95]) == [95]\nassert pencilan_iqr([1, 2, 3, 4, 5]) == []\nassert pencilan_iqr([1, 50, 2, 3, 2, 3, -40]) == [50, -40]'),
+bawah, atas = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+print("batas:", bawah, atas, "outlier:", gaji[(gaji < bawah) | (gaji > atas)])
+print("dipotong:", np.clip(gaji, bawah, atas))</code></pre>`,
+    ringkasan: ['Outlier IQR: di luar Q1 - 1.5 IQR atau Q3 + 1.5 IQR.', 'Bedakan salah input dan nilai sah yang jarang.', 'Penanganan: perbaiki, hapus, potong, atau transformasi log.'],
+    tugas: '<p>Tulis fungsi <code>outlier_iqr(data)</code> yang mengembalikan list nilai outlier menurut aturan IQR memakai <code>np.percentile</code>.</p>',
+    starter: 'import numpy as np\n\ndef outlier_iqr(data):\n    return []\n',
+    solution: 'import numpy as np\n\ndef outlier_iqr(data):\n    a = np.array(data)\n    q1, q3 = np.percentile(a, [25, 75])\n    iqr = q3 - q1\n    return [x for x in data if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]\n',
+    test: 'assert outlier_iqr([5, 6, 6, 7, 7, 8, 9, 10, 45]) == [45]\nassert outlier_iqr([1, 2, 3, 4]) == []',
+  }),
 
-  'k4-m2-b7': ART(
-    'Kamu bisa mengubah fitur kategorikal menjadi angka dengan one-hot encoding.',
-    `<h3>Model butuh angka</h3>
-<p>Kebanyakan algoritma tidak bisa memakai teks seperti "Bandung". <b>One-hot encoding</b> membuat satu kolom biner per kategori. Untuk kategori berurutan (kecil, sedang, besar) gunakan <b>ordinal encoding</b>. Jangan memberi angka 1, 2, 3 pada kategori tak berurutan, karena model akan mengira ada urutannya.</p>
-<pre class="run"><code>kota = ["Bandung", "Jakarta", "Bandung", "Medan"]
-kategori = sorted(set(kota))
-print(kategori)
-print([[1 if k == c else 0 for c in kategori] for k in kota])</code></pre>`,
-    ['One-hot membuat satu kolom biner untuk tiap kategori.', 'Ordinal encoding untuk kategori berurutan.', 'Jangan memberi angka berurutan pada kategori yang tidak berurutan.'],
-    '<p>Tulis <code>one_hot(nilai, kategori)</code> yang mengembalikan list vektor 0/1 untuk tiap elemen <code>nilai</code>, kolom mengikuti urutan <code>kategori</code>.</p>',
-    'def one_hot(nilai, kategori):\n    return []\n\nprint(one_hot(["a"], ["a", "b"]))\n',
-    'def one_hot(nilai, kategori):\n    return [[1 if v == c else 0 for c in kategori] for v in nilai]\n\nprint(one_hot(["a"], ["a", "b"]))\n',
-    'assert one_hot(["b", "a", "b"], ["a", "b"]) == [[0, 1], [1, 0], [0, 1]]\nassert one_hot([], ["x"]) == []'),
+  'k4-m2-b7': A({
+    judul: 'Mengubah Kategori Menjadi Angka: One-Hot dan Ordinal Encoding',
+    tujuan: 'Kamu bisa memilih one-hot atau ordinal encoding sesuai jenis kategori dan memakainya dengan scikit-learn.',
+    isi: `<h3>Model butuh angka</h3>
+<table><thead><tr><th>Encoding</th><th>Untuk</th><th>Contoh</th></tr></thead><tbody>
+<tr><td><b>One-hot</b></td><td>kategori tanpa urutan (nominal)</td><td>kota → kolom kota_Bandung, kota_Jakarta, ...</td></tr>
+<tr><td><b>Ordinal</b></td><td>kategori berurutan</td><td>pendidikan SMA &lt; S1 &lt; S2 → 0, 1, 2</td></tr></tbody></table>
+<p>Memberi angka 0, 1, 2 pada kota adalah kesalahan: model mengira Surabaya "lebih besar" dari Bandung. Gunakan <code>OneHotEncoder(handle_unknown="ignore")</code> agar kategori baru di data uji tidak membuat error.</p>
+<pre class="run"><code>import pandas as pd
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+df = pd.DataFrame({"kota": ["Bandung", "Jakarta", "Surabaya"], "pendidikan": ["SMA", "S2", "S1"]})
+oh = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(df[["kota"]])
+print(oh.get_feature_names_out(), oh.transform(pd.DataFrame({"kota": ["Jakarta", "Medan"]})))
+ordi = OrdinalEncoder(categories=[["SMA", "S1", "S2"]]).fit(df[["pendidikan"]])
+print(ordi.transform(df[["pendidikan"]]).ravel())
+print(pd.get_dummies(df["kota"], prefix="kota").astype(int))</code></pre>`,
+    ringkasan: ['One-hot untuk kategori tanpa urutan, ordinal untuk kategori berurutan.', 'Jangan memberi angka berurutan pada kategori nominal.', 'handle_unknown="ignore" mengamankan kategori baru di data uji.'],
+    tugas: '<p>Tulis fungsi <code>kode_pendidikan(nilai)</code> yang memakai <code>OrdinalEncoder</code> dengan urutan <code>["SMA", "D3", "S1", "S2"]</code> dan mengembalikan list kode int untuk list <code>nilai</code>.</p>',
+    starter: 'from sklearn.preprocessing import OrdinalEncoder\n\ndef kode_pendidikan(nilai):\n    return []\n',
+    solution: 'from sklearn.preprocessing import OrdinalEncoder\n\ndef kode_pendidikan(nilai):\n    enc = OrdinalEncoder(categories=[["SMA", "D3", "S1", "S2"]])\n    return [int(v) for v in enc.fit_transform([[x] for x in nilai]).ravel()]\n',
+    test: 'assert kode_pendidikan(["S1", "SMA", "S2", "D3"]) == [2, 0, 3, 1]',
+  }),
 
-  'k4-m2-b8': ART(
-    'Kamu memahami mengapa fitur perlu diskalakan dan bisa melakukan standarisasi dan min-max scaling.',
-    `<h3>Skala fitur</h3>
-<p>Fitur bersatuan berbeda (usia 0-100, gaji jutaan) membuat algoritma berbasis jarak (k-NN, SVM, clustering) didominasi fitur berskala besar. Dua cara umum: <b>standarisasi</b> (z-score: rata-rata 0, simpangan baku 1) dan <b>min-max</b> (0 sampai 1). Hitung parameter skala dari data latih saja.</p>
-<pre class="run"><code>import numpy as np
-x = np.array([2.0, 4.0, 6.0])
-print((x - x.mean()) / x.std())
-print((x - x.min()) / (x.max() - x.min()))</code></pre>`,
-    ['Fitur berskala berbeda mengganggu algoritma berbasis jarak.', 'Standarisasi: (x - rata) / simpangan baku; min-max: (x - min) / (maks - min).', 'Hitung parameter skala dari data latih saja.'],
-    '<p>Tulis <code>standarisasi(x)</code> yang mengembalikan list z-score (simpangan baku populasi), dibulatkan 3 desimal.</p>',
-    'import numpy as np\n\ndef standarisasi(x):\n    return []\n\nprint(standarisasi([2, 4, 6]))\n',
-    'import numpy as np\n\ndef standarisasi(x):\n    a = np.array(x, dtype=float)\n    return [round(float(v), 3) for v in (a - a.mean()) / a.std()]\n\nprint(standarisasi([2, 4, 6]))\n',
-    'assert standarisasi([2, 4, 6]) == [-1.225, 0.0, 1.225]\nassert standarisasi([1, 3]) == [-1.0, 1.0]'),
-
-  'k4-m2-b9': ART(
-    'Kamu bisa memilih fitur yang relevan lewat korelasi dengan target.',
-    `<h3>Tidak semua fitur berguna</h3>
-<p>Fitur tak relevan menambah derau dan memperlambat model. Pendekatan sederhana: hitung korelasi tiap fitur dengan target, simpan yang kuat. Waspadai fitur yang berkorelasi tinggi satu sama lain (redundan).</p>
-<pre class="run"><code>import numpy as np
-luas = [30, 45, 60, 80]
-harga = [300, 420, 590, 810]
-print(round(np.corrcoef(luas, harga)[0, 1], 3))</code></pre>`,
-    ['Fitur tak relevan menambah derau dan memperlambat model.', 'Korelasi dengan target adalah ukuran seleksi sederhana.', 'Waspadai fitur yang saling berkorelasi tinggi.'],
-    '<p>Tulis <code>fitur_terpilih(fitur, target, batas)</code>: <code>fitur</code> dictionary nama ke list nilai. Kembalikan list nama (terurut abjad) yang nilai mutlak korelasinya dengan <code>target</code> minimal <code>batas</code>.</p>',
-    'import numpy as np\n\ndef fitur_terpilih(fitur, target, batas):\n    return []\n\nprint(fitur_terpilih({"a": [1, 2, 3]}, [2, 4, 6], 0.5))\n',
-    'import numpy as np\n\ndef fitur_terpilih(fitur, target, batas):\n    return sorted(k for k, v in fitur.items() if abs(np.corrcoef(v, target)[0, 1]) >= batas)\n\nprint(fitur_terpilih({"a": [1, 2, 3]}, [2, 4, 6], 0.5))\n',
-    'f = {"luas": [30, 45, 60, 80], "acak": [5, 1, 4, 2], "kamar": [1, 2, 2, 3]}\nassert fitur_terpilih(f, [300, 420, 590, 810], 0.9) == ["kamar", "luas"]\nassert fitur_terpilih(f, [300, 420, 590, 810], 0.99) == ["luas"]'),
-
-  'k4-m2-b10': ART(
-    'Kamu bisa membagi data dengan stratifikasi agar proporsi kelas terjaga di data latih dan uji.',
-    `<h3>Stratified split</h3>
-<p>Pada data tidak seimbang, pembagian acak biasa bisa membuat data uji nyaris tanpa kelas minoritas. Parameter <code>stratify=y</code> menjaga proporsi kelas sama di kedua bagian. Gunakan <code>random_state</code> agar hasil bisa diulang.</p>
-<pre class="run"><code>from collections import Counter
+  'k4-m2-b8': A({
+    judul: 'Menyamakan Skala Fitur: StandardScaler dan MinMaxScaler',
+    tujuan: 'Kamu memahami kapan scaling dibutuhkan dan bisa memakai StandardScaler serta MinMaxScaler tanpa kebocoran data.',
+    isi: `<h3>Kenapa skala penting</h3>
+<p>Fitur pendapatan (jutaan) dan umur (puluhan) berbeda skala. Model berbasis jarak (KNN, K-Means, SVM) dan berbasis gradien (regresi logistik, jaringan saraf) akan didominasi fitur berskala besar. Model pohon tidak terpengaruh.</p>
+<table><thead><tr><th>Scaler</th><th>Rumus</th><th>Hasil</th></tr></thead><tbody>
+<tr><td>StandardScaler</td><td>(x - mean) / std</td><td>rata-rata 0, std 1</td></tr>
+<tr><td>MinMaxScaler</td><td>(x - min) / (max - min)</td><td>rentang 0 sampai 1</td></tr>
+<tr><td>RobustScaler</td><td>(x - median) / IQR</td><td>tahan outlier</td></tr></tbody></table>
+<p>Fit scaler <b>hanya di data latih</b>, lalu transform data latih dan uji.</p>
+<pre class="run"><code>from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
-
-y = [0] * 90 + [1] * 10
-X = list(range(100))
-_, _, y_latih, y_uji = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)
-print(Counter(y_latih), Counter(y_uji))</code></pre>`,
-    ['Stratifikasi menjaga proporsi kelas pada data latih dan uji.', 'Penting untuk data tidak seimbang.', 'Pakai random_state agar pembagian bisa diulang.'],
-    '<p>Tulis <code>hitung_uji(y, rasio, seed)</code> yang membagi indeks dengan <code>train_test_split(..., stratify=y)</code> dan mengembalikan dictionary jumlah tiap kelas pada data <b>uji</b>.</p>',
-    'from collections import Counter\nfrom sklearn.model_selection import train_test_split\n\ndef hitung_uji(y, rasio, seed):\n    return {}\n\nprint(hitung_uji([0] * 8 + [1] * 2, 0.5, 0))\n',
-    'from collections import Counter\nfrom sklearn.model_selection import train_test_split\n\ndef hitung_uji(y, rasio, seed):\n    _, _, _, y_uji = train_test_split(list(range(len(y))), y, test_size=rasio, random_state=seed, stratify=y)\n    return dict(Counter(y_uji))\n\nprint(hitung_uji([0] * 8 + [1] * 2, 0.5, 0))\n',
-    'assert hitung_uji([0] * 80 + [1] * 20, 0.25, 1) == {0: 20, 1: 5}\nassert hitung_uji([0] * 8 + [1] * 2, 0.5, 0) == {0: 4, 1: 1}'),
-
-  'k4-m2-b11': ART(
-    'Kamu memahami cross-validation dan bisa membuat pembagian k-fold sendiri.',
-    `<h3>Satu pembagian saja belum cukup andal</h3>
-<p>Skor pada satu data uji bisa kebetulan bagus atau jelek. <b>K-fold cross-validation</b> membagi data menjadi k bagian; tiap bagian bergiliran menjadi data uji sementara sisanya untuk latihan. Skor akhirnya adalah rata-rata dari k percobaan, sehingga lebih stabil.</p>
-<pre class="run"><code>n, k = 10, 5
-indeks = list(range(n))
-ukuran = n // k
-for f in range(k):
-    uji = indeks[f * ukuran:(f + 1) * ukuran]
-    print("fold", f, "uji:", uji)</code></pre>`,
-    ['K-fold bergiliran memakai tiap bagian sebagai data uji.', 'Skor rata-rata k percobaan lebih stabil daripada satu pembagian.', 'cross_val_score menjalankannya otomatis di scikit-learn.'],
-    '<p>Tulis <code>kfold(n, k)</code> yang mengembalikan list <code>k</code> list indeks uji (berurutan). Bila <code>n</code> tidak habis dibagi <code>k</code>, <code>n % k</code> fold pertama berukuran satu lebih besar.</p>',
-    'def kfold(n, k):\n    return []\n\nprint(kfold(10, 5))\n',
-    'def kfold(n, k):\n    dasar, sisa = divmod(n, k)\n    hasil, mulai = [], 0\n    for i in range(k):\n        ukuran = dasar + (1 if i < sisa else 0)\n        hasil.append(list(range(mulai, mulai + ukuran)))\n        mulai += ukuran\n    return hasil\n\nprint(kfold(10, 5))\n',
-    'assert kfold(10, 5) == [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]\nassert kfold(7, 3) == [[0, 1, 2], [3, 4], [5, 6]]\nassert sum(len(f) for f in kfold(11, 4)) == 11'),
-
-  'k4-m2-b12': ART(
-    'Kamu bisa memilih keluarga model berdasarkan ukuran data, kebutuhan interpretasi, dan jenis fitur.',
-    `<h3>Tidak ada model terbaik untuk semua</h3>
-<ul><li>Data kecil dan butuh penjelasan: regresi linear/logistik, pohon keputusan.</li><li>Data tabular menengah: random forest, gradient boosting (biasanya kuat).</li><li>Fitur berskala berbeda: butuh scaling untuk k-NN, SVM.</li><li>Gambar, suara, teks besar: deep learning.</li></ul>
-<p>Selalu mulai dari model sederhana sebagai pembanding sebelum mencoba yang rumit.</p>
-<pre class="run"><code>def pilih_model(n_sampel, butuh_interpretasi):
-    if butuh_interpretasi:
-        return "logistic regression / decision tree"
-    return "random forest" if n_sampel &gt;= 1000 else "k-NN / logistic regression"
-print(pilih_model(200, False), "|", pilih_model(5000, False))</code></pre>`,
-    ['Pilih model berdasarkan ukuran data, kebutuhan interpretasi, dan jenis fitur.', 'Data tabular sering cocok dengan random forest atau gradient boosting.', 'Mulai dari model sederhana sebagai pembanding.'],
-    '<p>Lengkapi <code>pilih_model(n_sampel, butuh_interpretasi)</code> seperti aturan di contoh.</p>',
-    'def pilih_model(n_sampel, butuh_interpretasi):\n    return None\n\nprint(pilih_model(200, False))\n',
-    'def pilih_model(n_sampel, butuh_interpretasi):\n    if butuh_interpretasi:\n        return "logistic regression / decision tree"\n    return "random forest" if n_sampel >= 1000 else "k-NN / logistic regression"\n\nprint(pilih_model(200, False))\n',
-    'assert pilih_model(200, False) == "k-NN / logistic regression"\nassert pilih_model(5000, False) == "random forest"\nassert pilih_model(5000, True) == "logistic regression / decision tree"\nassert pilih_model(1000, False) == "random forest"'),
-
-  'k4-m2-b13': ART(
-    'Kamu bisa melatih dan mengevaluasi model pada data latih dan uji dengan benar.',
-    `<h3>Melatih model</h3>
-<p>Latih hanya dengan data latih (<code>fit</code>), lalu nilai dengan data uji (<code>score</code>). Bandingkan skor latih dan uji: selisih besar adalah tanda overfitting (dibahas di Modul 7).</p>
-<pre class="run"><code>from sklearn.datasets import load_iris
-from sklearn.model_selection import train_test_split
-from sklearn.tree import DecisionTreeClassifier
-
-X, y = load_iris(return_X_y=True)
-Xl, Xu, yl, yu = train_test_split(X, y, test_size=0.3, random_state=1)
-m = DecisionTreeClassifier(random_state=1).fit(Xl, yl)
-print(round(m.score(Xl, yl), 3), round(m.score(Xu, yu), 3))</code></pre>`,
-    ['fit hanya dengan data latih, score dengan data uji.', 'Bandingkan skor latih dan uji untuk mendeteksi overfitting.', 'Gunakan random_state agar hasil bisa diulang.'],
-    '<p>Tulis <code>latih_pohon(seed)</code> yang melatih <code>DecisionTreeClassifier(random_state=seed)</code> pada iris (<code>test_size=0.3, random_state=seed</code>) dan mengembalikan <code>(skor_latih, skor_uji)</code> sebagai float.</p>',
-    'from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\ndef latih_pohon(seed):\n    return 0.0, 0.0\n\nprint(latih_pohon(1))\n',
-    'from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\ndef latih_pohon(seed):\n    X, y = load_iris(return_X_y=True)\n    Xl, Xu, yl, yu = train_test_split(X, y, test_size=0.3, random_state=seed)\n    m = DecisionTreeClassifier(random_state=seed).fit(Xl, yl)\n    return float(m.score(Xl, yl)), float(m.score(Xu, yu))\n\nprint(latih_pohon(1))\n',
-    'a, b = latih_pohon(1)\nassert a == 1.0 and 0.85 <= b <= 1.0\nassert latih_pohon(1) == (a, b)'),
-
-  'k4-m2-b14': ART(
-    'Kamu bisa menghitung metrik klasifikasi (akurasi, presisi, recall, F1) dari hasil prediksi.',
-    `<h3>Metrik dari confusion matrix</h3>
-<p>Dari TP, FP, FN, TN: <b>akurasi</b> = (TP+TN)/semua; <b>presisi</b> = TP/(TP+FP); <b>recall</b> = TP/(TP+FN); <b>F1</b> = 2 x presisi x recall / (presisi + recall). Pilih metrik sesuai biaya kesalahan: skrining penyakit mengutamakan recall, filter email penting mengutamakan presisi.</p>
-<pre class="run"><code>aktual   = [1, 1, 0, 0, 1, 0]
-prediksi = [1, 0, 0, 1, 1, 0]
-tp = sum(a == 1 and p == 1 for a, p in zip(aktual, prediksi))
-fp = sum(a == 0 and p == 1 for a, p in zip(aktual, prediksi))
-fn = sum(a == 1 and p == 0 for a, p in zip(aktual, prediksi))
-print(tp, fp, fn)</code></pre>`,
-    ['Akurasi, presisi, recall, dan F1 dihitung dari TP, FP, FN, dan TN.', 'F1 adalah rata-rata harmonik presisi dan recall.', 'Pilih metrik sesuai biaya kesalahan.'],
-    '<p>Tulis <code>metrik(aktual, prediksi)</code> yang mengembalikan dictionary <code>akurasi</code>, <code>presisi</code>, <code>recall</code>, dan <code>f1</code> (dibulatkan 3 desimal). Bila penyebut 0, nilainya 0.0.</p>',
-    'def metrik(aktual, prediksi):\n    return {}\n\nprint(metrik([1, 0], [1, 0]))\n',
-    'def metrik(aktual, prediksi):\n    p = list(zip(aktual, prediksi))\n    tp = sum(a == 1 and q == 1 for a, q in p)\n    fp = sum(a == 0 and q == 1 for a, q in p)\n    fn = sum(a == 1 and q == 0 for a, q in p)\n    pres = tp / (tp + fp) if tp + fp else 0.0\n    rec = tp / (tp + fn) if tp + fn else 0.0\n    f1 = 2 * pres * rec / (pres + rec) if pres + rec else 0.0\n    return {"akurasi": round(sum(a == q for a, q in p) / len(p), 3), "presisi": round(pres, 3), "recall": round(rec, 3), "f1": round(f1, 3)}\n\nprint(metrik([1, 0], [1, 0]))\n',
-    'assert metrik([1, 1, 0, 0, 1, 0], [1, 0, 0, 1, 1, 0]) == {"akurasi": 0.667, "presisi": 0.667, "recall": 0.667, "f1": 0.667}\nassert metrik([0, 0], [0, 0])["presisi"] == 0.0\nassert metrik([1, 1], [1, 1])["f1"] == 1.0'),
-
-  'k4-m2-b15': ART(
-    'Kamu bisa menggabungkan prapemrosesan dan model dalam satu Pipeline untuk mencegah kebocoran data.',
-    `<h3>Pipeline</h3>
-<p>Pipeline merangkai langkah (misalnya scaling lalu model) menjadi satu objek. Saat <code>fit</code>, semua langkah belajar hanya dari data latih; saat <code>predict</code>, data baru otomatis melewati langkah yang sama. Ini mencegah kebocoran data dan membuat kode rapi.</p>
-<pre class="run"><code>from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+X, y = load_wine(return_X_y=True)
+X_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+tanpa = KNeighborsClassifier().fit(X_l, y_l).score(X_u, y_u)
+sc = StandardScaler().fit(X_l)
+dengan = KNeighborsClassifier().fit(sc.transform(X_l), y_l).score(sc.transform(X_u), y_u)
+print("KNN tanpa scaling:", round(tanpa, 3), "| dengan scaling:", round(dengan, 3))</code></pre>`,
+    ringkasan: ['Scaling penting untuk model berbasis jarak dan gradien, tidak untuk pohon.', 'StandardScaler, MinMaxScaler, dan RobustScaler punya kegunaan berbeda.', 'Fit scaler di data latih saja untuk mencegah kebocoran.'],
+    tugas: '<p>Tulis fungsi <code>minmax(latih, uji)</code> yang memakai <code>MinMaxScaler</code> di-fit pada latih (list of list) dan mengembalikan hasil transform uji sebagai list of list dibulatkan 2 desimal.</p>',
+    starter: 'from sklearn.preprocessing import MinMaxScaler\n\ndef minmax(latih, uji):\n    return uji\n',
+    solution: 'from sklearn.preprocessing import MinMaxScaler\n\ndef minmax(latih, uji):\n    sc = MinMaxScaler().fit(latih)\n    return [[round(float(v), 2) for v in baris] for baris in sc.transform(uji)]\n',
+    test: 'assert minmax([[0, 10], [10, 30]], [[5, 20], [20, 10]]) == [[0.5, 0.5], [2.0, 0.0]]',
+  }),
+
+  'k4-m2-b9': A({
+    judul: 'Seleksi Fitur Dasar: Varians, Korelasi, dan SelectKBest',
+    tujuan: 'Kamu bisa membuang fitur yang tidak informatif atau berlebihan dan memilih fitur terbaik secara statistik.',
+    isi: `<h3>Kenapa memilih fitur</h3>
+<p>Fitur yang tidak relevan menambah derau, memperlambat pelatihan, dan meningkatkan risiko overfitting. Cara dasar:</p>
+<ul><li><b>Varians rendah</b>: kolom yang nilainya hampir selalu sama (<code>VarianceThreshold</code>).</li>
+<li><b>Korelasi tinggi antar fitur</b>: dua fitur hampir identik; simpan salah satu.</li>
+<li><b>Uji statistik terhadap target</b>: <code>SelectKBest(f_classif, k)</code> untuk klasifikasi, <code>f_regression</code> untuk regresi.</li>
+<li><b>Berbasis model</b>: importance dari pohon atau koefisien regresi (Modul 3 dan 6).</li></ul>
+<pre class="run"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.feature_selection import SelectKBest, f_classif, VarianceThreshold
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target
+vt = VarianceThreshold(threshold=0.01).fit(X)
+print("fitur bervarians rendah dibuang:", X.shape[1] - vt.get_support().sum())
+skb = SelectKBest(f_classif, k=5).fit(X, y)
+print(list(X.columns[skb.get_support()]))</code></pre>`,
+    ringkasan: ['Fitur tidak relevan menambah derau dan risiko overfitting.', 'Buang fitur bervarians rendah dan fitur yang berkorelasi sangat tinggi.', 'SelectKBest memilih k fitur terbaik dengan uji statistik.'],
+    tugas: '<p>Tulis fungsi <code>pilih_fitur(X, y, k)</code> yang memakai <code>SelectKBest(f_classif, k=k)</code> pada DataFrame X dan mengembalikan list nama kolom terpilih.</p>',
+    starter: 'from sklearn.feature_selection import SelectKBest, f_classif\n\ndef pilih_fitur(X, y, k):\n    return list(X.columns[:k])\n',
+    solution: 'from sklearn.feature_selection import SelectKBest, f_classif\n\ndef pilih_fitur(X, y, k):\n    s = SelectKBest(f_classif, k=k).fit(X, y)\n    return list(X.columns[s.get_support()])\n',
+    test: 'import pandas as pd\nX = pd.DataFrame({"acak": [5, 1, 4, 2, 3, 3], "kuat": [1, 1, 2, 8, 9, 9]})\ny = [0, 0, 0, 1, 1, 1]\nassert pilih_fitur(X, y, 1) == ["kuat"]',
+  }),
+
+  'k4-m2-b10': A({
+    judul: 'Membagi Data: Latih, Validasi, dan Uji',
+    tujuan: 'Kamu bisa membagi data menjadi latih, validasi, dan uji dengan stratifikasi serta memahami fungsi tiap bagian.',
+    isi: `<h3>Tiga bagian</h3>
+<table><thead><tr><th>Bagian</th><th>Dipakai untuk</th><th>Porsi umum</th></tr></thead><tbody>
+<tr><td>Latih</td><td>melatih parameter model</td><td>60-70%</td></tr>
+<tr><td>Validasi</td><td>memilih model dan hyperparameter</td><td>15-20%</td></tr>
+<tr><td>Uji</td><td>penilaian akhir, dipakai sekali di akhir</td><td>15-20%</td></tr></tbody></table>
+<p>Bila data uji dipakai berulang untuk memilih model, skornya ikut "tercemar" dan terlalu optimis. Untuk data deret waktu, bagi berdasarkan waktu (latih masa lalu, uji masa depan), bukan acak.</p>
+<pre class="run"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+X, y = load_breast_cancer(return_X_y=True)
+X_sisa, X_uji, y_sisa, y_uji = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+X_lat, X_val, y_lat, y_val = train_test_split(X_sisa, y_sisa, test_size=0.25, random_state=42, stratify=y_sisa)
+for nama, yy in [("latih", y_lat), ("validasi", y_val), ("uji", y_uji)]:
+    print(f"{nama:8} {len(yy):4} baris, proporsi kelas 1 = {yy.mean():.3f}")</code></pre>`,
+    ringkasan: ['Data latih untuk belajar, validasi untuk memilih, uji untuk penilaian akhir.', 'Data uji dipakai sekali di akhir agar skornya jujur.', 'Data deret waktu dibagi berdasarkan waktu, bukan acak.'],
+    tugas: '<p>Tulis fungsi <code>bagi_tiga(X, y)</code> yang membagi data menjadi 60% latih, 20% validasi, 20% uji (dua kali train_test_split, random_state=0, stratify) dan mengembalikan tuple jumlah baris <code>(latih, validasi, uji)</code>.</p>',
+    starter: 'from sklearn.model_selection import train_test_split\n\ndef bagi_tiga(X, y):\n    return (0, 0, 0)\n',
+    solution: 'from sklearn.model_selection import train_test_split\n\ndef bagi_tiga(X, y):\n    X_s, X_u, y_s, y_u = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)\n    X_l, X_v, y_l, y_v = train_test_split(X_s, y_s, test_size=0.25, random_state=0, stratify=y_s)\n    return (len(X_l), len(X_v), len(X_u))\n',
+    test: 'X = [[i] for i in range(100)]\ny = [i % 2 for i in range(100)]\nassert bagi_tiga(X, y) == (60, 20, 20)',
+  }),
+
+  'k4-m2-b11': A({
+    judul: 'Validasi Silang (K-Fold Cross-Validation)',
+    tujuan: 'Kamu bisa memakai k-fold cross-validation untuk menilai model lebih andal dibanding satu kali pembagian.',
+    isi: `<h3>Kenapa satu pembagian tidak cukup</h3>
+<p>Skor dari satu pembagian latih-uji bergantung pada keberuntungan baris mana yang masuk uji. <b>K-fold</b> membagi data menjadi k bagian; model dilatih k kali, setiap kali satu bagian menjadi validasi. Hasilnya k skor: rata-rata memperkirakan kinerja, simpangan baku menunjukkan kestabilan.</p>
+<ul><li><code>cross_val_score(model, X, y, cv=5)</code>.</li>
+<li>Untuk klasifikasi, cv bilangan bulat otomatis memakai <code>StratifiedKFold</code>.</li>
+<li>Deret waktu memakai <code>TimeSeriesSplit</code>.</li></ul>
+<pre class="run"><code>from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score, train_test_split
+from sklearn.tree import DecisionTreeClassifier
+X, y = load_wine(return_X_y=True)
+m = DecisionTreeClassifier(random_state=0)
+satu_kali = [round(m.fit(*p[::2]).score(*p[1::2]), 3) for p in [train_test_split(X, y, test_size=0.3, random_state=s)[0:4] for s in range(3)]]
+print("satu pembagian, beda seed:", satu_kali)
+skor = cross_val_score(m, X, y, cv=5)
+print("5-fold:", skor.round(3), "rata-rata", round(skor.mean(), 3), "std", round(skor.std(), 3))</code></pre>`,
+    ringkasan: ['Skor satu pembagian bisa kebetulan tinggi atau rendah.', 'K-fold melatih k kali dan merata-ratakan skornya.', 'Klasifikasi memakai StratifiedKFold, deret waktu memakai TimeSeriesSplit.'],
+    tugas: '<p>Tulis fungsi <code>skor_cv(model, X, y, k)</code> yang mengembalikan tuple <code>(rata_rata, std)</code> dari <code>cross_val_score</code> dengan cv=k, dibulatkan 3 desimal.</p>',
+    starter: 'from sklearn.model_selection import cross_val_score\n\ndef skor_cv(model, X, y, k):\n    return (0.0, 0.0)\n',
+    solution: 'from sklearn.model_selection import cross_val_score\n\ndef skor_cv(model, X, y, k):\n    s = cross_val_score(model, X, y, cv=k)\n    return (round(float(s.mean()), 3), round(float(s.std()), 3))\n',
+    test: 'from sklearn.datasets import load_iris\nfrom sklearn.neighbors import KNeighborsClassifier\nX, y = load_iris(return_X_y=True)\nr, s = skor_cv(KNeighborsClassifier(), X, y, 5)\nassert 0.9 < r <= 1 and 0 <= s < 0.1',
+  }),
+
+  'k4-m2-b12': A({
+    judul: 'Memilih Model: Baseline dan Beberapa Kandidat',
+    tujuan: 'Kamu bisa membandingkan beberapa model kandidat secara adil dengan validasi silang dan memilih berdasarkan kebutuhan.',
+    isi: `<h3>Tidak ada model terbaik untuk semua masalah</h3>
+<p>Teorema "no free lunch": tidak ada satu algoritma yang selalu menang. Praktiknya: buat baseline, coba beberapa keluarga model, bandingkan dengan validasi silang dan metrik yang sama.</p>
+<table><thead><tr><th>Pertimbangan</th><th>Contoh</th></tr></thead><tbody>
+<tr><td>Kinerja</td><td>skor CV rata-rata dan kestabilannya</td></tr>
+<tr><td>Interpretasi</td><td>regresi logistik dan pohon dangkal mudah dijelaskan</td></tr>
+<tr><td>Kecepatan</td><td>KNN lambat saat prediksi pada data besar</td></tr>
+<tr><td>Ukuran data</td><td>model sederhana untuk data kecil</td></tr></tbody></table>
+<pre class="run"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+X, y = load_breast_cancer(return_X_y=True)
+kandidat = {
+    "baseline": DummyClassifier(),
+    "logistik": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
+    "random forest": RandomForestClassifier(n_estimators=100, random_state=0),
+}
+for nama, m in kandidat.items():
+    s = cross_val_score(m, X, y, cv=5)
+    print(f"{nama:14} {s.mean():.3f} ± {s.std():.3f}")</code></pre>`,
+    ringkasan: ['Tidak ada model yang selalu terbaik; bandingkan beberapa kandidat.', 'Gunakan validasi silang dan metrik yang sama untuk semua kandidat.', 'Pertimbangkan kinerja, interpretasi, kecepatan, dan ukuran data.'],
+    tugas: '<p>Tulis fungsi <code>pilih_kandidat(kandidat, X, y)</code> yang mengembalikan nama model di dictionary dengan rata-rata <code>cross_val_score</code> (cv=3) tertinggi.</p>',
+    starter: 'from sklearn.model_selection import cross_val_score\n\ndef pilih_kandidat(kandidat, X, y):\n    return list(kandidat)[0]\n',
+    solution: 'from sklearn.model_selection import cross_val_score\n\ndef pilih_kandidat(kandidat, X, y):\n    skor = {n: cross_val_score(m, X, y, cv=3).mean() for n, m in kandidat.items()}\n    return max(skor, key=skor.get)\n',
+    test: 'from sklearn.datasets import load_iris\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.tree import DecisionTreeClassifier\nX, y = load_iris(return_X_y=True)\nassert pilih_kandidat({"dummy": DummyClassifier(), "pohon": DecisionTreeClassifier(random_state=0)}, X, y) == "pohon"',
+  }),
+
+  'k4-m2-b13': A({
+    judul: 'Melatih Model dan Membaca Hasil Pelatihan',
+    tujuan: 'Kamu bisa melatih model final, membaca parameter hasil belajar, dan memprediksi probabilitas.',
+    isi: `<h3>Setelah model dipilih</h3>
+<ol><li>Latih ulang model terpilih pada seluruh data latih (latih + validasi).</li>
+<li>Periksa parameter hasil belajar: <code>coef_</code> (regresi), <code>feature_importances_</code> (pohon), <code>classes_</code>.</li>
+<li>Gunakan <code>predict_proba</code> bila butuh tingkat keyakinan, misalnya untuk menentukan ambang keputusan.</li></ol>
+<pre class="run"><code>import pandas as pd
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+data = load_breast_cancer(as_frame=True)
+X_l, X_u, y_l, y_u = train_test_split(data.data, data.target, test_size=0.2, random_state=0, stratify=data.target)
+rf = RandomForestClassifier(n_estimators=200, random_state=0).fit(X_l, y_l)
+penting = pd.Series(rf.feature_importances_, index=X_l.columns).sort_values(ascending=False)
+print(penting.head(5).round(3))
+print("kelas:", rf.classes_, "peluang 3 baris uji:", rf.predict_proba(X_u[:3]).round(2).tolist())</code></pre>`,
+    ringkasan: ['Latih ulang model terpilih pada seluruh data latih.', 'coef_ dan feature_importances_ menunjukkan apa yang dipelajari model.', 'predict_proba memberi tingkat keyakinan prediksi.'],
+    tugas: '<p>Tulis fungsi <code>fitur_terpenting(X, y)</code> yang melatih <code>RandomForestClassifier(n_estimators=100, random_state=0)</code> pada DataFrame X dan mengembalikan nama fitur dengan importance terbesar.</p>',
+    starter: 'from sklearn.ensemble import RandomForestClassifier\n\ndef fitur_terpenting(X, y):\n    return X.columns[0]\n',
+    solution: 'from sklearn.ensemble import RandomForestClassifier\n\ndef fitur_terpenting(X, y):\n    rf = RandomForestClassifier(n_estimators=100, random_state=0).fit(X, y)\n    return X.columns[rf.feature_importances_.argmax()]\n',
+    test: 'import pandas as pd\nX = pd.DataFrame({"acak": [3, 1, 2, 3, 1, 2, 3, 1], "kuat": [0, 0, 0, 0, 1, 1, 1, 1]})\nassert fitur_terpenting(X, [0, 0, 0, 0, 1, 1, 1, 1]) == "kuat"',
+  }),
+
+  'k4-m2-b14': A({
+    judul: 'Evaluasi Model: Metrik Klasifikasi dan Regresi',
+    tujuan: 'Kamu bisa memilih dan menghitung metrik yang sesuai: confusion matrix, precision, recall, F1, MAE, RMSE, dan R².',
+    isi: `<h3>Klasifikasi</h3>
+<ul><li><b>Confusion matrix</b>: TP, FP, FN, TN.</li>
+<li><b>Akurasi</b> = (TP + TN) / semua; menyesatkan pada kelas tidak seimbang.</li>
+<li><b>Precision</b> = TP / (TP + FP): seberapa tepat prediksi positif.</li>
+<li><b>Recall</b> = TP / (TP + FN): seberapa banyak positif tertangkap.</li>
+<li><b>F1</b>: rata-rata harmonik precision dan recall.</li></ul>
+<h3>Regresi</h3>
+<ul><li><b>MAE</b>: rata-rata selisih absolut, satuan sama dengan target.</li>
+<li><b>RMSE</b>: akar rata-rata kuadrat galat, menghukum galat besar.</li>
+<li><b>R²</b>: proporsi variasi target yang dijelaskan model (1 = sempurna, 0 = setara menebak rata-rata).</li></ul>
+<pre class="run"><code>from sklearn.metrics import confusion_matrix, classification_report, mean_absolute_error, mean_squared_error, r2_score
+y_asli = [1, 0, 1, 1, 0, 0, 1, 0]
+y_pred = [1, 0, 0, 1, 0, 1, 1, 0]
+print(confusion_matrix(y_asli, y_pred))
+print(classification_report(y_asli, y_pred, digits=2))
+r_asli, r_pred = [300, 450, 520], [320, 430, 560]
+print("MAE", mean_absolute_error(r_asli, r_pred), "RMSE", round(mean_squared_error(r_asli, r_pred) ** 0.5, 1), "R2", round(r2_score(r_asli, r_pred), 3))</code></pre>`,
+    ringkasan: ['Confusion matrix dasar dari akurasi, precision, recall, dan F1.', 'Pilih metrik sesuai biaya kesalahan; akurasi menyesatkan pada data tidak seimbang.', 'Regresi memakai MAE, RMSE, dan R².'],
+    tugas: '<p>Tulis fungsi <code>precision_recall(y_asli, y_pred)</code> tanpa scikit-learn yang mengembalikan tuple <code>(precision, recall)</code> untuk kelas 1, dibulatkan 3 desimal (0 bila pembagi nol).</p>',
+    starter: 'def precision_recall(y_asli, y_pred):\n    return (0.0, 0.0)\n',
+    solution: 'def precision_recall(y_asli, y_pred):\n    tp = sum(a == 1 and p == 1 for a, p in zip(y_asli, y_pred))\n    fp = sum(a == 0 and p == 1 for a, p in zip(y_asli, y_pred))\n    fn = sum(a == 1 and p == 0 for a, p in zip(y_asli, y_pred))\n    pr = tp / (tp + fp) if tp + fp else 0.0\n    rc = tp / (tp + fn) if tp + fn else 0.0\n    return (round(pr, 3), round(rc, 3))\n',
+    test: 'assert precision_recall([1, 0, 1, 1, 0, 0, 1, 0], [1, 0, 0, 1, 0, 1, 1, 0]) == (0.75, 0.75)\nassert precision_recall([1, 1], [0, 0]) == (0.0, 0.0)',
+  }),
+
+  'k4-m2-b15': A({
+    judul: 'Pipeline dan ColumnTransformer',
+    tujuan: 'Kamu bisa menyatukan praproses dan model dalam Pipeline serta memproses kolom numerik dan kategori berbeda dengan ColumnTransformer.',
+    isi: `<h3>Kenapa pipeline</h3>
+<ul><li>Mencegah kebocoran: imputer dan scaler di-fit hanya pada data latih di setiap fold validasi silang.</li>
+<li>Satu objek: <code>fit</code>, <code>predict</code>, dan disimpan sekaligus.</li>
+<li>Langkah praproses yang sama otomatis diterapkan pada data baru saat produksi.</li></ul>
+<p><code>ColumnTransformer</code> menerapkan praproses berbeda per kelompok kolom: numerik diisi median lalu distandarkan, kategori diisi modus lalu one-hot.</p>
+<pre class="run"><code>import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+df = pd.DataFrame({"umur": [25, None, 40, 35, 50, 23], "kota": ["A", "B", "A", None, "B", "A"], "beli": [0, 1, 1, 0, 1, 0]})
+praproses = ColumnTransformer([
+    ("num", Pipeline([("isi", SimpleImputer(strategy="median")), ("skala", StandardScaler())]), ["umur"]),
+    ("kat", Pipeline([("isi", SimpleImputer(strategy="most_frequent")), ("oh", OneHotEncoder(handle_unknown="ignore"))]), ["kota"]),
+])
+model = Pipeline([("pra", praproses), ("lr", LogisticRegression())])
+model.fit(df[["umur", "kota"]], df["beli"])
+print(model.predict(pd.DataFrame({"umur": [45, None], "kota": ["B", "C"]})))</code></pre>`,
+    ringkasan: ['Pipeline menyatukan praproses dan model serta mencegah kebocoran.', 'ColumnTransformer memproses kelompok kolom secara berbeda.', 'Satu objek pipeline siap dipakai untuk data baru.'],
+    tugas: '<p>Tulis fungsi <code>buat_pipeline()</code> yang mengembalikan <code>Pipeline</code> berisi langkah <code>"isi"</code> (SimpleImputer median), <code>"skala"</code> (StandardScaler), dan <code>"model"</code> (LogisticRegression).</p>',
+    starter: 'from sklearn.pipeline import Pipeline\n\ndef buat_pipeline():\n    return None\n',
+    solution: 'from sklearn.pipeline import Pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\ndef buat_pipeline():\n    return Pipeline([("isi", SimpleImputer(strategy="median")), ("skala", StandardScaler()), ("model", LogisticRegression())])\n',
+    test: 'import numpy as np\np = buat_pipeline()\nassert list(p.named_steps) == ["isi", "skala", "model"]\np.fit([[1], [2], [np.nan], [10], [11], [12]], [0, 0, 0, 1, 1, 1])\nassert list(p.predict([[1.5], [11.5]])) == [0, 1]',
+  }),
+
+  'k4-m2-b16': A({
+    judul: 'Menyimpan dan Memuat Model dengan joblib',
+    tujuan: 'Kamu bisa menyimpan pipeline terlatih ke berkas, memuatnya kembali, dan mencatat versi agar model bisa dipakai ulang.',
+    isi: `<h3>Simpan pipeline, bukan hanya model</h3>
+<p>Model yang dilatih di notebook harus disimpan agar bisa dipakai aplikasi lain tanpa melatih ulang. Simpan <b>seluruh pipeline</b> (praproses + model) supaya data baru diproses dengan cara yang sama.</p>
+<pre><code>import joblib
+joblib.dump(pipeline, "model_churn_v1.joblib")
+model = joblib.load("model_churn_v1.joblib")</code></pre>
+<ul><li>Catat versi scikit-learn; berkas dari versi berbeda bisa gagal dimuat.</li>
+<li>Simpan metadata: tanggal latih, data yang dipakai, metrik, daftar fitur.</li>
+<li>Jangan memuat berkas joblib/pickle dari sumber tak tepercaya karena bisa menjalankan kode berbahaya.</li></ul>
+<pre class="run"><code>import json, joblib, sklearn
 from sklearn.datasets import load_iris
-
+from sklearn.tree import DecisionTreeClassifier
 X, y = load_iris(return_X_y=True)
-pipa = make_pipeline(StandardScaler(), LogisticRegression(max_iter=200))
-print(round(pipa.fit(X, y).score(X, y), 3))</code></pre>`,
-    ['Pipeline merangkai prapemrosesan dan model dalam satu objek.', 'Langkah belajar hanya dari data latih saat fit.', 'Data baru otomatis melewati langkah yang sama saat predict.'],
-    '<p>Tulis <code>skor_pipa(seed)</code>: bagi iris (<code>test_size=0.3, random_state=seed</code>), latih <code>make_pipeline(StandardScaler(), LogisticRegression(max_iter=200))</code>, kembalikan skor uji (float).</p>',
-    'from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\n\ndef skor_pipa(seed):\n    return 0.0\n\nprint(skor_pipa(0))\n',
-    'from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\n\ndef skor_pipa(seed):\n    X, y = load_iris(return_X_y=True)\n    Xl, Xu, yl, yu = train_test_split(X, y, test_size=0.3, random_state=seed)\n    pipa = make_pipeline(StandardScaler(), LogisticRegression(max_iter=200))\n    return float(pipa.fit(Xl, yl).score(Xu, yu))\n\nprint(skor_pipa(0))\n',
-    'a = skor_pipa(0)\nassert 0.9 <= a <= 1.0 and isinstance(a, float)'),
+m = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)
+joblib.dump(m, "iris_v1.joblib")
+with open("iris_v1.json", "w") as f:
+    json.dump({"sklearn": sklearn.__version__, "akurasi_latih": round(m.score(X, y), 3), "fitur": 4}, f)
+dimuat = joblib.load("iris_v1.joblib")
+print((dimuat.predict(X) == m.predict(X)).all(), open("iris_v1.json").read())</code></pre>`,
+    ringkasan: ['Simpan seluruh pipeline dengan joblib agar praproses ikut tersimpan.', 'Catat versi library dan metadata model.', 'Jangan memuat berkas pickle dari sumber tak tepercaya.'],
+    tugas: '<p>Tulis fungsi <code>simpan_muat(model, path)</code> yang menyimpan model dengan joblib, memuatnya kembali, dan mengembalikan objek yang dimuat.</p>',
+    starter: 'import joblib\n\ndef simpan_muat(model, path):\n    return None\n',
+    solution: 'import joblib\n\ndef simpan_muat(model, path):\n    joblib.dump(model, path)\n    return joblib.load(path)\n',
+    test: 'import os\nfrom sklearn.linear_model import LinearRegression\nm = LinearRegression().fit([[1], [2]], [2, 4])\nd = simpan_muat(m, "uji.joblib")\nassert os.path.exists("uji.joblib") and round(float(d.predict([[3]])[0]), 6) == 6.0',
+  }),
 
-  'k4-m2-b16': ART(
-    'Kamu bisa menyimpan dan memuat model terlatih agar bisa dipakai kembali tanpa melatih ulang.',
-    `<h3>Menyimpan model</h3>
-<p>Melatih model bisa lama; hasilnya perlu disimpan. Pilihan umum: <code>pickle</code> bawaan Python atau <code>joblib</code>. Muat model hanya dari sumber tepercaya, karena pickle bisa menjalankan kode saat dimuat. Simpan juga versi pustaka dan langkah prapemrosesan (gunakan Pipeline).</p>
-<pre class="run"><code>import pickle
-from sklearn.linear_model import LinearRegression
+  'k4-m2-b17': A({
+    judul: 'Deployment dan Monitoring Model',
+    tujuan: 'Kamu mengenal cara menyajikan model (batch dan API) serta memantau kinerja dan pergeseran data setelah dipakai.',
+    isi: `<h3>Cara menyajikan model</h3>
+<table><thead><tr><th>Cara</th><th>Contoh</th></tr></thead><tbody>
+<tr><td>Batch</td><td>skor seluruh pelanggan setiap malam, hasil disimpan ke tabel</td></tr>
+<tr><td>Real-time API</td><td>FastAPI menerima data satu transaksi dan mengembalikan skor penipuan</td></tr>
+<tr><td>Aplikasi</td><td>dashboard Streamlit untuk tim internal</td></tr></tbody></table>
+<h3>Monitoring</h3>
+<ul><li><b>Kinerja</b>: bandingkan prediksi dengan hasil nyata saat label tersedia.</li>
+<li><b>Data drift</b>: sebaran fitur bergeser dari data latih (misalnya rata-rata umur pelanggan baru berubah).</li>
+<li><b>Sistem</b>: latensi, error, jumlah permintaan.</li>
+<li>Tetapkan jadwal atau pemicu <b>pelatihan ulang</b>.</li></ul>
+<pre class="run"><code>import numpy as np
+rng = np.random.default_rng(0)
+latih = rng.normal(35, 8, 1000)          # umur saat pelatihan
+produksi = rng.normal(42, 8, 1000)       # umur pelanggan bulan ini
+geser = abs(produksi.mean() - latih.mean()) / latih.std()
+print("pergeseran (dalam std):", round(geser, 2), "-> periksa model" if geser > 0.5 else "-> aman")</code></pre>`,
+    ringkasan: ['Model disajikan secara batch, lewat API, atau dalam aplikasi.', 'Pantau kinerja, data drift, dan kesehatan sistem.', 'Tetapkan jadwal atau pemicu pelatihan ulang.'],
+    tugas: '<p>Tulis fungsi <code>ada_drift(latih, produksi, batas=0.5)</code> yang mengembalikan <code>True</code> bila selisih rata-rata absolut dibagi std latih (populasi) melebihi batas.</p>',
+    starter: 'import numpy as np\n\ndef ada_drift(latih, produksi, batas=0.5):\n    return False\n',
+    solution: 'import numpy as np\n\ndef ada_drift(latih, produksi, batas=0.5):\n    l, p = np.array(latih, dtype=float), np.array(produksi, dtype=float)\n    return bool(abs(p.mean() - l.mean()) / l.std() > batas)\n',
+    test: 'assert ada_drift([1, 2, 3, 4, 5], [5, 6, 7, 8, 9]) is True\nassert ada_drift([1, 2, 3, 4, 5], [1, 2, 3, 4, 6]) is False',
+  }),
 
-m = LinearRegression().fit([[1], [2], [3]], [2, 4, 6])
-data = pickle.dumps(m)
-m2 = pickle.loads(data)
-print(m2.predict([[10]]))</code></pre>`,
-    ['pickle atau joblib menyimpan model terlatih ke berkas atau bytes.', 'Muat model hanya dari sumber tepercaya.', 'Simpan model sebagai Pipeline beserta catatan versi pustaka.'],
-    '<p>Tulis <code>salin_model(model)</code> yang menyimpan model ke bytes dengan <code>pickle.dumps</code> lalu memuatnya kembali dengan <code>pickle.loads</code> dan mengembalikan model hasil muat.</p>',
-    'import pickle\n\ndef salin_model(model):\n    return model\n\nprint(salin_model)\n',
-    'import pickle\n\ndef salin_model(model):\n    return pickle.loads(pickle.dumps(model))\n\nprint(salin_model)\n',
-    'from sklearn.linear_model import LinearRegression\nm = LinearRegression().fit([[1], [2], [3]], [3, 6, 9])\nm2 = salin_model(m)\nassert m2 is not m\nassert round(float(m2.predict([[4]])[0])) == 12'),
-
-  'k4-m2-b17': ART(
-    'Kamu memahami deployment dan pemantauan model, termasuk data drift.',
-    `<h3>Model yang sudah dipakai harus dipantau</h3>
-<p>Deployment berarti menyediakan model agar bisa dipakai: lewat API, aplikasi, atau proses terjadwal. Setelah itu data di dunia nyata bisa berubah (<b>data drift</b>), sehingga performa menurun diam-diam. Pantau distribusi fitur, performa, dan siapkan jadwal pelatihan ulang.</p>
-<pre class="run"><code>def drift(rata_lama, std_lama, rata_baru, batas=2):
-    return abs(rata_baru - rata_lama) &gt; batas * std_lama
-print(drift(100, 10, 135), drift(100, 10, 105))</code></pre>`,
-    ['Deployment menyediakan model lewat API, aplikasi, atau proses terjadwal.', 'Data drift membuat performa menurun diam-diam.', 'Pantau fitur dan performa, lalu latih ulang bila perlu.'],
-    '<p>Tulis <code>ada_drift(rata_lama, std_lama, rata_baru, batas=2)</code> yang bernilai <code>True</code> bila selisih mutlak rata-rata baru dan lama lebih dari <code>batas</code> kali <code>std_lama</code>.</p>',
-    'def ada_drift(rata_lama, std_lama, rata_baru, batas=2):\n    return False\n\nprint(ada_drift(100, 10, 135))\n',
-    'def ada_drift(rata_lama, std_lama, rata_baru, batas=2):\n    return abs(rata_baru - rata_lama) > batas * std_lama\n\nprint(ada_drift(100, 10, 135))\n',
-    'assert ada_drift(100, 10, 135) is True\nassert ada_drift(100, 10, 105) is False\nassert ada_drift(100, 10, 120) is False\nassert ada_drift(100, 10, 120.1) is True'),
-
-  'k4-m2-b18': ART(
-    'Kamu bisa mendokumentasikan proyek ML agar dapat direproduksi dan dipahami orang lain.',
-    `<h3>Dokumentasi dan reproduksibilitas</h3>
-<p>Catat: tujuan, sumber dan versi data, langkah prapemrosesan, algoritma dan hyperparameter, seed acak, metrik, keterbatasan, serta versi pustaka (<code>pip freeze</code>). Rangkuman ini sering disebut <b>model card</b>.</p>
-<pre class="run"><code>kartu = {"model": "Random Forest", "metrik": "F1 = 0.91", "data": "pelanggan_2024.csv"}
-print("\\n".join(f"{k}: {v}" for k, v in kartu.items()))</code></pre>`,
-    ['Dokumentasikan tujuan, data, prapemrosesan, model, hyperparameter, seed, dan metrik.', 'Catat versi pustaka agar hasil bisa direproduksi.', 'Model card merangkum penggunaan dan keterbatasan model.'],
-    '<p>Tulis <code>model_card(info)</code> yang mengubah dictionary menjadi teks berisi baris <code>kunci: nilai</code> (urutan dictionary) dipisah baris baru, tanpa baris baru di akhir.</p>',
-    'def model_card(info):\n    return ""\n\nprint(model_card({"a": 1}))\n',
-    'def model_card(info):\n    return "\\n".join(f"{k}: {v}" for k, v in info.items())\n\nprint(model_card({"a": 1}))\n',
-    'assert model_card({"model": "RF", "f1": 0.91}) == "model: RF\\nf1: 0.91"\nassert model_card({}) == ""'),
+  'k4-m2-b18': A({
+    judul: 'Dokumentasi dan Reproduksibilitas Proyek ML',
+    tujuan: 'Kamu bisa mendokumentasikan proyek ML dengan model card dan menjaga hasil bisa direproduksi.',
+    isi: `<h3>Reproduksibilitas</h3>
+<ul><li><code>random_state</code> di pembagian data dan model.</li><li>Versi library di <code>requirements.txt</code>.</li><li>Versi data (tanggal pengambilan atau hash berkas).</li><li>Kode di Git, bukan hanya notebook yang dijalankan acak.</li></ul>
+<h3>Model card</h3>
+<p>Dokumen singkat yang menyertai model: tujuan, data latih, fitur, metrik di data uji, batasan, risiko bias, dan pemilik model. Model card membantu pengguna tahu kapan model boleh dan tidak boleh dipakai.</p>
+<pre class="run"><code>import hashlib
+data_csv = "umur,beli\\n25,0\\n40,1\\n"
+model_card = {
+    "nama": "Prediksi pembelian v1",
+    "tujuan": "memilih pelanggan untuk promo",
+    "data": {"baris": 2, "hash": hashlib.md5(data_csv.encode()).hexdigest()[:8]},
+    "metrik_uji": {"recall": 0.81, "precision": 0.64},
+    "batasan": "dilatih dari pelanggan Jawa; belum diuji untuk luar Jawa",
+}
+for k, v in model_card.items():
+    print(f"{k:12}: {v}")</code></pre>`,
+    ringkasan: ['Reproduksibilitas: seed, versi library, versi data, dan Git.', 'Model card menjelaskan tujuan, data, metrik, batasan, dan risiko model.', 'Dokumentasi menentukan kapan model boleh dipakai.'],
+    tugas: '<p>Tulis fungsi <code>card_lengkap(card)</code> yang mengembalikan <code>True</code> bila dictionary memuat semua kunci <code>"tujuan"</code>, <code>"data"</code>, <code>"metrik_uji"</code>, dan <code>"batasan"</code> dengan nilai yang tidak kosong.</p>',
+    starter: 'def card_lengkap(card):\n    return True\n',
+    solution: 'def card_lengkap(card):\n    return all(card.get(k) for k in ["tujuan", "data", "metrik_uji", "batasan"])\n',
+    test: 'assert card_lengkap({"tujuan": "a", "data": {"n": 1}, "metrik_uji": {"f1": 0.7}, "batasan": "b"}) is True\nassert card_lengkap({"tujuan": "a", "data": {}, "metrik_uji": {"f1": 1}, "batasan": "b"}) is False',
+  }),
 
   'k4-m2-b19': UJI('Machine Learning Workflow', [
-    ['Langkah pertama proyek ML yang benar adalah...', ['Memilih algoritma terbaru', 'Merumuskan masalah dan ukuran keberhasilan', 'Melatih model', 'Menyimpan model'], 1, 'Proyek harus dimulai dari keputusan yang dibantu, target, dan ukuran keberhasilan, bukan dari algoritma.'],
-    ['Untuk mengisi nilai kosong pada data berpencilan, pilihan yang lebih aman adalah...', ['Rata-rata', 'Median', 'Maksimum', 'Nol selalu'], 1, 'Median tidak mudah tertarik pencilan seperti rata-rata.'],
-    ['Pencilan menurut aturan IQR berada di luar...', ['Q1 sampai Q3', 'Q1 - 1.5 IQR sampai Q3 + 1.5 IQR', 'Rata-rata plus minus 1', 'Min sampai maks'], 1, 'Batas bawah Q1 - 1.5 IQR dan batas atas Q3 + 1.5 IQR dipakai untuk menandai pencilan.'],
-    ['Fitur kategori kota tanpa urutan sebaiknya diubah dengan...', ['Memberi angka 1, 2, 3', 'One-hot encoding', 'Dihapus selalu', 'Dikuadratkan'], 1, 'One-hot tidak menimbulkan urutan semu antar kategori.'],
-    ['Mengapa parameter scaling dihitung dari data latih saja?', ['Agar lebih cepat', 'Agar tidak terjadi kebocoran informasi dari data uji', 'Karena data uji tidak boleh diskalakan', 'Tidak ada alasan'], 1, 'Memakai statistik data uji saat latihan membocorkan informasi sehingga skor uji terlalu optimistis.'],
-    ['Stratified split berguna terutama ketika...', ['Data sangat sedikit fitur', 'Kelas tidak seimbang', 'Target berupa angka', 'Tidak ada target'], 1, 'Stratifikasi menjaga proporsi kelas sama di data latih dan uji.'],
-    ['Keuntungan k-fold cross-validation adalah...', ['Skor lebih stabil dari satu pembagian', 'Tanpa data uji', 'Selalu lebih cepat', 'Menghapus pencilan'], 0, 'Rata-rata dari k percobaan mengurangi pengaruh kebetulan satu pembagian.'],
-    ['Untuk skrining penyakit serius, metrik yang paling diutamakan biasanya...', ['Presisi', 'Recall', 'Waktu latih', 'Jumlah fitur'], 1, 'Melewatkan pasien sakit (false negative) berbahaya, jadi recall dikejar.'],
-    ['Manfaat utama Pipeline adalah...', ['Menambah fitur otomatis', 'Menggabungkan prapemrosesan dan model serta mencegah kebocoran data', 'Mengganti data uji', 'Mempercepat internet'], 1, 'Pipeline memastikan semua langkah belajar dari data latih saja dan diterapkan sama pada data baru.'],
-    ['Data drift berarti...', ['Model rusak karena listrik', 'Distribusi data di dunia nyata berubah sehingga performa bisa menurun', 'Data bertambah banyak', 'Fitur dihapus'], 1, 'Perubahan distribusi data membuat model yang tadinya akurat menjadi kurang akurat tanpa disadari.'],
+    ['Langkah pertama workflow ML adalah...', ['Memilih algoritma', 'Merumuskan masalah, target, dan metrik', 'Tuning hyperparameter', 'Deployment'], 1, 'Rumusan menentukan data, model, dan metrik yang dibutuhkan.'],
+    ['Statistik pengisi nilai kosong (median) sebaiknya dihitung dari...', ['Seluruh data', 'Data latih saja', 'Data uji saja', 'Data produksi'], 1, 'Menghitung dari data uji membocorkan informasi.'],
+    ['Encoding yang tepat untuk kolom kota adalah...', ['Ordinal 0, 1, 2', 'One-hot', 'Dibiarkan teks', 'Dibuang'], 1, 'Kota tidak berurutan sehingga memakai one-hot.'],
+    ['Model yang TIDAK terpengaruh skala fitur adalah...', ['KNN', 'SVM', 'Decision Tree', 'K-Means'], 2, 'Pohon memisah berdasarkan ambang per fitur, bukan jarak.'],
+    ['Nilai di atas Q3 + 1.5 × IQR dianggap...', ['Normal', 'Outlier', 'Median', 'Kosong'], 1, 'Itu aturan IQR untuk outlier.'],
+    ['Fungsi data validasi adalah...', ['Penilaian akhir', 'Memilih model dan hyperparameter', 'Melatih parameter', 'Tidak ada'], 1, 'Data uji disimpan untuk penilaian akhir.'],
+    ['Keunggulan k-fold cross-validation adalah...', ['Lebih cepat', 'Penilaian lebih andal karena dirata-rata dari k pembagian', 'Tidak butuh data', 'Menambah fitur'], 1, 'Mengurangi pengaruh keberuntungan satu pembagian.'],
+    ['Pada data deteksi penipuan yang sangat tidak seimbang, metrik yang menyesatkan adalah...', ['Recall', 'Precision', 'Akurasi', 'F1'], 2, 'Selalu menebak "bukan penipuan" pun akurasinya tinggi.'],
+    ['Manfaat utama Pipeline adalah...', ['Menaikkan akurasi otomatis', 'Mencegah kebocoran dan menyatukan langkah', 'Menghapus outlier', 'Membagi data'], 1, 'Praproses di-fit pada data latih setiap fold.'],
+    ['Data drift berarti...', ['Model rusak', 'Sebaran data produksi bergeser dari data latih', 'Data hilang', 'Model terlalu sederhana'], 1, 'Drift membuat kinerja model bisa turun sehingga perlu dipantau.'],
   ]),
 });
