@@ -1,67 +1,58 @@
-// Kelas 4 (ML), Modul 9: Penutup dan Modul 10: Proyek Akhir.
+// Kelas 4 Machine Learning, Modul 9: Penutup (1 artikel + 1 ujian) dan Modul 10: Proyek Akhir (1 submission).
 Object.assign(window.MATERI, {
-  'k4-m9-b1': ART(
-    'Kamu bisa merangkai seluruh alur ML (data, prapemrosesan, model, tuning, evaluasi) dalam satu proyek dan merencanakan langkah berikutnya.',
-    `<h3>Merangkum perjalananmu</h3>
-<p>Di kelas ini kamu melewati: konsep dan alur kerja ML, klasifikasi (k-NN, logistic regression, pohon, random forest, Naive Bayes, SVM), regresi (linear, polinomial, regularisasi), clustering (k-means, hierarchical, DBSCAN, PCA), feature engineering, overfitting dan underfitting, serta hyperparameter tuning. Semuanya terhubung dalam satu alur yang sama:</p>
-<ol><li>Rumuskan masalah dan ukuran keberhasilan.</li><li>Pahami dan bersihkan data.</li><li>Bagi data (data uji disimpan sampai akhir).</li><li>Bangun pipeline: prapemrosesan dan model.</li><li>Setel hyperparameter dengan validasi silang.</li><li>Evaluasi sekali di data uji dengan metrik yang tepat.</li><li>Dokumentasikan dan pantau.</li></ol>
-<h3>Contoh alur lengkap</h3>
-<pre class="run"><code>from sklearn.datasets import load_breast_cancer
-from sklearn.model_selection import GridSearchCV, train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
+  'k4-m9-b1': A({
+    judul: 'Rangkuman Kelas Machine Learning dan Langkah Berikutnya',
+    tujuan: 'Kamu bisa merangkum alur dan teknik ML yang sudah dipelajari serta memilih topik lanjutan.',
+    isi: `<h3>Peta yang sudah dikuasai</h3>
+<table><thead><tr><th>Tahap</th><th>Teknik</th></tr></thead><tbody>
+<tr><td>Rumusan</td><td>jenis tugas, target, metrik bisnis dan teknis, baseline</td></tr>
+<tr><td>Data</td><td>EDA, missing value, outlier, encoding, scaling, transformasi, fitur baru, kebocoran data</td></tr>
+<tr><td>Model</td><td>KNN, logistic regression, decision tree, random forest, Naive Bayes, SVM, regresi linear dan regularisasi, gradient boosting, K-Means, hierarchical, DBSCAN, PCA</td></tr>
+<tr><td>Evaluasi</td><td>train-test split, validasi silang, confusion matrix, precision/recall/F1, ROC-AUC, MAE/RMSE/R², silhouette</td></tr>
+<tr><td>Optimasi</td><td>bias-varians, learning dan validation curve, regularisasi, GridSearchCV, RandomizedSearchCV</td></tr>
+<tr><td>Produksi</td><td>pipeline, joblib, deployment, monitoring drift, model card</td></tr></tbody></table>
+<h3>Topik lanjutan</h3>
+<ul><li>Gradient boosting modern: XGBoost, LightGBM, CatBoost.</li><li>Deep learning dengan TensorFlow/Keras atau PyTorch.</li><li>Time series forecasting, NLP, computer vision.</li><li>MLOps: MLflow, CI/CD model, pemantauan.</li><li>Interpretasi: SHAP, partial dependence.</li></ul>
+<pre class="run"><code>alur = ["rumusan", "data", "praproses", "split", "model", "validasi", "tuning", "uji", "deploy", "monitor"]
+print(" -> ".join(alur))</code></pre>`,
+    ringkasan: ['Alur ML: rumusan, data, praproses, pemodelan, evaluasi, tuning, produksi.', 'Pipeline dan validasi silang menjaga hasil jujur.', 'Lanjutkan ke boosting modern, deep learning, dan MLOps.'],
+    tugas: '<p>Tulis fungsi <code>urutan_benar(langkah)</code> yang mengembalikan <code>True</code> bila list langkah memuat <code>"split"</code> sebelum <code>"tuning"</code> dan <code>"tuning"</code> sebelum <code>"uji"</code>.</p>',
+    starter: 'def urutan_benar(langkah):\n    return True\n',
+    solution: 'def urutan_benar(langkah):\n    try:\n        return langkah.index("split") < langkah.index("tuning") < langkah.index("uji")\n    except ValueError:\n        return False\n',
+    test: 'assert urutan_benar(["data", "split", "tuning", "uji"]) is True and urutan_benar(["data", "tuning", "split", "uji"]) is False and urutan_benar(["split", "uji"]) is False',
+  }),
 
-X, y = load_breast_cancer(return_X_y=True)
-Xl, Xu, yl, yu = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
-pipa = make_pipeline(StandardScaler(), SVC())
-cari = GridSearchCV(pipa, {"svc__C": [0.1, 1, 10], "svc__kernel": ["linear", "rbf"]}, cv=5).fit(Xl, yl)
-print(cari.best_params_)
-print(round(cari.score(Xu, yu), 3))</code></pre>
-<p>Perhatikan: tuning memakai data latih saja, dan data uji baru disentuh satu kali di akhir.</p>
-<h3>Langkah berikutnya</h3>
-<ul><li><b>Kelas Analisis Data</b>: pandas dan visualisasi mendalam untuk data nyata yang kotor.</li><li><b>Matematika untuk Data Science</b>: probabilitas, statistik inferensial, dan aljabar linear di balik model.</li><li><b>Deep learning</b> (TensorFlow atau PyTorch) untuk gambar, suara, dan teks.</li><li><b>MLOps</b>: pelacakan eksperimen, deployment, dan pemantauan model.</li><li><b>Proyek portofolio</b> dengan data yang kamu minati.</li></ul>`,
-    ['Alur ML: rumuskan masalah, bersihkan data, bagi, pipeline, tuning, evaluasi, dokumentasi.', 'Data uji disentuh sekali di akhir; tuning memakai data latih saja.', 'Lanjutkan ke analisis data, matematika, deep learning, MLOps, dan proyek portofolio.'],
-    '<p>Tulis <code>alur_lengkap()</code> yang mengerjakan alur contoh (breast cancer, <code>test_size=0.25, random_state=0, stratify=y</code>, pipeline scaler dan SVC, grid <code>svc__C</code> [0.1, 1, 10], <code>cv=5</code>) dan mengembalikan skor pada data uji (float).</p>',
-    'from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import GridSearchCV, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\ndef alur_lengkap():\n    return 0.0\n\nprint(alur_lengkap())\n',
-    'from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import GridSearchCV, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\ndef alur_lengkap():\n    X, y = load_breast_cancer(return_X_y=True)\n    Xl, Xu, yl, yu = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)\n    pipa = make_pipeline(StandardScaler(), SVC())\n    cari = GridSearchCV(pipa, {"svc__C": [0.1, 1, 10]}, cv=5).fit(Xl, yl)\n    return float(cari.score(Xu, yu))\n\nprint(alur_lengkap())\n',
-    'a = alur_lengkap()\nassert 0.93 < a <= 1.0 and isinstance(a, float)'),
-
-  'k4-m9-b2': UJI('akhir Belajar Machine Learning untuk Pemula', [
-    ['Urutan alur kerja ML yang paling tepat adalah...', ['Latih, rumuskan masalah, kumpulkan data', 'Rumuskan masalah, siapkan data, bagi, bangun dan setel model, evaluasi', 'Evaluasi, latih, bersihkan', 'Deploy, latih, kumpulkan'], 1, 'Mulai dari masalah, siapkan data, pisahkan data uji, bangun dan setel model, lalu evaluasi akhir.'],
-    ['Tugas memprediksi apakah pelanggan akan berhenti berlangganan adalah...', ['Regresi', 'Klasifikasi', 'Clustering', 'Reduksi dimensi'], 1, 'Jawabannya kategori (berhenti atau tidak), jadi klasifikasi.'],
-    ['Mengapa data uji tidak boleh dipakai untuk memilih hyperparameter?', ['Karena terlalu kecil', 'Karena skor uji menjadi terlalu optimistis (kebocoran)', 'Karena tidak punya label', 'Tidak ada alasan'], 1, 'Memakai data uji untuk memilih membuatnya ikut memengaruhi model sehingga tidak lagi mencerminkan data baru.'],
-    ['Pada data tidak seimbang, ukuran yang lebih tepat daripada akurasi adalah...', ['Jumlah baris', 'Recall, presisi, atau F1', 'Waktu latih', 'Jumlah fitur'], 1, 'Akurasi menyesatkan bila satu kelas jauh lebih dominan.'],
-    ['Skor latih tinggi dan skor uji jauh lebih rendah menandakan...', ['Underfitting', 'Overfitting', 'Model ideal', 'Kebocoran saja'], 1, 'Model menghafal data latih dan tidak menggeneralisasi.'],
-    ['Metode yang cocok untuk mengelompokkan pelanggan tanpa label adalah...', ['Logistic regression', 'K-means', 'Linear regression', 'Naive Bayes'], 1, 'K-means adalah algoritma clustering yang tidak butuh label.'],
-    ['Pipeline berguna karena...', ['Mempercepat internet', 'Mencegah kebocoran dan menjaga prapemrosesan konsisten', 'Menghapus data uji', 'Menambah fitur otomatis'], 1, 'Semua transformasi dipelajari hanya dari data latih dan diterapkan sama pada data baru.'],
-    ['Ridge regression mengurangi overfitting dengan...', ['Menambah fitur', 'Memberi penalti pada besar koefisien', 'Menghapus baris', 'Mengubah label'], 1, 'Penalti L2 menahan koefisien agar tidak terlalu besar.'],
-    ['GridSearchCV dengan cv=5 melakukan...', ['Satu kali latih', 'Latih dan validasi pada lima pembagian untuk tiap kombinasi', 'Hanya menghitung akurasi', 'Mengacak label'], 1, 'Tiap kombinasi dinilai dengan validasi silang lima lipatan.'],
-    ['Data drift setelah model dipakai menuntut kita untuk...', ['Mengabaikannya', 'Memantau performa dan melatih ulang bila perlu', 'Menghapus model', 'Menambah k'], 1, 'Distribusi data yang berubah menurunkan performa sehingga perlu dipantau dan model diperbarui.'],
+  'k4-m9-b2': UJI('Penutup Kelas Machine Learning untuk Pemula', [
+    ['Data uji sebaiknya dipakai...', ['Berulang kali saat tuning', 'Sekali di akhir setelah model dipilih', 'Untuk fit scaler', 'Tidak perlu'], 1, 'Agar estimasi kinerja tetap jujur.'],
+    ['Model yang sangat dipengaruhi skala fitur adalah...', ['Random forest', 'KNN', 'Decision tree', 'Gradient boosting'], 1, 'KNN memprediksi berdasarkan jarak antar titik, sehingga fitur berskala besar mendominasi.'],
+    ['Untuk segmentasi pelanggan tanpa label dipakai...', ['Regresi linear', 'Clustering seperti K-Means', 'Logistic regression', 'Naive Bayes'], 1, 'Tidak ada label sehingga memakai unsupervised learning.'],
+    ['Metrik regresi dalam satuan target yang mudah dijelaskan adalah...', ['R²', 'MAE', 'AUC', 'Silhouette'], 1, 'MAE: rata-rata galat absolut.'],
+    ['Scaler di-fit pada seluruh data sebelum split menyebabkan...', ['Hasil lebih jujur', 'Kebocoran data', 'Underfitting', 'Tidak ada efek'], 1, 'Statistik data uji ikut memengaruhi pelatihan.'],
+    ['Alat untuk mencari kombinasi hyperparameter dengan validasi silang adalah...', ['joblib', 'GridSearchCV', 'StandardScaler', 'PCA'], 1, 'GridSearchCV mencoba kombinasi dan memilih terbaik.'],
   ]),
 
-  'k4-m10-b1': PROYEK({
-    ringkas: 'Membangun solusi machine learning utuh pada dataset pilihanmu, dari rumusan masalah sampai laporan.',
-    tugas: `<p>Pilih satu dataset tabular yang kamu minati (misalnya dari Kaggle, data.go.id, atau UCI) dan bangun proyek ML <b>supervised</b> (klasifikasi atau regresi) yang utuh. Dataset harus punya minimal 500 baris dan 5 fitur. Hasil akhirnya berupa notebook (atau skrip) yang bisa dijalankan ulang, README, dan ringkasan temuan.</p>`,
+  'k4-m10-b1': P({
+    judul: 'Proyek Akhir: Membangun Model Machine Learning dari Ujung ke Ujung',
+    ringkas: 'Bangun, evaluasi, dan jelaskan sebuah model machine learning untuk masalah nyata, lengkap dengan pipeline yang siap dipakai.',
+    tugas: `<p>Pilih satu masalah klasifikasi atau regresi dari dataset publik (misalnya Telco Customer Churn, Bank Marketing, House Prices, atau dataset dari data.go.id dan Kaggle) dengan minimal 1.000 baris dan campuran fitur numerik serta kategori. Bangun model yang menjawab kebutuhan bisnis yang jelas, bandingkan beberapa algoritma, lakukan tuning, dan laporkan hasilnya dengan jujur.</p>`,
     langkah: [
-      'Rumuskan masalah: keputusan apa yang dibantu, apa targetnya, dan apa ukuran keberhasilan (pilih metrik dan alasannya).',
-      'Lakukan eksplorasi data: bentuk, tipe, nilai kosong, distribusi, pencilan, dan hubungan fitur dengan target. Sertakan minimal tiga visualisasi.',
-      'Bersihkan data dan lakukan feature engineering. Catat setiap keputusan dan alasannya.',
-      'Bagi data (stratifikasi bila klasifikasi) dan buat model baseline sederhana.',
-      'Bangun minimal dua model berbeda dalam Pipeline, setel hyperparameter dengan cross-validation (GridSearchCV atau RandomizedSearchCV).',
-      'Evaluasi model terbaik satu kali pada data uji dengan metrik yang tepat. Sertakan confusion matrix atau analisis residual dan analisis kesalahan.',
-      'Tulis laporan: temuan utama, keterbatasan, risiko etika (bias, privasi), dan saran langkah berikutnya.',
-      'Unggah ke GitHub dengan README (tujuan, data, cara menjalankan, hasil) dan requirements.txt.',
+      'Tulis rumusan masalah: keputusan bisnis yang dibantu, target, jenis tugas, metrik teknis dan bisnis, serta baseline.',
+      'Lakukan EDA: sebaran target, tipe fitur, nilai kosong, outlier, dan korelasi dengan target. Catat temuan penting.',
+      'Sisihkan data uji (stratify untuk klasifikasi). Bangun ColumnTransformer untuk imputasi, encoding, dan scaling.',
+      'Bandingkan minimal tiga model (termasuk baseline) dengan validasi silang memakai metrik yang sesuai.',
+      'Tuning hyperparameter model terbaik dengan GridSearchCV atau RandomizedSearchCV di dalam pipeline.',
+      'Evaluasi sekali di data uji: confusion matrix dan metrik klasifikasi, atau MAE/RMSE/R² dan analisis residual.',
+      'Jelaskan model dengan permutation importance dan periksa tanda kebocoran data.',
+      'Simpan pipeline final dengan joblib, tulis README dan model card (tujuan, data, metrik, batasan), lalu unggah ke GitHub.',
     ],
     kriteria: [
-      'Rumusan masalah dan metrik jelas serta masuk akal bagi kebutuhan (lulus bila ada alasan memilih metrik).',
-      'Eksplorasi dan pembersihan data terdokumentasi, termasuk keputusan penanganan nilai kosong dan pencilan.',
-      'Tidak ada kebocoran data: pembagian dilakukan sebelum prapemrosesan yang dipelajari, atau memakai Pipeline.',
-      'Ada baseline dan minimal dua model, serta tuning dengan validasi silang; model terbaik mengalahkan baseline.',
-      'Evaluasi akhir pada data uji dilakukan sekali, dengan metrik dan analisis kesalahan yang sesuai.',
-      'Proyek dapat dijalankan ulang (seed dikunci, requirements ada) dan README menjelaskan hasil serta keterbatasan.',
+      'Rumusan masalah, metrik, dan baseline tertulis jelas dan masuk akal.',
+      'Praproses dilakukan di dalam pipeline sehingga tidak ada kebocoran data.',
+      'Perbandingan model memakai validasi silang dan metrik yang sama.',
+      'Tuning terdokumentasi dan model final dievaluasi sekali pada data uji.',
+      'Interpretasi fitur penting dan batasan model dijelaskan.',
+      'Kode bisa dijalankan ulang (seed, requirements.txt) dan pipeline tersimpan.',
     ],
-    contoh: `<p>Bentuk keluaran yang diharapkan (bukan jawaban jadi):</p>
-<ul><li><b>README.md</b>: judul, pertanyaan yang dijawab, sumber dan ukuran data, ringkasan hasil (misalnya "F1 = 0.84 pada data uji, baseline 0.62"), dan cara menjalankan.</li><li><b>notebook.ipynb</b>: bagian EDA, pembersihan, pemodelan, tuning, evaluasi, dan kesimpulan.</li><li><b>requirements.txt</b>: daftar pustaka beserta versi.</li><li><b>Tabel perbandingan model</b> berisi skor validasi dan skor uji.</li></ul>`,
+    contoh: `<p>Contoh ringkasan: "Model random forest memprediksi pelanggan yang berhenti dengan recall 0.78 dan precision 0.61 pada data uji (baseline recall 0.0, regresi logistik 0.71). Tiga fitur terpenting: lama berlangganan, jenis kontrak bulanan, dan tagihan bulanan. Bila promo diberikan pada 20% pelanggan dengan skor tertinggi, sekitar 55% pelanggan yang akan berhenti terjangkau." Angka ini ilustrasi; hasilmu bergantung pada datamu.</p>`,
   }),
 });

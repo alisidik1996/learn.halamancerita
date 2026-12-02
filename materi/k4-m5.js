@@ -1,198 +1,304 @@
-// Kelas 4 (ML), Modul 5: Unsupervised Learning - Clustering (12 artikel + 1 ujian).
+// Kelas 4 Machine Learning, Modul 5: Unsupervised Learning - Clustering.
+// Urutan: konsep -> cara kerja K-Means -> K-Means di sklearn -> elbow -> silhouette -> hierarchical -> DBSCAN -> K-Means vs DBSCAN
+//         -> scaling -> profiling cluster -> PCA -> studi kasus -> ujian.
 Object.assign(window.MATERI, {
-  'k4-m5-b1': ART(
-    'Kamu memahami clustering sebagai pengelompokan data tanpa label dan bisa mengelompokkan indeks berdasarkan hasilnya.',
-    `<h3>Mencari kelompok alami</h3>
-<p>Clustering mengelompokkan sampel yang mirip tanpa memakai label. Hasilnya berupa nomor cluster per sampel. Kegunaannya: segmentasi pelanggan, pengelompokan dokumen, kompresi gambar, dan eksplorasi data. Karena tidak ada jawaban benar, kualitas dinilai dari kemiripan di dalam kelompok, keterpisahan antar kelompok, dan kebermaknaan bagi bisnis.</p>
-<pre class="run"><code>label = [0, 1, 0, 2, 1, 0]
-kelompok = {}
-for i, c in enumerate(label):
-    kelompok.setdefault(c, []).append(i)
-print(kelompok)</code></pre>`,
-    ['Clustering mengelompokkan data mirip tanpa label.', 'Hasilnya nomor cluster untuk setiap sampel.', 'Kualitas dinilai dari kemiripan dalam kelompok, keterpisahan antar kelompok, dan makna bisnis.'],
-    '<p>Tulis <code>kelompok_dari_label(label)</code> yang mengembalikan dictionary nomor cluster ke list indeks sampel (urutan naik).</p>',
-    'def kelompok_dari_label(label):\n    return {}\n\nprint(kelompok_dari_label([0, 1, 0]))\n',
-    'def kelompok_dari_label(label):\n    hasil = {}\n    for i, c in enumerate(label):\n        hasil.setdefault(c, []).append(i)\n    return hasil\n\nprint(kelompok_dari_label([0, 1, 0]))\n',
-    'assert kelompok_dari_label([0, 1, 0, 2, 1, 0]) == {0: [0, 2, 5], 1: [1, 4], 2: [3]}\nassert kelompok_dari_label([]) == {}'),
+  'k4-m5-b1': A({
+    judul: 'Konsep Clustering dan Kegunaannya',
+    tujuan: 'Kamu memahami clustering sebagai pengelompokan tanpa label, kegunaannya di industri, dan tantangannya.',
+    isi: `<h3>Mencari kelompok alami</h3>
+<p>Clustering mengelompokkan data sehingga anggota satu kelompok mirip satu sama lain dan berbeda dari kelompok lain, <b>tanpa label</b>. "Mirip" diukur dengan jarak atau kepadatan.</p>
+<ul><li>Segmentasi pelanggan untuk pemasaran yang berbeda per kelompok.</li>
+<li>Mengelompokkan dokumen atau produk serupa.</li>
+<li>Deteksi anomali: titik yang tidak masuk kelompok mana pun.</li>
+<li>Kompresi warna gambar.</li></ul>
+<p>Tantangannya: tidak ada "jawaban benar" untuk menilai hasil, jumlah kelompok sering tidak diketahui, dan hasil sangat dipengaruhi skala serta pilihan fitur. Makna kelompok harus ditafsirkan manusia.</p>
+<pre class="run"><code>from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+X, _ = make_blobs(n_samples=300, centers=3, cluster_std=0.8, random_state=4)
+label = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)
+import collections
+print(collections.Counter(label))</code></pre>`,
+    ringkasan: ['Clustering mengelompokkan data tanpa label berdasarkan kemiripan.', 'Dipakai untuk segmentasi, pengelompokan dokumen, dan deteksi anomali.', 'Jumlah kelompok dan maknanya harus ditentukan dan ditafsirkan.'],
+    tugas: '<p>Tulis fungsi <code>ukuran_cluster(label)</code> yang mengembalikan dictionary <code>{label: jumlah_anggota}</code>.</p>',
+    starter: 'def ukuran_cluster(label):\n    return {}\n',
+    solution: 'from collections import Counter\n\ndef ukuran_cluster(label):\n    return dict(Counter(int(l) for l in label))\n',
+    test: 'assert ukuran_cluster([0, 1, 1, 2, 2, 2]) == {0: 1, 1: 2, 2: 3}',
+  }),
 
-  'k4-m5-b2': ART(
-    'Kamu memahami gagasan k-means dan bisa menetapkan tiap titik ke pusat cluster terdekat.',
-    `<h3>K-means: pusat dan tetangga</h3>
-<p>K-means membagi data menjadi <b>k</b> cluster. Setiap cluster diwakili <b>centroid</b> (titik pusat). Langkah: (1) pilih k centroid awal, (2) <b>tetapkan</b> tiap titik ke centroid terdekat, (3) <b>perbarui</b> centroid menjadi rata-rata anggotanya, (4) ulangi sampai tidak berubah. Langkah penetapan ini yang kita latih dulu.</p>
+  'k4-m5-b2': A({
+    judul: 'Cara Kerja K-Means: Penugasan dan Pembaruan Centroid',
+    tujuan: 'Kamu memahami dua langkah berulang K-Means dan bisa menjalankan satu iterasinya secara manual.',
+    isi: `<h3>Algoritma</h3>
+<ol><li>Pilih k titik awal sebagai <b>centroid</b> (pusat).</li>
+<li><b>Penugasan</b>: setiap titik masuk ke centroid terdekat.</li>
+<li><b>Pembaruan</b>: centroid dipindah ke rata-rata anggotanya.</li>
+<li>Ulangi 2-3 sampai centroid tidak berubah.</li></ol>
+<p>K-Means meminimalkan <b>inertia</b>: jumlah kuadrat jarak setiap titik ke centroidnya. Hasil bisa bergantung pada posisi awal, maka scikit-learn memakai inisialisasi <b>k-means++</b> dan menjalankan beberapa kali (<code>n_init</code>).</p>
 <pre class="run"><code>import numpy as np
-X = np.array([[1, 1], [2, 1], [8, 8], [9, 9]])
-pusat = np.array([[0, 0], [10, 10]])
-jarak = np.linalg.norm(X[:, None, :] - pusat[None, :, :], axis=2)
-print(jarak.argmin(axis=1))</code></pre>`,
-    ['K-means membagi data menjadi k cluster dengan centroid sebagai pusat.', 'Langkah berulang: tetapkan titik ke centroid terdekat, lalu perbarui centroid.', 'Berhenti ketika penetapan tidak berubah.'],
-    '<p>Tulis <code>tetapkan(X, pusat)</code> yang mengembalikan list indeks pusat terdekat (jarak Euclid) untuk tiap titik di <code>X</code>.</p>',
-    'import numpy as np\n\ndef tetapkan(X, pusat):\n    return []\n\nprint(tetapkan([[1, 1]], [[0, 0], [9, 9]]))\n',
-    'import numpy as np\n\ndef tetapkan(X, pusat):\n    X, pusat = np.array(X, dtype=float), np.array(pusat, dtype=float)\n    jarak = np.linalg.norm(X[:, None, :] - pusat[None, :, :], axis=2)\n    return [int(i) for i in jarak.argmin(axis=1)]\n\nprint(tetapkan([[1, 1]], [[0, 0], [9, 9]]))\n',
-    'assert tetapkan([[1, 1], [2, 1], [8, 8], [9, 9]], [[0, 0], [10, 10]]) == [0, 0, 1, 1]\nassert tetapkan([[5, 5]], [[0, 0], [10, 10], [5, 6]]) == [2]'),
+X = np.array([[1, 1], [1.5, 2], [1, 0.5], [8, 8], [9, 8.5], [8.5, 9.5]])
+pusat = np.array([[1, 1], [1.5, 2]], dtype=float)       # awal yang buruk
+for it in range(4):
+    jarak = np.linalg.norm(X[:, None, :] - pusat[None, :, :], axis=2)
+    label = jarak.argmin(axis=1)
+    pusat = np.array([X[label == k].mean(axis=0) for k in range(2)])
+    print(f"iterasi {it + 1}: label {label}, pusat {pusat.round(2).tolist()}")</code></pre>`,
+    ringkasan: ['K-Means bergantian menugaskan titik ke centroid terdekat dan memperbarui centroid.', 'Tujuannya meminimalkan inertia.', 'k-means++ dan n_init mengurangi pengaruh posisi awal.'],
+    tugas: '<p>Tulis fungsi <code>tugaskan(titik, pusat)</code> tanpa library yang mengembalikan list indeks centroid terdekat (jarak Euclidean) untuk setiap titik.</p>',
+    starter: 'def tugaskan(titik, pusat):\n    return [0 for _ in titik]\n',
+    solution: 'def tugaskan(titik, pusat):\n    def jarak(a, b):\n        return sum((x - y) ** 2 for x, y in zip(a, b))\n    return [min(range(len(pusat)), key=lambda k: jarak(t, pusat[k])) for t in titik]\n',
+    test: 'assert tugaskan([[1, 1], [9, 9], [2, 1]], [[0, 0], [10, 10]]) == [0, 1, 0]',
+  }),
 
-  'k4-m5-b3': ART(
-    'Kamu bisa memperbarui centroid sebagai rata-rata anggota tiap cluster.',
-    `<h3>Langkah pembaruan</h3>
-<p>Setelah titik ditetapkan, centroid baru adalah <b>rata-rata</b> koordinat semua anggotanya. Cluster yang kosong perlu penanganan khusus (misalnya centroid dibiarkan atau diinisialisasi ulang).</p>
-<pre class="run"><code>import numpy as np
-X = np.array([[1, 1], [2, 1], [8, 8], [9, 9]])
-label = np.array([0, 0, 1, 1])
-print([X[label == c].mean(axis=0) for c in [0, 1]])</code></pre>`,
-    ['Centroid baru adalah rata-rata koordinat anggota cluster.', 'Cluster kosong perlu penanganan khusus.', 'Pembaruan dan penetapan dilakukan bergantian.'],
-    '<p>Tulis <code>hitung_pusat(X, label, k)</code> yang mengembalikan list k centroid (tiap centroid list float dibulatkan 2 desimal). Bila sebuah cluster kosong, centroid-nya <code>None</code>.</p>',
-    'def hitung_pusat(X, label, k):\n    return []\n\nprint(hitung_pusat([[1, 1]], [0], 1))\n',
-    'import numpy as np\n\ndef hitung_pusat(X, label, k):\n    X, label = np.array(X, dtype=float), np.array(label)\n    hasil = []\n    for c in range(k):\n        anggota = X[label == c]\n        hasil.append(None if len(anggota) == 0 else [round(float(v), 2) for v in anggota.mean(axis=0)])\n    return hasil\n\nprint(hitung_pusat([[1, 1]], [0], 1))\n',
-    'assert hitung_pusat([[1, 1], [2, 1], [8, 8], [9, 9]], [0, 0, 1, 1], 2) == [[1.5, 1.0], [8.5, 8.5]]\nassert hitung_pusat([[1, 2]], [0], 2) == [[1.0, 2.0], None]'),
+  'k4-m5-b3': A({
+    judul: 'K-Means dengan scikit-learn: Centroid, Inertia, dan Prediksi',
+    tujuan: 'Kamu bisa melatih K-Means, membaca centroid dan inertia, serta menugaskan data baru ke cluster.',
+    isi: `<h3>Atribut penting</h3>
+<ul><li><code>labels_</code>: label cluster setiap titik latih.</li>
+<li><code>cluster_centers_</code>: koordinat centroid.</li>
+<li><code>inertia_</code>: jumlah kuadrat jarak ke centroid.</li>
+<li><code>predict(X_baru)</code>: menugaskan data baru.</li></ul>
+<p>Batasan K-Means: mengasumsikan cluster berbentuk bulat dengan ukuran mirip, harus menentukan k di awal, dan peka outlier.</p>
+<pre class="run"><code>from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+X, _ = make_blobs(n_samples=200, centers=[[2, 2], [8, 3], [5, 8]], cluster_std=0.9, random_state=1)
+km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)
+print("centroid:", km.cluster_centers_.round(2).tolist())
+print("inertia:", round(km.inertia_, 1))
+print("data baru:", km.predict([[2.5, 1.5], [5, 7.5]]))</code></pre>`,
+    ringkasan: ['labels_, cluster_centers_, dan inertia_ merangkum hasil K-Means.', 'predict menugaskan data baru ke cluster terdekat.', 'K-Means cocok untuk cluster bulat berukuran mirip.'],
+    tugas: '<p>Tulis fungsi <code>pusat_terurut(X, k)</code> yang melatih KMeans (n_init=10, random_state=0) dan mengembalikan list centroid (dibulatkan 1 desimal) diurutkan menurut koordinat pertama.</p>',
+    starter: 'from sklearn.cluster import KMeans\n\ndef pusat_terurut(X, k):\n    return []\n',
+    solution: 'from sklearn.cluster import KMeans\n\ndef pusat_terurut(X, k):\n    c = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).cluster_centers_\n    return sorted([[round(float(v), 1) for v in p] for p in c])\n',
+    test: 'X = [[0, 0], [0, 2], [10, 0], [10, 2]]\nassert pusat_terurut(X, 2) == [[0.0, 1.0], [10.0, 1.0]]',
+  }),
 
-  'k4-m5-b4': ART(
-    'Kamu bisa menjalankan k-means lengkap dan memahami bahwa hasilnya bergantung pada inisialisasi.',
-    `<h3>K-means penuh</h3>
-<p>Ulangi penetapan dan pembaruan sampai centroid stabil. Hasil bergantung pada centroid awal, dan bisa terjebak pada solusi kurang baik (optimum lokal). Karena itu scikit-learn menjalankannya berkali-kali (<code>n_init</code>) dan memakai inisialisasi pintar <code>k-means++</code>.</p>
-<pre class="run"><code>from sklearn.cluster import KMeans
-import numpy as np
-X = np.array([[1, 1], [2, 1], [1, 2], [8, 8], [9, 9], [8, 9]])
-m = KMeans(n_clusters=2, n_init=10, random_state=0).fit(X)
-print(sorted(m.cluster_centers_.round(2).tolist()))</code></pre>`,
-    ['K-means mengulang penetapan dan pembaruan sampai stabil.', 'Hasil bergantung pada inisialisasi dan bisa terjebak optimum lokal.', 'scikit-learn memakai k-means++ dan beberapa percobaan (n_init).'],
-    '<p>Tulis <code>kmeans(X, pusat_awal, maks_iter)</code> yang menjalankan penetapan lalu pembaruan berulang (berhenti bila penetapan tak berubah atau mencapai <code>maks_iter</code>). Kembalikan list centroid akhir (list float, 2 desimal). Cluster kosong mempertahankan centroid lamanya.</p>',
-    'import numpy as np\n\ndef kmeans(X, pusat_awal, maks_iter=100):\n    return pusat_awal\n\nprint(kmeans([[1, 1], [9, 9]], [[0, 0], [10, 10]]))\n',
-    'import numpy as np\n\ndef kmeans(X, pusat_awal, maks_iter=100):\n    X = np.array(X, dtype=float)\n    pusat = np.array(pusat_awal, dtype=float)\n    label = None\n    for _ in range(maks_iter):\n        baru = np.linalg.norm(X[:, None, :] - pusat[None, :, :], axis=2).argmin(axis=1)\n        if label is not None and (baru == label).all():\n            break\n        label = baru\n        for c in range(len(pusat)):\n            if (label == c).any():\n                pusat[c] = X[label == c].mean(axis=0)\n    return [[round(float(v), 2) for v in p] for p in pusat]\n\nprint(kmeans([[1, 1], [9, 9]], [[0, 0], [10, 10]]))\n',
-    'X = [[1, 1], [2, 1], [1, 2], [8, 8], [9, 9], [8, 9]]\nassert kmeans(X, [[0, 0], [10, 10]]) == [[1.33, 1.33], [8.33, 8.67]]\nassert kmeans(X, [[0, 0], [10, 10]], 0) == [[0.0, 0.0], [10.0, 10.0]]\nassert kmeans([[1, 1]], [[0, 0], [50, 50]]) == [[1.0, 1.0], [50.0, 50.0]]'),
+  'k4-m5-b4': A({
+    judul: 'Memilih Jumlah Cluster dengan Metode Elbow',
+    tujuan: 'Kamu bisa memakai kurva inertia terhadap k untuk memperkirakan jumlah cluster yang wajar.',
+    isi: `<h3>Elbow</h3>
+<p>Inertia selalu turun bila k bertambah (k = n membuat inertia 0). Yang dicari adalah titik <b>siku</b>: setelah k itu, penurunan inertia melandai, sehingga menambah cluster tidak memberi banyak manfaat.</p>
+<p>Siku kadang tidak jelas. Lengkapi dengan silhouette (artikel berikutnya) dan pertimbangan bisnis: berapa segmen yang bisa ditindaklanjuti tim pemasaran?</p>
+<pre class="run"><code>from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+X, _ = make_blobs(n_samples=400, centers=4, cluster_std=1.0, random_state=7)
+sebelum = None
+for k in range(1, 8):
+    inertia = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).inertia_
+    turun = "" if sebelum is None else f"turun {100 * (sebelum - inertia) / sebelum:5.1f}%"
+    print(f"k={k} inertia={inertia:9.1f} {turun}")
+    sebelum = inertia</code></pre>`,
+    ringkasan: ['Inertia selalu turun saat k bertambah.', 'Siku adalah k setelah penurunan inertia melandai.', 'Lengkapi elbow dengan silhouette dan pertimbangan bisnis.'],
+    tugas: '<p>Tulis fungsi <code>daftar_inertia(X, ks)</code> yang mengembalikan list inertia (dibulatkan 1 desimal) untuk setiap k di ks memakai KMeans(n_init=10, random_state=0).</p>',
+    starter: 'from sklearn.cluster import KMeans\n\ndef daftar_inertia(X, ks):\n    return []\n',
+    solution: 'from sklearn.cluster import KMeans\n\ndef daftar_inertia(X, ks):\n    return [round(float(KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).inertia_), 1) for k in ks]\n',
+    test: 'X = [[0, 0], [0, 2], [10, 0], [10, 2]]\nh = daftar_inertia(X, [1, 2, 4])\nassert h[1] == 4.0 and h[2] == 0.0 and h[0] > h[1]',
+  }),
 
-  'k4-m5-b5': ART(
-    'Kamu bisa menghitung inersia dan memakai metode elbow untuk memilih jumlah cluster.',
-    `<h3>Memilih k</h3>
-<p><b>Inersia</b> adalah jumlah kuadrat jarak tiap titik ke centroid clusternya. Makin besar k, inersia makin kecil (k = jumlah sampel memberi inersia 0), jadi kita tidak mencari inersia terkecil. <b>Metode elbow</b>: plot inersia terhadap k dan pilih titik "siku" tempat penurunan mulai melandai.</p>
-<pre class="run"><code>from sklearn.cluster import KMeans
-from sklearn.datasets import make_blobs
-X, _ = make_blobs(n_samples=150, centers=3, random_state=0)
-for k in range(1, 6):
-    print(k, round(KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).inertia_))</code></pre>`,
-    ['Inersia adalah jumlah kuadrat jarak titik ke centroid-nya.', 'Inersia selalu turun saat k naik, jadi cari "siku" kurvanya.', 'Pilihan k juga harus masuk akal bagi bisnis.'],
-    '<p>Tulis <code>inersia(X, label, pusat)</code> yang mengembalikan jumlah kuadrat jarak Euclid tiap titik ke pusat clusternya (<code>pusat[label[i]]</code>), dibulatkan 3 desimal.</p>',
-    'def inersia(X, label, pusat):\n    return 0.0\n\nprint(inersia([[0, 0]], [0], [[1, 1]]))\n',
-    'import numpy as np\n\ndef inersia(X, label, pusat):\n    X, pusat = np.array(X, dtype=float), np.array(pusat, dtype=float)\n    return round(float(sum(((X[i] - pusat[l]) ** 2).sum() for i, l in enumerate(label))), 3)\n\nprint(inersia([[0, 0]], [0], [[1, 1]]))\n',
-    'assert inersia([[1, 1], [2, 1], [8, 8], [9, 9]], [0, 0, 1, 1], [[1.5, 1.0], [8.5, 8.5]]) == 1.5\nassert inersia([[3, 4]], [0], [[0, 0]]) == 25.0'),
-
-  'k4-m5-b6': ART(
-    'Kamu memahami silhouette score untuk menilai kualitas cluster tanpa label.',
-    `<h3>Silhouette</h3>
-<p>Untuk tiap titik: <code>a</code> = rata-rata jarak ke anggota clusternya sendiri, <code>b</code> = rata-rata jarak ke cluster terdekat lainnya. Silhouette = <code>(b - a) / max(a, b)</code>. Nilai dekat 1 berarti titik cocok di clusternya, dekat 0 berarti di perbatasan, negatif berarti mungkin salah cluster. Rata-rata seluruh titik menilai kualitas clustering dan membantu memilih k.</p>
-<pre class="run"><code>from sklearn.cluster import KMeans
-from sklearn.datasets import make_blobs
+  'k4-m5-b5': A({
+    judul: 'Silhouette Score untuk Menilai Kualitas Cluster',
+    tujuan: 'Kamu bisa menghitung dan menafsirkan silhouette score serta memakainya untuk memilih k.',
+    isi: `<h3>Silhouette</h3>
+<p>Untuk setiap titik: <code>a</code> = rata-rata jarak ke anggota cluster sendiri, <code>b</code> = rata-rata jarak ke cluster terdekat lain. Silhouette <code>s = (b - a) / max(a, b)</code>, bernilai -1 sampai 1.</p>
+<ul><li>Mendekati 1: titik jauh dari cluster lain, cluster terpisah baik.</li><li>Sekitar 0: di perbatasan.</li><li>Negatif: mungkin salah cluster.</li></ul>
+<p>Rata-rata silhouette seluruh titik (<code>silhouette_score</code>) bisa dibandingkan antar k.</p>
+<pre class="run"><code>from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
-X, _ = make_blobs(n_samples=150, centers=3, random_state=0)
-for k in [2, 3, 4]:
-    lab = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)
-    print(k, round(silhouette_score(X, lab), 3))</code></pre>`,
-    ['Silhouette = (b - a) / max(a, b) dengan a jarak dalam cluster dan b jarak ke cluster terdekat lain.', 'Mendekati 1 bagus, dekat 0 di perbatasan, negatif mungkin salah cluster.', 'Rata-rata silhouette membantu memilih k.'],
-    '<p>Tulis <code>silhouette_titik(a, b)</code> yang mengembalikan <code>(b - a) / max(a, b)</code> dibulatkan 4 desimal (0.0 bila keduanya 0).</p>',
-    'def silhouette_titik(a, b):\n    return 0.0\n\nprint(silhouette_titik(1, 3))\n',
-    'def silhouette_titik(a, b):\n    m = max(a, b)\n    return 0.0 if m == 0 else round((b - a) / m, 4)\n\nprint(silhouette_titik(1, 3))\n',
-    'assert silhouette_titik(1, 3) == 0.6667\nassert silhouette_titik(2, 2) == 0.0\nassert silhouette_titik(4, 2) == -0.5\nassert silhouette_titik(0, 0) == 0.0'),
+X, _ = make_blobs(n_samples=400, centers=4, cluster_std=1.0, random_state=7)
+for k in range(2, 8):
+    label = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)
+    print(f"k={k} silhouette={silhouette_score(X, label):.3f}")</code></pre>`,
+    ringkasan: ['Silhouette membandingkan jarak ke cluster sendiri dan cluster terdekat lain.', 'Nilai mendekati 1 berarti cluster terpisah baik.', 'Pilih k dengan silhouette rata-rata tertinggi, lalu cek maknanya.'],
+    tugas: '<p>Tulis fungsi <code>silhouette_titik(a, b)</code> yang mengembalikan silhouette satu titik <code>(b - a) / max(a, b)</code> dibulatkan 3 desimal.</p>',
+    starter: 'def silhouette_titik(a, b):\n    return 0.0\n',
+    solution: 'def silhouette_titik(a, b):\n    return round((b - a) / max(a, b), 3)\n',
+    test: 'assert silhouette_titik(1, 4) == 0.75 and silhouette_titik(4, 1) == -0.75 and silhouette_titik(2, 2) == 0.0',
+  }),
 
-  'k4-m5-b7': ART(
-    'Kamu memahami hierarchical clustering dan ukuran jarak antar cluster (linkage).',
-    `<h3>Dari bawah ke atas</h3>
-<p>Hierarchical (agglomerative) clustering memulai dengan tiap titik sebagai cluster sendiri, lalu berulang menggabungkan dua cluster terdekat sampai tersisa satu. Hasilnya <b>dendrogram</b>; dengan memotongnya pada ketinggian tertentu kita mendapat jumlah cluster. Jarak antar cluster ditentukan <b>linkage</b>: <i>single</i> (jarak terdekat antar anggota), <i>complete</i> (terjauh), <i>average</i>, atau <i>ward</i>. Tidak perlu menentukan k di awal, tetapi lambat untuk data besar.</p>
-<pre class="run"><code>from sklearn.cluster import AgglomerativeClustering
-import numpy as np
-X = np.array([[1, 1], [1.2, 1], [5, 5], [5.1, 5.2], [9, 9]])
-print(AgglomerativeClustering(n_clusters=3).fit_predict(X))</code></pre>`,
-    ['Agglomerative memulai dari tiap titik sendiri lalu menggabungkan cluster terdekat.', 'Dendrogram dipotong untuk mendapatkan jumlah cluster.', 'Linkage (single, complete, average, ward) menentukan jarak antar cluster.'],
-    '<p>Tulis <code>jarak_single(A, B)</code> yang mengembalikan jarak terkecil antara sembarang titik di cluster <code>A</code> dan sembarang titik di cluster <code>B</code> (Euclid), dibulatkan 3 desimal, dan <code>jarak_complete(A, B)</code> untuk yang terjauh.</p>',
-    'def jarak_single(A, B):\n    return 0.0\n\ndef jarak_complete(A, B):\n    return 0.0\n\nprint(jarak_single([[0, 0]], [[3, 4]]))\n',
-    'import math\n\ndef _semua(A, B):\n    return [math.dist(a, b) for a in A for b in B]\n\ndef jarak_single(A, B):\n    return round(min(_semua(A, B)), 3)\n\ndef jarak_complete(A, B):\n    return round(max(_semua(A, B)), 3)\n\nprint(jarak_single([[0, 0]], [[3, 4]]))\n',
-    'A = [[0, 0], [1, 0]]\nB = [[4, 0], [6, 0]]\nassert jarak_single(A, B) == 3.0\nassert jarak_complete(A, B) == 6.0\nassert jarak_single([[0, 0]], [[3, 4]]) == 5.0'),
-
-  'k4-m5-b8': ART(
-    'Kamu memahami DBSCAN yang mengelompokkan berdasarkan kepadatan dan menandai derau.',
-    `<h3>Kepadatan, bukan pusat</h3>
-<p>DBSCAN mengelompokkan titik yang rapat dan menandai titik terpencil sebagai <b>derau</b> (label -1). Dua parameter: <code>eps</code> (radius tetangga) dan <code>min_samples</code> (minimal tetangga agar sebuah titik menjadi titik inti). Keunggulan: bentuk cluster bebas (bukan hanya bulat), tak perlu menentukan k, dan tahan pencilan. Kelemahan: sulit bila kepadatan cluster berbeda-beda.</p>
-<pre class="run"><code>from sklearn.cluster import DBSCAN
-import numpy as np
-X = np.array([[1, 1], [1.1, 1], [1, 1.1], [5, 5], [5.1, 5], [20, 20]])
-print(DBSCAN(eps=0.5, min_samples=2).fit_predict(X))</code></pre>`,
-    ['DBSCAN mengelompokkan titik rapat dan menandai titik terpencil sebagai derau (-1).', 'Parameter utama: eps (radius) dan min_samples.', 'Cluster boleh berbentuk bebas dan k tidak perlu ditentukan.'],
-    '<p>Tulis <code>titik_inti(X, eps, min_samples)</code> yang mengembalikan list indeks titik inti: titik yang punya setidaknya <code>min_samples</code> titik (termasuk dirinya sendiri) dalam jarak <code>&lt;= eps</code>.</p>',
-    'def titik_inti(X, eps, min_samples):\n    return []\n\nprint(titik_inti([[0, 0]], 1, 1))\n',
-    'import math\n\ndef titik_inti(X, eps, min_samples):\n    return [i for i, p in enumerate(X) if sum(math.dist(p, q) <= eps for q in X) >= min_samples]\n\nprint(titik_inti([[0, 0]], 1, 1))\n',
-    'X = [[1, 1], [1.1, 1], [1, 1.1], [5, 5], [5.1, 5], [20, 20]]\nassert titik_inti(X, 0.5, 3) == [0, 1, 2]\nassert titik_inti(X, 0.5, 2) == [0, 1, 2, 3, 4]\nassert titik_inti(X, 0.5, 1) == [0, 1, 2, 3, 4, 5]'),
-
-  'k4-m5-b9': ART(
-    'Kamu memahami mengapa fitur harus diskalakan sebelum clustering berbasis jarak.',
-    `<h3>Skala menentukan siapa yang berpengaruh</h3>
-<p>Bila satu fitur bernilai ribuan (gaji) dan yang lain puluhan (umur), jarak Euclid hampir seluruhnya ditentukan gaji. Standarisasi menyamakan skala sehingga setiap fitur berperan. Tanpa scaling, cluster sering hanya mencerminkan satu fitur.</p>
+  'k4-m5-b6': A({
+    judul: 'Hierarchical Clustering dan Dendrogram',
+    tujuan: 'Kamu memahami agglomerative clustering, jenis linkage, dan cara membaca dendrogram.',
+    isi: `<h3>Dari bawah ke atas</h3>
+<p>Agglomerative clustering memulai dengan setiap titik sebagai cluster sendiri, lalu berulang menggabungkan dua cluster terdekat sampai tersisa satu. Riwayat penggabungan digambar sebagai <b>dendrogram</b>; memotong dendrogram pada ketinggian tertentu menghasilkan sejumlah cluster.</p>
+<table><thead><tr><th>Linkage</th><th>Jarak antar cluster</th></tr></thead><tbody>
+<tr><td>ward</td><td>kenaikan varians terkecil (bawaan, mirip K-Means)</td></tr>
+<tr><td>complete</td><td>jarak terjauh antar anggota</td></tr>
+<tr><td>average</td><td>rata-rata jarak antar anggota</td></tr>
+<tr><td>single</td><td>jarak terdekat, bisa membentuk rantai panjang</td></tr></tbody></table>
+<p>Kelebihan: tidak perlu menentukan k di awal dan hasilnya mudah divisualkan. Kekurangan: lambat untuk data besar (puluhan ribu titik).</p>
 <pre class="run"><code>import numpy as np
-a, b = np.array([30, 5_000_000]), np.array([55, 5_100_000])
-print(np.linalg.norm(a - b))     # didominasi selisih gaji</code></pre>`,
-    ['Fitur berskala besar mendominasi jarak Euclid.', 'Standarisasi menyamakan peran setiap fitur.', 'Tanpa scaling, cluster sering hanya mencerminkan satu fitur.'],
-    '<p>Tulis <code>standarisasi_kolom(X)</code> yang menstandarkan tiap kolom matriks (rata-rata 0, simpangan baku populasi 1) dan mengembalikan list bersarang dibulatkan 3 desimal. Kolom konstan menjadi 0.0.</p>',
-    'import numpy as np\n\ndef standarisasi_kolom(X):\n    return X\n\nprint(standarisasi_kolom([[1, 2], [3, 4]]))\n',
-    'import numpy as np\n\ndef standarisasi_kolom(X):\n    A = np.array(X, dtype=float)\n    sd = A.std(axis=0)\n    sd[sd == 0] = 1.0\n    Z = (A - A.mean(axis=0)) / sd\n    return [[round(float(v), 3) for v in baris] for baris in Z]\n\nprint(standarisasi_kolom([[1, 2], [3, 4]]))\n',
-    'assert standarisasi_kolom([[1, 10], [3, 30]]) == [[-1.0, -1.0], [1.0, 1.0]]\nassert standarisasi_kolom([[5, 1], [5, 3]]) == [[0.0, -1.0], [0.0, 1.0]]'),
+from sklearn.cluster import AgglomerativeClustering
+from scipy.cluster.hierarchy import linkage, fcluster
+X = np.array([[1, 1], [1.2, 1.1], [5, 5], [5.1, 4.9], [9, 1], [9.2, 1.3]])
+Z = linkage(X, method="ward")
+print("tinggi gabungan:", Z[:, 2].round(2))
+print("potong jadi 3:", fcluster(Z, t=3, criterion="maxclust"))
+print("sklearn:", AgglomerativeClustering(n_clusters=3).fit_predict(X))</code></pre>`,
+    ringkasan: ['Agglomerative menggabungkan cluster terdekat dari bawah ke atas.', 'Dendrogram dipotong untuk menentukan jumlah cluster.', 'Linkage ward, complete, average, single menghasilkan bentuk cluster berbeda.'],
+    tugas: '<p>Tulis fungsi <code>agglo(X, k, linkage)</code> yang mengembalikan banyaknya anggota cluster terbesar dari AgglomerativeClustering.</p>',
+    starter: 'from sklearn.cluster import AgglomerativeClustering\n\ndef agglo(X, k, linkage):\n    return 0\n',
+    solution: 'from collections import Counter\nfrom sklearn.cluster import AgglomerativeClustering\n\ndef agglo(X, k, linkage):\n    label = AgglomerativeClustering(n_clusters=k, linkage=linkage).fit_predict(X)\n    return max(Counter(label).values())\n',
+    test: 'X = [[1, 1], [1.2, 1.1], [1.1, 0.9], [5, 5], [9, 1]]\nassert agglo(X, 3, "ward") == 3 and agglo(X, 2, "average") == 4',
+  }),
 
-  'k4-m5-b10': ART(
-    'Kamu bisa menafsirkan cluster dengan membuat profil rata-rata fitur tiap cluster.',
-    `<h3>Memberi makna pada cluster</h3>
-<p>Nomor cluster tidak bermakna sendiri. Bermaknalah dengan <b>profil</b>: rata-rata tiap fitur per cluster, lalu beri nama yang masuk akal secara bisnis ("pembeli hemat", "pelanggan setia bernilai tinggi"). Sertakan ukuran tiap cluster dan periksa kestabilan hasil dengan seed berbeda.</p>
+  'k4-m5-b7': A({
+    judul: 'DBSCAN: Clustering Berbasis Kepadatan',
+    tujuan: 'Kamu memahami cara kerja DBSCAN, parameter eps dan min_samples, serta label noise.',
+    isi: `<h3>Kepadatan, bukan pusat</h3>
+<p>DBSCAN mengelompokkan titik yang berada di wilayah padat. Sebuah titik adalah <b>core point</b> bila dalam radius <code>eps</code> terdapat minimal <code>min_samples</code> titik. Cluster tumbuh dari core point ke tetangganya. Titik yang tidak terjangkau cluster mana pun diberi label <b>-1 (noise)</b>.</p>
+<ul><li>Tidak perlu menentukan jumlah cluster.</li><li>Bisa menemukan cluster berbentuk bebas.</li><li>Otomatis mendeteksi outlier.</li>
+<li>Sulit bila kepadatan cluster sangat berbeda; eps harus dipilih hati-hati (bantu dengan plot jarak ke tetangga ke-k).</li></ul>
 <pre class="run"><code>import numpy as np
-X = np.array([[20, 100], [22, 120], [60, 900], [58, 880]])
-label = np.array([0, 0, 1, 1])
-for c in [0, 1]:
-    print(c, X[label == c].mean(axis=0))</code></pre>`,
-    ['Cluster bermakna lewat profil rata-rata fitur.', 'Beri nama yang masuk akal secara bisnis.', 'Periksa ukuran dan kestabilan cluster.'],
-    '<p>Tulis <code>profil_cluster(X, label)</code> yang mengembalikan dictionary cluster ke <code>(jumlah, [rata fitur 1 desimal])</code>.</p>',
-    'def profil_cluster(X, label):\n    return {}\n\nprint(profil_cluster([[1, 2]], [0]))\n',
-    'import numpy as np\n\ndef profil_cluster(X, label):\n    X, label = np.array(X, dtype=float), np.array(label)\n    return {int(c): (int((label == c).sum()), [round(float(v), 1) for v in X[label == c].mean(axis=0)]) for c in sorted(set(label.tolist()))}\n\nprint(profil_cluster([[1, 2]], [0]))\n',
-    'X = [[20, 100], [22, 120], [60, 900], [58, 880]]\nassert profil_cluster(X, [0, 0, 1, 1]) == {0: (2, [21.0, 110.0]), 1: (2, [59.0, 890.0])}\nassert profil_cluster([[1, 1]], [3]) == {3: (1, [1.0, 1.0])}'),
+from sklearn.cluster import DBSCAN
+X = np.array([[1, 1], [1.2, 1.1], [0.9, 1.0], [5, 5], [5.1, 5.2], [4.9, 5.0], [9, 9]])
+for eps in [0.3, 1.0, 6.0]:
+    label = DBSCAN(eps=eps, min_samples=2).fit_predict(X)
+    print(f"eps={eps}: {label}")</code></pre>`,
+    ringkasan: ['DBSCAN membentuk cluster dari wilayah padat di sekitar core point.', 'Titik yang tidak terjangkau diberi label -1 (noise).', 'eps dan min_samples menentukan apa yang dianggap padat.'],
+    tugas: '<p>Tulis fungsi <code>jumlah_noise(X, eps, min_samples)</code> yang mengembalikan banyaknya titik berlabel -1 dari DBSCAN.</p>',
+    starter: 'from sklearn.cluster import DBSCAN\n\ndef jumlah_noise(X, eps, min_samples):\n    return 0\n',
+    solution: 'from sklearn.cluster import DBSCAN\n\ndef jumlah_noise(X, eps, min_samples):\n    return int((DBSCAN(eps=eps, min_samples=min_samples).fit_predict(X) == -1).sum())\n',
+    test: 'X = [[1, 1], [1.2, 1.1], [0.9, 1.0], [5, 5], [5.1, 5.2], [9, 9]]\nassert jumlah_noise(X, 1.0, 2) == 1 and jumlah_noise(X, 1.0, 3) == 3',
+  }),
 
-  'k4-m5-b11': ART(
-    'Kamu bisa memakai PCA untuk meringkas banyak fitur menjadi sedikit komponen dan memvisualisasikan cluster.',
-    `<h3>Reduksi dimensi</h3>
-<p>PCA (principal component analysis) menemukan arah-arah baru (komponen) yang menangkap variasi data terbanyak. Dengan 2 komponen pertama, data berdimensi tinggi bisa digambar dua dimensi. <code>explained_variance_ratio_</code> menunjukkan porsi variasi tiap komponen. Skalakan fitur sebelum PCA.</p>
-<pre class="run"><code>from sklearn.datasets import load_iris
-from sklearn.decomposition import PCA
-X = load_iris().data
-p = PCA(n_components=2).fit(X)
-print(p.explained_variance_ratio_.round(3), p.explained_variance_ratio_.sum().round(3))</code></pre>`,
-    ['PCA meringkas fitur menjadi komponen yang menangkap variasi terbanyak.', 'explained_variance_ratio_ menunjukkan porsi variasi tiap komponen.', 'Skalakan fitur sebelum PCA dan pakai dua komponen untuk visualisasi.'],
-    '<p>Tulis <code>variasi_dijelaskan(X, n)</code> yang mengembalikan total <code>explained_variance_ratio_</code> dari <code>PCA(n_components=n)</code> dibulatkan 3 desimal (float).</p>',
-    'from sklearn.decomposition import PCA\n\ndef variasi_dijelaskan(X, n):\n    return 0.0\n\nprint(variasi_dijelaskan([[1, 2], [3, 4], [5, 7]], 1))\n',
-    'from sklearn.decomposition import PCA\n\ndef variasi_dijelaskan(X, n):\n    return round(float(PCA(n_components=n).fit(X).explained_variance_ratio_.sum()), 3)\n\nprint(variasi_dijelaskan([[1, 2], [3, 4], [5, 7]], 1))\n',
-    'from sklearn.datasets import load_iris\nX = load_iris().data\nassert variasi_dijelaskan(X, 2) == 0.978\nassert variasi_dijelaskan(X, 4) == 1.0\nassert variasi_dijelaskan(X, 1) == 0.925'),
+  'k4-m5-b8': A({
+    judul: 'K-Means atau DBSCAN: Bentuk Cluster Menentukan Pilihan',
+    tujuan: 'Kamu bisa memilih algoritma clustering berdasarkan bentuk data, outlier, dan kebutuhan bisnis.',
+    isi: `<h3>Perbandingan</h3>
+<table><thead><tr><th>Aspek</th><th>K-Means</th><th>Hierarchical</th><th>DBSCAN</th></tr></thead><tbody>
+<tr><td>Jumlah cluster</td><td>ditentukan</td><td>dipilih dari dendrogram</td><td>otomatis</td></tr>
+<tr><td>Bentuk cluster</td><td>bulat</td><td>tergantung linkage</td><td>bebas</td></tr>
+<tr><td>Outlier</td><td>ikut cluster, menggeser centroid</td><td>ikut cluster</td><td>dilabeli noise</td></tr>
+<tr><td>Data besar</td><td>cepat</td><td>lambat</td><td>sedang</td></tr></tbody></table>
+<pre class="run"><code>from sklearn.datasets import make_moons
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.metrics import adjusted_rand_score
+X, y = make_moons(n_samples=300, noise=0.06, random_state=0)
+km = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(X)
+db = DBSCAN(eps=0.2, min_samples=5).fit_predict(X)
+print("kecocokan dengan bentuk asli (ARI): K-Means", round(adjusted_rand_score(y, km), 3), "| DBSCAN", round(adjusted_rand_score(y, db), 3))</code></pre>
+<p>Pada data berbentuk bulan sabit, K-Means memotong lurus di tengah, sedangkan DBSCAN mengikuti bentuknya.</p>`,
+    ringkasan: ['K-Means cepat untuk cluster bulat, DBSCAN untuk bentuk bebas dan outlier.', 'Hierarchical cocok untuk data kecil dan eksplorasi struktur.', 'Pilih berdasarkan bentuk data, outlier, ukuran, dan kebutuhan.'],
+    tugas: '<p>Tulis fungsi <code>saran_algoritma(bentuk_bebas, ada_outlier, data_besar)</code>: kembalikan <code>"DBSCAN"</code> bila bentuk bebas atau ada outlier; selain itu <code>"K-Means"</code> bila data besar, dan <code>"Hierarchical"</code> bila tidak.</p>',
+    starter: 'def saran_algoritma(bentuk_bebas, ada_outlier, data_besar):\n    return "K-Means"\n',
+    solution: 'def saran_algoritma(bentuk_bebas, ada_outlier, data_besar):\n    if bentuk_bebas or ada_outlier:\n        return "DBSCAN"\n    return "K-Means" if data_besar else "Hierarchical"\n',
+    test: 'assert saran_algoritma(True, False, True) == "DBSCAN" and saran_algoritma(False, False, True) == "K-Means" and saran_algoritma(False, False, False) == "Hierarchical"',
+  }),
 
-  'k4-m5-b12': ART(
-    'Kamu bisa mengerjakan studi kasus segmentasi pelanggan dari data hingga profil segmen.',
-    `<h3>Segmentasi pelanggan</h3>
-<p>Toko ingin mengelompokkan pelanggan berdasarkan frekuensi belanja per bulan dan rata-rata nilai belanja agar promosi tepat sasaran. Alur: buat atau muat data, standarisasi, pilih k lewat elbow dan silhouette, jalankan k-means, buat profil, dan beri nama tiap segmen.</p>
+  'k4-m5-b9': A({
+    judul: 'Scaling dan Pemilihan Fitur untuk Clustering',
+    tujuan: 'Kamu memahami kenapa clustering wajib memakai fitur berskala setara dan bagaimana memilih fitur yang bermakna.',
+    isi: `<h3>Skala menentukan siapa yang berpengaruh</h3>
+<p>Clustering berbasis jarak. Bila belanja dalam rupiah (ratusan ribu) dan frekuensi dalam kali (puluhan), jarak hampir sepenuhnya ditentukan belanja. Standarkan fitur dulu.</p>
+<ul><li>Pilih fitur sesuai tujuan segmentasi (perilaku belanja, bukan nomor ID).</li>
+<li>Fitur sangat miring (belanja) sering lebih baik di-log dulu.</li>
+<li>Fitur kategori perlu encoding; untuk campuran numerik-kategori ada algoritma khusus (k-prototypes).</li></ul>
 <pre class="run"><code>import numpy as np
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
+# [belanja_rupiah, frekuensi_kunjungan]
+X = np.array([[100_000, 2], [110_000, 30], [105_000, 3], [900_000, 2], [880_000, 28], [910_000, 31]])
+tanpa = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(X)
+dengan = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(StandardScaler().fit_transform(X))
+print("tanpa scaling:", tanpa)
+print("dengan scaling:", dengan)</code></pre>
+<p>Dengan 2 cluster, keduanya sama-sama memisah menurut belanja. Coba ubah ke 4 cluster: hanya versi berskala yang juga memperhatikan frekuensi.</p>`,
+    ringkasan: ['Clustering berbasis jarak sehingga fitur harus berskala setara.', 'Pilih fitur sesuai tujuan segmentasi dan transformasi fitur yang miring.', 'Kategori perlu encoding atau algoritma khusus.'],
+    tugas: '<p>Tulis fungsi <code>cluster_berskala(X, k)</code> yang menstandarkan X dengan StandardScaler, lalu mengembalikan label KMeans(n_init=10, random_state=0) sebagai list int.</p>',
+    starter: 'from sklearn.cluster import KMeans\n\ndef cluster_berskala(X, k):\n    return [int(l) for l in KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)]\n',
+    solution: 'from sklearn.cluster import KMeans\nfrom sklearn.preprocessing import StandardScaler\n\ndef cluster_berskala(X, k):\n    return [int(l) for l in KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(StandardScaler().fit_transform(X))]\n',
+    test: 'X = [[100000, 1], [100100, 50], [100400, 2], [100500, 49]]\nl = cluster_berskala(X, 2)\nassert l[0] == l[2] and l[1] == l[3] and l[0] != l[1]',
+  }),
 
-rng = np.random.default_rng(1)
-hemat = rng.normal([2, 50], [0.5, 8], (60, 2))
-reguler = rng.normal([6, 150], [1, 20], (60, 2))
-loyal = rng.normal([12, 400], [1.5, 40], (30, 2))
-X = StandardScaler().fit_transform(np.vstack([hemat, reguler, loyal]))
-lab = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)
-print(sorted(np.bincount(lab).tolist()))</code></pre>`,
-    ['Segmentasi memakai fitur perilaku seperti frekuensi dan nilai belanja.', 'Alur: standarisasi, pilih k, k-means, profil, beri nama segmen.', 'Segmen harus bermakna dan bisa ditindaklanjuti.'],
-    '<p>Tulis <code>ukuran_segmen(seed)</code> yang membangkitkan tiga kelompok pelanggan seperti contoh (rng seed <code>seed</code>), menstandarkan, menjalankan <code>KMeans(n_clusters=3, n_init=10, random_state=0)</code>, dan mengembalikan list ukuran cluster terurut naik.</p>',
-    'import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.preprocessing import StandardScaler\n\ndef ukuran_segmen(seed):\n    return []\n\nprint(ukuran_segmen(1))\n',
-    'import numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.preprocessing import StandardScaler\n\ndef ukuran_segmen(seed):\n    rng = np.random.default_rng(seed)\n    hemat = rng.normal([2, 50], [0.5, 8], (60, 2))\n    reguler = rng.normal([6, 150], [1, 20], (60, 2))\n    loyal = rng.normal([12, 400], [1.5, 40], (30, 2))\n    X = StandardScaler().fit_transform(np.vstack([hemat, reguler, loyal]))\n    lab = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)\n    return sorted(int(v) for v in np.bincount(lab))\n\nprint(ukuran_segmen(1))\n',
-    'u = ukuran_segmen(1)\nassert len(u) == 3 and sum(u) == 150 and u[0] >= 25 and u == sorted(u)'),
+  'k4-m5-b10': A({
+    judul: 'Profiling dan Interpretasi Cluster',
+    tujuan: 'Kamu bisa membuat profil setiap cluster, memberi nama yang bermakna, dan menghubungkannya dengan tindakan bisnis.',
+    isi: `<h3>Dari nomor ke makna</h3>
+<p>Label 0, 1, 2 tidak bermakna sendiri. Buat <b>profil</b>: rata-rata atau median setiap fitur per cluster, ukuran cluster, dan bandingkan dengan rata-rata keseluruhan. Lalu beri nama yang menggambarkan perilaku (misalnya "Pembeli Setia", "Pemburu Diskon") dan tindakan yang sesuai.</p>
+<pre class="run"><code>import numpy as np
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+rng = np.random.default_rng(3)
+df = pd.DataFrame({
+    "frekuensi": np.r_[rng.normal(25, 3, 50), rng.normal(5, 2, 50), rng.normal(12, 3, 50)],
+    "belanja_rata": np.r_[rng.normal(150, 20, 50), rng.normal(400, 50, 50), rng.normal(80, 15, 50)],
+})
+df["cluster"] = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(StandardScaler().fit_transform(df))
+profil = df.groupby("cluster").agg(jumlah=("frekuensi", "size"), frekuensi=("frekuensi", "mean"), belanja=("belanja_rata", "mean")).round(1)
+print(profil)
+print((profil[["frekuensi", "belanja"]] / df[["frekuensi", "belanja_rata"]].mean().values).round(2))</code></pre>`,
+    ringkasan: ['Buat profil rata-rata fitur dan ukuran setiap cluster.', 'Bandingkan dengan rata-rata keseluruhan untuk melihat ciri khas.', 'Beri nama bermakna dan tindakan bisnis per cluster.'],
+    tugas: '<p>Tulis fungsi <code>profil_cluster(df, kolom_cluster)</code> yang mengembalikan DataFrame rata-rata setiap kolom numerik per cluster, dibulatkan 1 desimal.</p>',
+    starter: 'def profil_cluster(df, kolom_cluster):\n    return df\n',
+    solution: 'def profil_cluster(df, kolom_cluster):\n    return df.groupby(kolom_cluster).mean(numeric_only=True).round(1)\n',
+    test: 'import pandas as pd\ndf = pd.DataFrame({"c": [0, 0, 1], "a": [1, 3, 10], "b": [2, 4, 6]})\np = profil_cluster(df, "c")\nassert p.loc[0, "a"] == 2.0 and p.loc[1, "b"] == 6.0 and len(p) == 2',
+  }),
 
-  'k4-m5-b13': UJI('Clustering', [
-    ['Clustering termasuk jenis pembelajaran...', ['Supervised', 'Unsupervised', 'Reinforcement', 'Semi-statistik'], 1, 'Clustering bekerja tanpa label sehingga termasuk unsupervised learning.'],
-    ['Langkah k-means yang berulang adalah...', ['Hapus pencilan dan latih', 'Tetapkan titik ke centroid terdekat lalu perbarui centroid', 'Bagi data latih dan uji', 'Hitung korelasi'], 1, 'K-means bergantian antara penetapan titik ke centroid terdekat dan pembaruan centroid menjadi rata-rata anggota.'],
-    ['Inersia pada k-means adalah...', ['Jumlah cluster', 'Jumlah kuadrat jarak titik ke centroid clusternya', 'Akurasi', 'Jumlah fitur'], 1, 'Inersia mengukur seberapa rapat titik di sekitar centroid-nya.'],
-    ['Metode elbow dipakai untuk...', ['Menghapus pencilan', 'Memilih jumlah cluster', 'Menskalakan fitur', 'Membagi data'], 1, 'Titik siku pada kurva inersia terhadap k menunjukkan k yang masuk akal.'],
-    ['Silhouette mendekati 1 berarti...', ['Titik cocok di clusternya dan terpisah dari yang lain', 'Titik pencilan', 'Cluster kosong', 'Fitur tidak diskalakan'], 0, 'Nilai tinggi berarti jarak ke cluster sendiri jauh lebih kecil daripada ke cluster lain.'],
-    ['Kelebihan DBSCAN dibanding k-means adalah...', ['Wajib menentukan k', 'Dapat menemukan cluster berbentuk bebas dan menandai derau', 'Selalu lebih cepat', 'Tidak memakai jarak'], 1, 'DBSCAN berbasis kepadatan sehingga bentuk cluster bebas dan titik terpencil menjadi derau.'],
-    ['Mengapa fitur perlu distandarkan sebelum k-means?', ['Agar fitur berskala besar tidak mendominasi jarak', 'Agar label muncul', 'Agar k otomatis', 'Tidak perlu'], 0, 'Jarak Euclid dipengaruhi skala sehingga fitur besar mendominasi bila tidak diskalakan.'],
-    ['Hierarchical clustering menghasilkan...', ['Satu centroid', 'Dendrogram yang bisa dipotong menjadi k cluster', 'Probabilitas kelas', 'Koefisien regresi'], 1, 'Penggabungan bertahap menghasilkan dendrogram yang dipotong pada ketinggian tertentu.'],
-    ['PCA dengan 2 komponen sering dipakai untuk...', ['Menambah fitur', 'Memvisualisasikan data berdimensi tinggi dalam 2D', 'Menghapus label', 'Menaikkan akurasi pasti'], 1, 'Dua komponen pertama menangkap variasi terbanyak sehingga cocok untuk plot dua dimensi.'],
-    ['Cara memberi makna pada hasil cluster adalah...', ['Menamai dengan nomor saja', 'Membuat profil rata-rata fitur tiap cluster dan menamainya secara bisnis', 'Mengabaikan hasil', 'Mengganti algoritma tiap kali'], 1, 'Profil fitur membuat cluster dapat ditafsirkan dan ditindaklanjuti.'],
+  'k4-m5-b11': A({
+    judul: 'Reduksi Dimensi dengan PCA untuk Visualisasi Cluster',
+    tujuan: 'Kamu memahami PCA, explained variance ratio, dan memakainya untuk memvisualkan data berdimensi tinggi.',
+    isi: `<h3>PCA</h3>
+<p>Principal Component Analysis mencari arah-arah (komponen utama) dengan variasi data terbesar, lalu memproyeksikan data ke sana. Dua komponen pertama sering cukup untuk menggambar data 30 fitur di bidang 2D.</p>
+<ul><li><code>explained_variance_ratio_</code>: porsi variasi yang dipertahankan tiap komponen.</li>
+<li>Standarkan fitur dulu.</li>
+<li>PCA juga dipakai mengurangi fitur sebelum model; komponen sulit ditafsirkan secara bisnis.</li></ul>
+<pre class="run"><code>from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
+X, y = load_wine(return_X_y=True)
+Xs = StandardScaler().fit_transform(X)
+pca = PCA(n_components=5).fit(Xs)
+print("variasi per komponen:", pca.explained_variance_ratio_.round(3), "kumulatif 2:", pca.explained_variance_ratio_[:2].sum().round(3))
+X2 = PCA(n_components=2).fit_transform(Xs)
+label = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X2)
+print(X2[:3].round(2), label[:10])</code></pre>`,
+    ringkasan: ['PCA memproyeksikan data ke arah variasi terbesar.', 'explained_variance_ratio_ menunjukkan informasi yang dipertahankan.', 'PCA dipakai untuk visualisasi dan mengurangi fitur setelah scaling.'],
+    tugas: '<p>Tulis fungsi <code>komponen_cukup(X, ambang)</code> yang menstandarkan X, menjalankan PCA penuh, dan mengembalikan jumlah komponen minimal agar variasi kumulatif mencapai ambang.</p>',
+    starter: 'from sklearn.decomposition import PCA\n\ndef komponen_cukup(X, ambang):\n    return 1\n',
+    solution: 'import numpy as np\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\n\ndef komponen_cukup(X, ambang):\n    rasio = PCA().fit(StandardScaler().fit_transform(X)).explained_variance_ratio_\n    return int(np.searchsorted(np.cumsum(rasio), ambang) + 1)\n',
+    test: 'from sklearn.datasets import load_wine\nX, _ = load_wine(return_X_y=True)\nn = komponen_cukup(X, 0.8)\nassert n == 5',
+  }),
+
+  'k4-m5-b12': A({
+    judul: 'Studi Kasus: Segmentasi Pelanggan Toko Online',
+    tujuan: 'Kamu bisa menjalankan segmentasi lengkap: fitur RFM, transformasi, pemilihan k, profiling, dan rekomendasi.',
+    isi: `<h3>Kasus</h3>
+<p>Toko online ingin membagi pelanggan berdasarkan <b>Recency</b> (hari sejak belanja terakhir), <b>Frequency</b> (jumlah transaksi), dan <b>Monetary</b> (total belanja).</p>
+<pre class="run"><code>import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+rng = np.random.default_rng(11)
+n = 300
+df = pd.DataFrame({"recency": rng.exponential(40, n).round() + 1, "frequency": rng.poisson(6, n) + 1})
+df["monetary"] = (df["frequency"] * rng.lognormal(11.5, 0.5, n)).round(-3)
+fitur = np.log1p(df[["recency", "frequency", "monetary"]])
+Xs = StandardScaler().fit_transform(fitur)
+for k in range(2, 7):
+    print(k, round(silhouette_score(Xs, KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(Xs)), 3))
+df["segmen"] = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(Xs)
+print(df.groupby("segmen").agg(n=("recency", "size"), recency=("recency", "median"), frequency=("frequency", "median"), monetary=("monetary", "median")))</code></pre>
+<p>Langkah berikutnya: beri nama segmen (misalnya "baru belanja dan sering" sebagai pelanggan setia, "lama tidak belanja" sebagai berisiko pergi), tentukan kampanye tiap segmen, dan ukur dampaknya.</p>`,
+    ringkasan: ['RFM meringkas perilaku pelanggan: recency, frequency, monetary.', 'Transformasi log dan scaling sebelum K-Means.', 'Pilih k dengan silhouette dan pertimbangan bisnis, lalu profilkan segmen.'],
+    tugas: '<p>Tulis fungsi <code>nama_segmen(recency, frequency, batas_r, batas_f)</code> yang mengembalikan <code>"Setia"</code> bila recency ≤ batas_r dan frequency ≥ batas_f, <code>"Berisiko"</code> bila recency &gt; batas_r dan frequency ≥ batas_f, <code>"Baru"</code> bila recency ≤ batas_r dan frequency &lt; batas_f, selain itu <code>"Pasif"</code>.</p>',
+    starter: 'def nama_segmen(recency, frequency, batas_r, batas_f):\n    return "Pasif"\n',
+    solution: 'def nama_segmen(recency, frequency, batas_r, batas_f):\n    baru = recency <= batas_r\n    sering = frequency >= batas_f\n    if baru and sering:\n        return "Setia"\n    if sering:\n        return "Berisiko"\n    if baru:\n        return "Baru"\n    return "Pasif"\n',
+    test: 'assert nama_segmen(10, 8, 30, 5) == "Setia" and nama_segmen(90, 8, 30, 5) == "Berisiko"\nassert nama_segmen(10, 1, 30, 5) == "Baru" and nama_segmen(90, 1, 30, 5) == "Pasif"',
+  }),
+
+  'k4-m5-b13': UJI('Unsupervised Learning - Clustering', [
+    ['Clustering termasuk...', ['Supervised learning', 'Unsupervised learning', 'Reinforcement learning', 'Regresi'], 1, 'Clustering bekerja tanpa label.'],
+    ['Dua langkah berulang K-Means adalah...', ['Split dan merge', 'Penugasan ke centroid terdekat dan pembaruan centroid', 'Encoding dan scaling', 'Fit dan score'], 1, 'Titik ditugaskan, lalu centroid dipindah ke rata-rata anggotanya.'],
+    ['Inertia K-Means akan... saat k bertambah', ['Selalu naik', 'Selalu turun atau tetap', 'Acak', 'Selalu nol'], 1, 'Lebih banyak centroid membuat jarak ke centroid terdekat mengecil.'],
+    ['Silhouette mendekati 1 berarti...', ['Cluster tumpang tindih', 'Cluster terpisah dengan baik', 'Salah cluster', 'Data kosong'], 1, 'Titik jauh lebih dekat ke cluster sendiri dibanding cluster lain.'],
+    ['Pada DBSCAN, label -1 berarti...', ['Cluster pertama', 'Noise atau outlier', 'Centroid', 'Error'], 1, 'Titik tidak terjangkau cluster padat mana pun.'],
+    ['Algoritma yang cocok untuk cluster berbentuk bulan sabit adalah...', ['K-Means', 'DBSCAN', 'Linear regression', 'Naive Bayes'], 1, 'DBSCAN mengikuti kepadatan sehingga bentuknya bebas.'],
+    ['Hierarchical clustering menghasilkan diagram bernama...', ['Histogram', 'Dendrogram', 'Confusion matrix', 'ROC'], 1, 'Dendrogram menunjukkan urutan penggabungan cluster.'],
+    ['Kenapa fitur distandarkan sebelum K-Means?', ['Agar cepat', 'Agar fitur berskala besar tidak mendominasi jarak', 'Agar k otomatis', 'Tidak perlu'], 1, 'Jarak dipengaruhi skala setiap fitur.'],
+    ['explained_variance_ratio_ pada PCA menunjukkan...', ['Akurasi', 'Porsi variasi data yang dipertahankan tiap komponen', 'Jumlah cluster', 'Jarak antar titik'], 1, 'Dipakai menentukan berapa komponen yang cukup.'],
+    ['Langkah setelah memperoleh label cluster adalah...', ['Langsung selesai', 'Membuat profil dan memberi makna setiap cluster', 'Menghapus data', 'Melatih ulang tanpa scaling'], 1, 'Label nomor baru berguna setelah ditafsirkan dan ditindaklanjuti.'],
   ]),
 });

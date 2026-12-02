@@ -1,175 +1,302 @@
-// Kelas 4 (ML), Modul 6: Teknik Feature Engineering (12 artikel + 1 ujian).
+// Kelas 4 Machine Learning, Modul 6: Teknik Feature Engineering.
+// Urutan: konsep -> missing lanjutan -> encoding nominal/ordinal -> frequency & kategori langka -> scaler & outlier -> transformasi miring
+//         -> binning -> interaksi & rasio -> fitur waktu -> fitur teks -> seleksi fitur berbasis model -> kebocoran data -> ujian.
 Object.assign(window.MATERI, {
-  'k4-m6-b1': ART(
-    'Kamu memahami bahwa kualitas fitur sering lebih menentukan daripada pilihan algoritma, dan bisa membuat fitur rasio.',
-    `<h3>Fitur adalah bahan baku model</h3>
-<p>Feature engineering adalah membuat, mengubah, dan memilih fitur agar pola lebih mudah ditangkap model. Seringkali fitur baru yang cerdas (misalnya rasio) mengalahkan penggantian algoritma. Contoh: harga per meter persegi lebih informatif daripada harga dan luas terpisah. Selalu buat fitur dari informasi yang tersedia saat prediksi nanti dibuat.</p>
-<pre class="run"><code>harga = [600, 900, 450]
-luas = [50, 90, 0]
-print([h / l if l else None for h, l in zip(harga, luas)])</code></pre>`,
-    ['Fitur yang baik sering lebih berpengaruh daripada algoritma baru.', 'Rasio dan gabungan fitur dapat mengungkap pola yang tersembunyi.', 'Buat fitur hanya dari informasi yang tersedia saat prediksi.'],
-    '<p>Tulis <code>rasio(a, b)</code> yang mengembalikan list <code>a[i] / b[i]</code> dibulatkan 2 desimal, dan <code>0.0</code> bila <code>b[i]</code> nol.</p>',
-    'def rasio(a, b):\n    return []\n\nprint(rasio([1], [2]))\n',
-    'def rasio(a, b):\n    return [round(x / y, 2) if y else 0.0 for x, y in zip(a, b)]\n\nprint(rasio([1], [2]))\n',
-    'assert rasio([600, 900, 450], [50, 90, 0]) == [12.0, 10.0, 0.0]\nassert rasio([1, 2], [3, 3]) == [0.33, 0.67]'),
-
-  'k4-m6-b2': ART(
-    'Kamu bisa menangani nilai kosong dengan imputasi sekaligus menambahkan indikator bahwa nilai itu semula kosong.',
-    `<h3>Kekosongan bisa menjadi informasi</h3>
-<p>Bahwa sebuah nilai kosong kadang bermakna: pelanggan yang tidak mengisi pendapatan mungkin berbeda dari yang mengisi. Teknik umum: isi nilai kosong (median atau modus) <b>dan</b> tambahkan kolom indikator 0/1 "dulunya kosong".</p>
+  'k4-m6-b1': A({
+    judul: 'Apa Itu Feature Engineering dan Kenapa Penting',
+    tujuan: 'Kamu memahami feature engineering sebagai proses mengubah data mentah menjadi fitur yang informatif bagi model.',
+    isi: `<h3>Fitur adalah bahan baku</h3>
+<p>Kualitas model lebih ditentukan oleh fitur daripada algoritma. Feature engineering meliputi: <b>membersihkan</b> (nilai kosong, outlier), <b>mengubah bentuk</b> (encoding, scaling, transformasi), <b>membuat fitur baru</b> (rasio, interaksi, fitur waktu), dan <b>memilih</b> fitur yang berguna.</p>
+<p>Pengetahuan domain sangat membantu. Contoh: dari tanggal lahir dan tanggal daftar, buat fitur umur saat daftar; dari total belanja dan jumlah transaksi, buat rata-rata per transaksi.</p>
 <pre class="run"><code>import numpy as np
-x = [5000, None, 7000, None, 6000]
-med = float(np.median([v for v in x if v is not None]))
-print([med if v is None else v for v in x], [int(v is None) for v in x])</code></pre>`,
-    ['Kekosongan bisa mengandung informasi.', 'Isi nilai kosong dan tambahkan indikator 0/1.', 'Hitung nilai pengisi dari data latih.'],
-    '<p>Tulis <code>imputasi_indikator(x)</code> yang mengembalikan <code>(terisi, indikator)</code>: <code>terisi</code> mengganti <code>None</code> dengan median nilai yang ada (float), <code>indikator</code> berisi 1 di posisi yang semula kosong.</p>',
-    'def imputasi_indikator(x):\n    return x, []\n\nprint(imputasi_indikator([1, None]))\n',
-    'import numpy as np\n\ndef imputasi_indikator(x):\n    med = float(np.median([v for v in x if v is not None]))\n    return [med if v is None else v for v in x], [int(v is None) for v in x]\n\nprint(imputasi_indikator([1, None]))\n',
-    'assert imputasi_indikator([5000, None, 7000, None, 6000]) == ([5000, 6000.0, 7000, 6000.0, 6000], [0, 1, 0, 1, 0])\nassert imputasi_indikator([1, 2]) == ([1, 2], [0, 0])'),
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+rng = np.random.default_rng(0)
+total = rng.uniform(100, 1000, 400); jumlah = rng.integers(1, 20, 400)
+rata = total / jumlah
+y = (rata > 120).astype(int)                       # target bergantung pada rasio
+X_mentah = np.c_[total, jumlah]
+X_baru = np.c_[total, jumlah, rata]
+for nama, X in [("fitur mentah", X_mentah), ("+ rata-rata per transaksi", X_baru)]:
+    print(nama, round(cross_val_score(LogisticRegression(max_iter=5000), X, y, cv=5).mean(), 3))</code></pre>`,
+    ringkasan: ['Feature engineering mengubah data mentah menjadi fitur informatif.', 'Meliputi pembersihan, transformasi, pembuatan, dan pemilihan fitur.', 'Pengetahuan domain menghasilkan fitur baru yang kuat.'],
+    tugas: '<p>Tulis fungsi <code>tambah_rata_transaksi(df)</code> yang mengembalikan salinan df dengan kolom <code>rata_transaksi = total / jumlah</code> dibulatkan 2 desimal (0 bila jumlah 0).</p>',
+    starter: 'def tambah_rata_transaksi(df):\n    return df\n',
+    solution: 'def tambah_rata_transaksi(df):\n    d = df.copy()\n    d["rata_transaksi"] = (d["total"] / d["jumlah"].where(d["jumlah"] != 0)).fillna(0).round(2)\n    return d\n',
+    test: 'import pandas as pd\nh = tambah_rata_transaksi(pd.DataFrame({"total": [100, 50, 10], "jumlah": [4, 0, 3]}))\nassert h["rata_transaksi"].tolist() == [25.0, 0.0, 3.33]',
+  }),
 
-  'k4-m6-b3': ART(
-    'Kamu bisa memilih antara one-hot dan ordinal encoding sesuai sifat kategorinya.',
-    `<h3>Kategori berurutan atau tidak?</h3>
-<p><b>Ordinal encoding</b> cocok untuk kategori yang berurutan (SD &lt; SMP &lt; SMA &lt; S1) karena urutan angkanya bermakna. <b>One-hot</b> cocok untuk kategori tanpa urutan (kota). Kategori dengan ratusan nilai membuat one-hot sangat lebar; pertimbangkan pengelompokan nilai langka.</p>
-<pre class="run"><code>urutan = ["SD", "SMP", "SMA", "S1"]
-print([urutan.index(p) for p in ["SMA", "SD", "S1"]])</code></pre>`,
-    ['Ordinal untuk kategori berurutan, one-hot untuk kategori tanpa urutan.', 'Kategori dengan banyak nilai membuat one-hot sangat lebar.', 'Kelompokkan nilai langka sebelum encoding.'],
-    '<p>Tulis <code>ordinal(nilai, urutan)</code> yang mengubah tiap nilai menjadi indeksnya di <code>urutan</code>; nilai yang tidak ada di urutan menjadi <code>-1</code>.</p>',
-    'def ordinal(nilai, urutan):\n    return []\n\nprint(ordinal(["a"], ["a", "b"]))\n',
-    'def ordinal(nilai, urutan):\n    return [urutan.index(v) if v in urutan else -1 for v in nilai]\n\nprint(ordinal(["a"], ["a", "b"]))\n',
-    'u = ["SD", "SMP", "SMA", "S1"]\nassert ordinal(["SMA", "SD", "S1", "S2"], u) == [2, 0, 3, -1]\nassert ordinal([], u) == []'),
-
-  'k4-m6-b4': ART(
-    'Kamu mengenal frequency encoding untuk kategori dengan banyak nilai.',
-    `<h3>Mengganti kategori dengan frekuensinya</h3>
-<p>Untuk kategori berkardinalitas tinggi (kode pos, id produk), one-hot terlalu lebar. <b>Frequency encoding</b> mengganti kategori dengan seberapa sering ia muncul. Ada juga <b>target encoding</b> (rata-rata target per kategori), yang kuat tetapi rawan kebocoran dan harus dihitung hanya dari data latih (idealnya dengan cross-validation).</p>
-<pre class="run"><code>from collections import Counter
-kota = ["A", "B", "A", "C", "A", "B"]
-f = Counter(kota)
-print([f[k] / len(kota) for k in kota])</code></pre>`,
-    ['Frequency encoding mengganti kategori dengan kemunculannya.', 'Cocok untuk kategori berkardinalitas tinggi.', 'Target encoding kuat tetapi rawan kebocoran; hitung dari data latih.'],
-    '<p>Tulis <code>frequency_encode(nilai)</code> yang mengembalikan list proporsi kemunculan tiap nilai (dibulatkan 3 desimal).</p>',
-    'def frequency_encode(nilai):\n    return []\n\nprint(frequency_encode(["a"]))\n',
-    'from collections import Counter\n\ndef frequency_encode(nilai):\n    f = Counter(nilai)\n    return [round(f[v] / len(nilai), 3) for v in nilai]\n\nprint(frequency_encode(["a"]))\n',
-    'assert frequency_encode(["A", "B", "A", "C", "A", "B"]) == [0.5, 0.333, 0.5, 0.167, 0.5, 0.333]\nassert frequency_encode(["x"]) == [1.0]'),
-
-  'k4-m6-b5': ART(
-    'Kamu bisa memilih metode scaling yang sesuai, termasuk robust scaling yang tahan pencilan.',
-    `<h3>Tiga pilihan scaling</h3>
-<ul><li><b>StandardScaler</b>: (x - rata) / simpangan baku. Bawaan yang baik, peka pencilan.</li><li><b>MinMaxScaler</b>: ke rentang 0 sampai 1. Berguna untuk jaringan saraf, peka pencilan.</li><li><b>RobustScaler</b>: (x - median) / IQR. Tahan pencilan.</li></ul>
-<p>Model berbasis pohon tidak butuh scaling, sedangkan k-NN, SVM, regresi dengan regularisasi, dan clustering membutuhkannya.</p>
+  'k4-m6-b2': A({
+    judul: 'Nilai Kosong sebagai Informasi: Indikator dan Imputasi KNN',
+    tujuan: 'Kamu bisa menambahkan indikator nilai kosong dan memakai KNNImputer untuk imputasi yang lebih cermat.',
+    isi: `<h3>Kekosongan bisa bermakna</h3>
+<p>Nilai kosong sering tidak acak: pendapatan kosong karena pelanggan enggan mengisi, tanggal pembayaran kosong karena belum bayar. Simpan informasi itu sebagai fitur biner <code>kolom_kosong</code> sebelum mengisi. <code>SimpleImputer(add_indicator=True)</code> melakukannya otomatis.</p>
+<p><code>KNNImputer</code> mengisi nilai kosong dengan rata-rata dari k sampel paling mirip, lebih cermat daripada median global bila fitur saling berhubungan.</p>
 <pre class="run"><code>import numpy as np
-x = np.array([10, 12, 11, 13, 500])
-q1, q3 = np.percentile(x, [25, 75])
-print((x - np.median(x)) / (q3 - q1))</code></pre>`,
-    ['Standard, MinMax, dan Robust scaler punya kegunaan masing-masing.', 'Robust scaler memakai median dan IQR sehingga tahan pencilan.', 'Model berbasis pohon tidak butuh scaling.'],
-    '<p>Tulis <code>robust_scale(x)</code> yang mengembalikan <code>(x - median) / IQR</code> (IQR = Q3 - Q1 dari <code>np.percentile</code>), dibulatkan 3 desimal.</p>',
-    'import numpy as np\n\ndef robust_scale(x):\n    return []\n\nprint(robust_scale([1, 2, 3]))\n',
-    'import numpy as np\n\ndef robust_scale(x):\n    a = np.array(x, dtype=float)\n    q1, q3 = np.percentile(a, [25, 75])\n    return [round(float(v), 3) for v in (a - np.median(a)) / (q3 - q1)]\n\nprint(robust_scale([1, 2, 3]))\n',
-    'assert robust_scale([1, 2, 3, 4, 5]) == [-1.0, -0.5, 0.0, 0.5, 1.0]\nassert robust_scale([10, 12, 11, 13, 500])[1] == 0.0'),
+from sklearn.impute import SimpleImputer, KNNImputer
+X = np.array([[25, 4.0], [27, np.nan], [52, 9.0], [55, 10.0], [26, 4.5]])
+print(SimpleImputer(strategy="median", add_indicator=True).fit_transform(X))
+print(KNNImputer(n_neighbors=2).fit_transform(X))</code></pre>
+<p>Median global mengisi 6.75, sedangkan KNN mengisi 4.25 dari dua orang berumur mirip (25 dan 26 tahun).</p>`,
+    ringkasan: ['Nilai kosong sering bermakna; simpan sebagai fitur indikator.', 'add_indicator=True menambah kolom penanda otomatis.', 'KNNImputer mengisi dari sampel yang mirip.'],
+    tugas: '<p>Tulis fungsi <code>tambah_indikator(df, kolom)</code> yang mengembalikan salinan df dengan kolom baru <code>kolom + "_kosong"</code> bernilai 1 bila kosong dan 0 bila tidak, lalu mengisi kolom aslinya dengan median.</p>',
+    starter: 'def tambah_indikator(df, kolom):\n    return df\n',
+    solution: 'def tambah_indikator(df, kolom):\n    d = df.copy()\n    d[kolom + "_kosong"] = d[kolom].isna().astype(int)\n    d[kolom] = d[kolom].fillna(d[kolom].median())\n    return d\n',
+    test: 'import pandas as pd\nh = tambah_indikator(pd.DataFrame({"gaji": [4.0, None, 6.0]}), "gaji")\nassert h["gaji_kosong"].tolist() == [0, 1, 0] and h["gaji"].tolist() == [4.0, 5.0, 6.0]',
+  }),
 
-  'k4-m6-b6': ART(
-    'Kamu bisa memperbaiki distribusi miring dengan transformasi logaritma.',
-    `<h3>Data miring ke kanan</h3>
-<p>Gaji, harga, dan jumlah kunjungan sering <b>miring ke kanan</b>: banyak nilai kecil dan sedikit nilai sangat besar. Transformasi <code>log(1 + x)</code> memampatkan nilai besar sehingga distribusi lebih simetris dan model linear bekerja lebih baik. Gunakan <code>log1p</code> agar nilai 0 aman, dan ingat membalikkan transformasi (<code>expm1</code>) pada hasil prediksi.</p>
+  'k4-m6-b3': A({
+    judul: 'Encoding Kategori: Nominal, Ordinal, dan Jebakan Dummy',
+    tujuan: 'Kamu bisa memilih encoding yang benar untuk kategori nominal dan ordinal serta menghindari kolom berlebih.',
+    isi: `<h3>Nominal atau ordinal</h3>
+<table><thead><tr><th>Jenis</th><th>Contoh</th><th>Encoding</th></tr></thead><tbody>
+<tr><td>Nominal</td><td>kota, warna, metode bayar</td><td>one-hot</td></tr>
+<tr><td>Ordinal</td><td>ukuran S &lt; M &lt; L, tingkat kepuasan</td><td>ordinal dengan urutan eksplisit</td></tr>
+<tr><td>Biner</td><td>ya/tidak</td><td>0/1</td></tr></tbody></table>
+<ul><li>One-hot dengan k kategori membuat k kolom yang selalu berjumlah 1. Untuk model linear tanpa regularisasi, buang satu kolom (<code>drop="first"</code>) agar tidak terjadi multikolinearitas sempurna.</li>
+<li>Kategori dengan ratusan nilai unik (kode pos) membuat terlalu banyak kolom; gunakan frequency encoding atau gabungkan kategori langka (artikel berikutnya).</li></ul>
+<pre class="run"><code>import pandas as pd
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+df = pd.DataFrame({"bayar": ["tunai", "kartu", "qris", "tunai"], "ukuran": ["M", "S", "L", "M"]})
+oh = OneHotEncoder(drop="first", sparse_output=False).fit(df[["bayar"]])
+print(oh.get_feature_names_out(), oh.transform(df[["bayar"]]))
+print(OrdinalEncoder(categories=[["S", "M", "L"]]).fit_transform(df[["ukuran"]]).ravel())</code></pre>`,
+    ringkasan: ['One-hot untuk nominal, ordinal dengan urutan eksplisit untuk ordinal.', 'drop="first" mencegah multikolinearitas sempurna pada model linear.', 'Kategori dengan banyak nilai unik perlu strategi khusus.'],
+    tugas: '<p>Tulis fungsi <code>one_hot(df, kolom)</code> yang memakai <code>pd.get_dummies(..., prefix=kolom, drop_first=True, dtype=int)</code> dan mengembalikan df tanpa kolom asli ditambah kolom dummy.</p>',
+    starter: 'import pandas as pd\n\ndef one_hot(df, kolom):\n    return df\n',
+    solution: 'import pandas as pd\n\ndef one_hot(df, kolom):\n    dummy = pd.get_dummies(df[kolom], prefix=kolom, drop_first=True, dtype=int)\n    return pd.concat([df.drop(columns=[kolom]), dummy], axis=1)\n',
+    test: 'import pandas as pd\nh = one_hot(pd.DataFrame({"a": [1, 2, 3], "warna": ["biru", "merah", "biru"]}), "warna")\nassert list(h.columns) == ["a", "warna_merah"] and h["warna_merah"].tolist() == [0, 1, 0]',
+  }),
+
+  'k4-m6-b4': A({
+    judul: 'Frequency Encoding dan Menggabungkan Kategori Langka',
+    tujuan: 'Kamu bisa menangani kategori berkardinalitas tinggi dengan frequency encoding dan pengelompokan kategori langka.',
+    isi: `<h3>Kardinalitas tinggi</h3>
+<p>Kolom seperti kota (ratusan), merek HP, atau kode produk punya banyak nilai unik. One-hot akan membuat ratusan kolom yang sebagian besar nol.</p>
+<ul><li><b>Frequency encoding</b>: ganti kategori dengan proporsi kemunculannya di data latih.</li>
+<li><b>Kategori langka</b>: gabungkan kategori yang muncul kurang dari batas tertentu menjadi "Lainnya" sebelum one-hot. <code>OneHotEncoder(min_frequency=...)</code> bisa melakukannya.</li>
+<li>Target encoding (rata-rata target per kategori) sangat kuat tetapi rawan kebocoran; harus dihitung di dalam validasi silang (<code>TargetEncoder</code> di scikit-learn 1.3+).</li></ul>
+<pre class="run"><code>import pandas as pd
+latih = pd.Series(["Jakarta"] * 5 + ["Bandung"] * 3 + ["Medan", "Pontianak"])
+frek = latih.value_counts(normalize=True)
+print(frek.to_dict())
+uji = pd.Series(["Bandung", "Ambon"])
+print(uji.map(frek).fillna(0).tolist())
+langka = frek[frek < 0.15].index
+print(latih.where(~latih.isin(langka), "Lainnya").value_counts().to_dict())</code></pre>`,
+    ringkasan: ['Frequency encoding mengganti kategori dengan proporsinya.', 'Kategori langka digabung menjadi "Lainnya".', 'Target encoding kuat tetapi harus dihitung di dalam validasi silang.'],
+    tugas: '<p>Tulis fungsi <code>gabung_langka(nilai, batas)</code> yang menerima list kategori dan mengembalikan list baru dengan kategori yang proporsinya kurang dari <code>batas</code> diganti <code>"Lainnya"</code>.</p>',
+    starter: 'def gabung_langka(nilai, batas):\n    return nilai\n',
+    solution: 'from collections import Counter\n\ndef gabung_langka(nilai, batas):\n    c = Counter(nilai)\n    n = len(nilai)\n    return [v if c[v] / n >= batas else "Lainnya" for v in nilai]\n',
+    test: 'assert gabung_langka(["A", "A", "A", "B", "C"], 0.3) == ["A", "A", "A", "Lainnya", "Lainnya"]\nassert gabung_langka(["A", "B"], 0.5) == ["A", "B"]',
+  }),
+
+  'k4-m6-b5': A({
+    judul: 'Memilih Scaler: Standard, MinMax, atau Robust',
+    tujuan: 'Kamu bisa memilih scaler yang tepat berdasarkan sebaran data dan keberadaan outlier.',
+    isi: `<h3>Tiga pilihan</h3>
+<table><thead><tr><th>Scaler</th><th>Dipengaruhi outlier</th><th>Cocok untuk</th></tr></thead><tbody>
+<tr><td>StandardScaler</td><td>ya (mean dan std)</td><td>umum, data kira-kira normal</td></tr>
+<tr><td>MinMaxScaler</td><td>sangat (min dan max)</td><td>butuh rentang 0-1 (jaringan saraf, citra)</td></tr>
+<tr><td>RobustScaler</td><td>tidak banyak (median dan IQR)</td><td>data dengan outlier</td></tr></tbody></table>
 <pre class="run"><code>import numpy as np
-gaji = np.array([3e6, 4e6, 5e6, 6e6, 100e6])
-print(np.log1p(gaji).round(2))</code></pre>`,
-    ['Distribusi miring ke kanan dapat disimetriskan dengan log(1 + x).', 'log1p aman untuk nilai 0.', 'Balikkan dengan expm1 pada hasil prediksi.'],
-    '<p>Tulis <code>log_transform(x)</code> yang mengembalikan <code>np.log1p</code> tiap nilai dibulatkan 3 desimal, dan <code>balik_log(y)</code> yang membalikkannya (<code>np.expm1</code>) dibulatkan 3 desimal.</p>',
-    'import numpy as np\n\ndef log_transform(x):\n    return []\n\ndef balik_log(y):\n    return []\n\nprint(log_transform([0, 1]))\n',
-    'import numpy as np\n\ndef log_transform(x):\n    return [round(float(v), 3) for v in np.log1p(np.array(x, dtype=float))]\n\ndef balik_log(y):\n    return [round(float(v), 3) for v in np.expm1(np.array(y, dtype=float))]\n\nprint(log_transform([0, 1]))\n',
-    'assert log_transform([0, 1, 9]) == [0.0, 0.693, 2.303]\nassert balik_log([0.0, 0.693147, 2.302585]) == [0.0, 1.0, 9.0]'),
+from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler
+gaji = np.array([[4], [5], [5], [6], [7], [100]], dtype=float)
+for sc in [StandardScaler(), MinMaxScaler(), RobustScaler()]:
+    print(f"{type(sc).__name__:15}", sc.fit_transform(gaji).ravel().round(2))</code></pre>
+<p>Dengan satu outlier (100), MinMaxScaler memampatkan semua gaji normal ke sekitar 0-0.03, sedangkan RobustScaler mempertahankan perbedaannya.</p>`,
+    ringkasan: ['StandardScaler umum, MinMaxScaler untuk rentang 0-1.', 'RobustScaler memakai median dan IQR sehingga tahan outlier.', 'Pilih scaler berdasarkan sebaran dan outlier.'],
+    tugas: '<p>Tulis fungsi <code>robust_scale(nilai)</code> tanpa scikit-learn yang mengembalikan list <code>(x - median) / IQR</code> dibulatkan 2 desimal memakai <code>np.percentile</code>.</p>',
+    starter: 'import numpy as np\n\ndef robust_scale(nilai):\n    return nilai\n',
+    solution: 'import numpy as np\n\ndef robust_scale(nilai):\n    a = np.array(nilai, dtype=float)\n    q1, med, q3 = np.percentile(a, [25, 50, 75])\n    return [round(float(v), 2) for v in (a - med) / (q3 - q1)]\n',
+    test: 'assert robust_scale([1, 2, 3, 4, 5]) == [-1.0, -0.5, 0.0, 0.5, 1.0]',
+  }),
 
-  'k4-m6-b7': ART(
-    'Kamu bisa mengelompokkan nilai numerik menjadi rentang (binning).',
-    `<h3>Binning</h3>
-<p>Mengubah angka menjadi kelompok (misalnya umur menjadi anak, remaja, dewasa, lansia) bisa menangkap hubungan non-linear, mengurangi pengaruh pencilan, dan lebih mudah dijelaskan. Kekurangannya: kehilangan detail dan batas rentang yang dipilih sembarangan bisa menyesatkan.</p>
+  'k4-m6-b6': A({
+    judul: 'Transformasi Data Miring: Log, Akar, dan Yeo-Johnson',
+    tujuan: 'Kamu bisa mengenali fitur miring dan mengubah sebarannya agar lebih simetris.',
+    isi: `<h3>Kenapa transformasi</h3>
+<p>Pendapatan, harga, jumlah pengikut media sosial umumnya <b>miring ke kanan</b>: banyak nilai kecil, sedikit nilai sangat besar. Model linear dan berbasis jarak bekerja lebih baik bila sebarannya lebih simetris.</p>
+<ul><li><code>np.log1p(x)</code>: log(1 + x), aman untuk nol.</li><li><code>np.sqrt(x)</code>: lebih lembut dari log.</li>
+<li><code>PowerTransformer(method="yeo-johnson")</code>: mencari transformasi terbaik otomatis, bisa untuk nilai negatif.</li></ul>
+<p>Ukur kemiringan dengan <b>skewness</b>: di atas 1 tergolong sangat miring.</p>
 <pre class="run"><code>import numpy as np
-umur = [5, 15, 30, 70]
-print(np.digitize(umur, [13, 18, 60]))</code></pre>`,
-    ['Binning mengubah angka menjadi kelompok rentang.', 'Dapat menangkap non-linearitas dan mengurangi pengaruh pencilan.', 'Kehilangan detail dan batas harus dipilih dengan hati-hati.'],
-    '<p>Tulis <code>kelompok_umur(umur)</code> yang mengembalikan <code>"anak"</code> (&lt; 13), <code>"remaja"</code> (13 sampai 17), <code>"dewasa"</code> (18 sampai 59), atau <code>"lansia"</code> (&gt;= 60).</p>',
-    'def kelompok_umur(umur):\n    return None\n\nprint(kelompok_umur(30))\n',
-    'def kelompok_umur(umur):\n    if umur < 13:\n        return "anak"\n    if umur < 18:\n        return "remaja"\n    if umur < 60:\n        return "dewasa"\n    return "lansia"\n\nprint(kelompok_umur(30))\n',
-    'assert [kelompok_umur(u) for u in [5, 13, 17, 18, 59, 60]] == ["anak", "remaja", "remaja", "dewasa", "dewasa", "lansia"]'),
+import pandas as pd
+from sklearn.preprocessing import PowerTransformer
+rng = np.random.default_rng(0)
+pendapatan = pd.Series(rng.lognormal(15, 0.9, 1000))
+print("skew asli:", round(pendapatan.skew(), 2))
+print("skew log1p:", round(np.log1p(pendapatan).skew(), 2))
+pt = PowerTransformer(method="yeo-johnson").fit(pendapatan.to_frame())
+print("skew yeo-johnson:", round(pd.Series(pt.transform(pendapatan.to_frame()).ravel()).skew(), 2))</code></pre>`,
+    ringkasan: ['Banyak fitur bisnis miring ke kanan.', 'log1p, akar, dan Yeo-Johnson membuat sebaran lebih simetris.', 'Skewness di atas 1 menandakan sangat miring.'],
+    tugas: '<p>Tulis fungsi <code>perlu_log(nilai)</code> yang mengembalikan <code>True</code> bila skewness pandas <code>Series(nilai).skew()</code> lebih dari 1.</p>',
+    starter: 'import pandas as pd\n\ndef perlu_log(nilai):\n    return False\n',
+    solution: 'import pandas as pd\n\ndef perlu_log(nilai):\n    return bool(pd.Series(nilai).skew() > 1)\n',
+    test: 'assert perlu_log([1, 1, 1, 2, 2, 3, 100]) is True and perlu_log([1, 2, 3, 4, 5]) is False',
+  }),
 
-  'k4-m6-b8': ART(
-    'Kamu bisa membuat fitur interaksi untuk menangkap efek gabungan dua fitur.',
-    `<h3>Efek gabungan</h3>
-<p>Kadang dua fitur bekerja bersama: harga baju bergantung pada kombinasi merek dan bahan. Fitur interaksi (hasil kali, hasil bagi, selisih) memberi model akses ke hubungan itu, terutama untuk model linear. Pohon dapat menangkap interaksi sendiri. <code>PolynomialFeatures</code> membuat semua interaksi dan pangkat sekaligus, tetapi jumlah fiturnya cepat meledak.</p>
-<pre class="run"><code>from sklearn.preprocessing import PolynomialFeatures
-print(PolynomialFeatures(degree=2, include_bias=False).fit_transform([[2, 3]]))</code></pre>`,
-    ['Fitur interaksi menangkap efek gabungan dua fitur.', 'Penting terutama untuk model linear; pohon menangkapnya sendiri.', 'PolynomialFeatures membuatnya otomatis tetapi jumlah fitur cepat membengkak.'],
-    '<p>Tulis <code>tambah_interaksi(X)</code> yang menambahkan satu kolom di akhir tiap baris: hasil kali dua kolom pertama baris itu.</p>',
-    'def tambah_interaksi(X):\n    return X\n\nprint(tambah_interaksi([[2, 3]]))\n',
-    'def tambah_interaksi(X):\n    return [list(b) + [b[0] * b[1]] for b in X]\n\nprint(tambah_interaksi([[2, 3]]))\n',
-    'assert tambah_interaksi([[2, 3], [4, 5, 9]]) == [[2, 3, 6], [4, 5, 9, 20]]\nassert tambah_interaksi([]) == []'),
+  'k4-m6-b7': A({
+    judul: 'Binning: Mengubah Angka Menjadi Kelompok',
+    tujuan: 'Kamu bisa mengelompokkan nilai numerik dengan pd.cut, pd.qcut, dan KBinsDiscretizer serta tahu kapan binning berguna.',
+    isi: `<h3>Kapan binning</h3>
+<ul><li>Hubungan tidak linear yang bertingkat (kelompok umur memengaruhi premi asuransi).</li><li>Mengurangi pengaruh derau dan outlier.</li><li>Membuat hasil lebih mudah dijelaskan ("pelanggan 25-34 tahun").</li></ul>
+<p>Binning membuang sebagian informasi, jadi tidak selalu menaikkan akurasi, terutama untuk model pohon yang sudah membuat ambang sendiri.</p>
+<table><thead><tr><th>Cara</th><th>Batas</th></tr></thead><tbody>
+<tr><td><code>pd.cut</code></td><td>ditentukan manusia atau lebar sama</td></tr>
+<tr><td><code>pd.qcut</code></td><td>kuantil: jumlah anggota tiap kelompok sama</td></tr>
+<tr><td><code>KBinsDiscretizer</code></td><td>versi scikit-learn, bisa masuk pipeline</td></tr></tbody></table>
+<pre class="run"><code>import pandas as pd
+umur = pd.Series([18, 22, 25, 31, 38, 45, 52, 60, 67])
+print(pd.cut(umur, bins=[0, 24, 34, 49, 120], labels=["<25", "25-34", "35-49", "50+"]).tolist())
+print(pd.qcut(umur, q=3, labels=["muda", "menengah", "senior"]).tolist())</code></pre>`,
+    ringkasan: ['Binning mengelompokkan angka untuk pola bertingkat dan kemudahan penjelasan.', 'pd.cut memakai batas tetap, pd.qcut memakai kuantil.', 'Binning membuang informasi sehingga tidak selalu meningkatkan model.'],
+    tugas: '<p>Tulis fungsi <code>kelompok_umur(umur)</code> yang memakai <code>pd.cut</code> dengan batas <code>[0, 24, 34, 49, 120]</code> dan label <code>["&lt;25", "25-34", "35-49", "50+"]</code>, lalu mengembalikan list label.</p>',
+    starter: 'import pandas as pd\n\ndef kelompok_umur(umur):\n    return []\n',
+    solution: 'import pandas as pd\n\ndef kelompok_umur(umur):\n    return pd.cut(pd.Series(umur), bins=[0, 24, 34, 49, 120], labels=["<25", "25-34", "35-49", "50+"]).astype(str).tolist()\n',
+    test: 'assert kelompok_umur([18, 25, 34, 35, 70]) == ["<25", "25-34", "25-34", "35-49", "50+"]',
+  }),
 
-  'k4-m6-b9': ART(
-    'Kamu bisa mengekstrak fitur dari tanggal dan waktu seperti hari dalam seminggu dan akhir pekan.',
-    `<h3>Waktu punya pola</h3>
-<p>Tanggal mentah jarang berguna bagi model. Ekstrak komponennya: tahun, bulan, hari dalam minggu, akhir pekan, hari libur, jam, kuartal, dan selisih dengan peristiwa tertentu. Fitur siklik (jam 23 dekat dengan jam 0) dapat diwakili dengan sin dan cos.</p>
-<pre class="run"><code>from datetime import date
-d = date(2024, 5, 18)
-print(d.weekday(), d.month, d.weekday() &gt;= 5)</code></pre>`,
-    ['Ekstrak komponen tanggal: bulan, hari dalam minggu, akhir pekan, dan sebagainya.', 'Fitur siklik dapat diwakili sin dan cos.', 'Selisih waktu dari peristiwa penting sering berguna.'],
-    '<p>Tulis <code>fitur_tanggal(teks)</code> untuk teks berformat <code>YYYY-MM-DD</code> yang mengembalikan dictionary <code>{"bulan": ..., "hari_minggu": ..., "akhir_pekan": ...}</code> (<code>hari_minggu</code> Senin = 0; <code>akhir_pekan</code> boolean).</p>',
-    'from datetime import date\n\ndef fitur_tanggal(teks):\n    return {}\n\nprint(fitur_tanggal("2024-05-18"))\n',
-    'from datetime import date\n\ndef fitur_tanggal(teks):\n    d = date.fromisoformat(teks)\n    return {"bulan": d.month, "hari_minggu": d.weekday(), "akhir_pekan": d.weekday() >= 5}\n\nprint(fitur_tanggal("2024-05-18"))\n',
-    'assert fitur_tanggal("2024-05-18") == {"bulan": 5, "hari_minggu": 5, "akhir_pekan": True}\nassert fitur_tanggal("2024-05-20") == {"bulan": 5, "hari_minggu": 0, "akhir_pekan": False}'),
-
-  'k4-m6-b10': ART(
-    'Kamu bisa mengubah teks menjadi fitur numerik dengan bag-of-words.',
-    `<h3>Teks menjadi angka</h3>
-<p>Model butuh angka. <b>Bag-of-words</b> membuat satu kolom untuk tiap kata dalam kosakata dan mengisinya dengan jumlah kemunculan kata itu di dokumen. Urutan kata hilang, tetapi sering cukup untuk klasifikasi seperti spam. <b>TF-IDF</b> memberi bobot lebih pada kata yang khas dan mengurangi kata umum.</p>
-<pre class="run"><code>from sklearn.feature_extraction.text import CountVectorizer
-v = CountVectorizer()
-print(v.fit_transform(["kopi enak", "kopi pahit pahit"]).toarray(), v.get_feature_names_out())</code></pre>`,
-    ['Bag-of-words menghitung kemunculan tiap kata kosakata per dokumen.', 'Urutan kata hilang tetapi sering cukup untuk klasifikasi.', 'TF-IDF memberi bobot lebih pada kata khas.'],
-    '<p>Tulis <code>bag_of_words(dokumen)</code> yang mengembalikan <code>(kosakata, matriks)</code>: kosakata kata unik terurut abjad (huruf kecil, dipisah spasi), matriks berisi jumlah kemunculan tiap kata per dokumen.</p>',
-    'def bag_of_words(dokumen):\n    return [], []\n\nprint(bag_of_words(["a b"]))\n',
-    'def bag_of_words(dokumen):\n    token = [d.lower().split() for d in dokumen]\n    kosakata = sorted({k for t in token for k in t})\n    return kosakata, [[t.count(k) for k in kosakata] for t in token]\n\nprint(bag_of_words(["a b"]))\n',
-    'k, m = bag_of_words(["Kopi enak", "kopi pahit pahit"])\nassert k == ["enak", "kopi", "pahit"]\nassert m == [[1, 1, 0], [0, 1, 2]]\nassert bag_of_words([]) == ([], [])'),
-
-  'k4-m6-b11': ART(
-    'Kamu bisa menyeleksi fitur dengan membuang fitur bervarians rendah dan memilih k fitur terbaik.',
-    `<h3>Mengurangi fitur</h3>
-<p>Fitur yang hampir konstan tidak informatif; buang dengan <code>VarianceThreshold</code>. <code>SelectKBest</code> memilih k fitur dengan skor statistik tertinggi terhadap target. Seleksi fitur mengurangi overfitting, mempercepat pelatihan, dan memudahkan interpretasi. Lakukan di dalam validasi silang/pipeline agar tidak bocor.</p>
+  'k4-m6-b8': A({
+    judul: 'Fitur Interaksi, Rasio, dan Polinomial',
+    tujuan: 'Kamu bisa membuat fitur gabungan yang menangkap efek bersama beberapa fitur.',
+    isi: `<h3>Efek gabungan</h3>
+<p>Kadang dua fitur baru bermakna bila digabung. Contoh: harga per meter persegi (harga / luas), rasio utang terhadap pendapatan, BMI (berat / tinggi²), atau interaksi "diskon × hari libur".</p>
+<ul><li>Rasio dan selisih dibuat manual berdasarkan domain.</li><li><code>PolynomialFeatures(degree=2, interaction_only=True)</code> membuat semua perkalian pasangan fitur otomatis, tetapi jumlah kolom cepat membengkak.</li></ul>
 <pre class="run"><code>import numpy as np
-X = np.array([[1, 5, 0], [1, 7, 0], [1, 9, 1]])
-print(X.var(axis=0))</code></pre>`,
-    ['Fitur bervarians sangat rendah tidak informatif.', 'SelectKBest memilih k fitur terbaik menurut skor statistik.', 'Lakukan seleksi di dalam pipeline agar tidak bocor.'],
-    '<p>Tulis <code>kolom_bervarians(X, batas)</code> yang mengembalikan list indeks kolom yang variansnya (populasi) <b>lebih besar</b> dari <code>batas</code>.</p>',
-    'def kolom_bervarians(X, batas):\n    return []\n\nprint(kolom_bervarians([[1, 2]], 0))\n',
-    'import numpy as np\n\ndef kolom_bervarians(X, batas):\n    v = np.array(X, dtype=float).var(axis=0)\n    return [int(i) for i in range(len(v)) if v[i] > batas]\n\nprint(kolom_bervarians([[1, 2]], 0))\n',
-    'X = [[1, 5, 0], [1, 7, 0], [1, 9, 1]]\nassert kolom_bervarians(X, 0) == [1, 2]\nassert kolom_bervarians(X, 1) == [1]\nassert kolom_bervarians(X, 100) == []'),
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_score
+rng = np.random.default_rng(1)
+diskon = rng.uniform(0, 0.5, 300); libur = rng.integers(0, 2, 300)
+penjualan = 100 + 50 * diskon + 20 * libur + 300 * diskon * libur + rng.normal(0, 5, 300)
+X = np.c_[diskon, libur]
+Xi = PolynomialFeatures(degree=2, interaction_only=True, include_bias=False).fit_transform(X)
+for nama, XX in [("tanpa interaksi", X), ("dengan interaksi", Xi)]:
+    print(nama, round(cross_val_score(LinearRegression(), XX, penjualan, cv=5).mean(), 3))</code></pre>`,
+    ringkasan: ['Fitur gabungan menangkap efek bersama beberapa fitur.', 'Rasio domain seperti harga per m² sering sangat informatif.', 'PolynomialFeatures membuat interaksi otomatis tetapi menambah banyak kolom.'],
+    tugas: '<p>Tulis fungsi <code>rasio_utang(df)</code> yang mengembalikan salinan df dengan kolom <code>dti = cicilan / pendapatan</code> dibulatkan 3 desimal.</p>',
+    starter: 'def rasio_utang(df):\n    return df\n',
+    solution: 'def rasio_utang(df):\n    d = df.copy()\n    d["dti"] = (d["cicilan"] / d["pendapatan"]).round(3)\n    return d\n',
+    test: 'import pandas as pd\nh = rasio_utang(pd.DataFrame({"cicilan": [3, 1], "pendapatan": [10, 3]}))\nassert h["dti"].tolist() == [0.3, 0.333]',
+  }),
 
-  'k4-m6-b12': ART(
-    'Kamu memahami kebocoran data (data leakage) dan bisa menskalakan data uji memakai statistik data latih.',
-    `<h3>Kebocoran data</h3>
-<p>Kebocoran terjadi ketika informasi dari data uji (atau dari masa depan) ikut memengaruhi pelatihan, sehingga skor tampak lebih baik daripada kenyataan. Contoh umum: menskalakan seluruh data sebelum membagi, mengisi nilai kosong dengan median seluruh data, atau memakai fitur yang baru diketahui setelah target terjadi. Pencegahan: bagi data dulu, pelajari semua transformasi dari data latih saja, dan gunakan Pipeline/ColumnTransformer.</p>
+  'k4-m6-b9': A({
+    judul: 'Fitur dari Tanggal dan Waktu',
+    tujuan: 'Kamu bisa mengekstrak fitur dari kolom tanggal, termasuk fitur siklus dengan sinus dan kosinus.',
+    isi: `<h3>Waktu punya pola</h3>
+<p>Tanggal mentah tidak bisa langsung dipakai model. Ekstrak:</p>
+<ul><li>Komponen: tahun, bulan, hari dalam pekan, jam, akhir pekan, tanggal gajian.</li>
+<li>Selisih: lama berlangganan (hari), hari sejak transaksi terakhir.</li>
+<li><b>Fitur siklus</b>: jam 23 dan jam 0 berdekatan, tetapi angka 23 dan 0 berjauhan. Ubah ke <code>sin(2π·jam/24)</code> dan <code>cos(2π·jam/24)</code>.</li></ul>
 <pre class="run"><code>import numpy as np
-latih = np.array([10.0, 20.0, 30.0])
-uji = np.array([40.0])
-rata, sd = latih.mean(), latih.std()
-print((uji - rata) / sd)        # pakai statistik data latih, bukan data uji</code></pre>`,
-    ['Kebocoran data membuat skor tampak terlalu bagus.', 'Pelajari semua transformasi dari data latih saja.', 'Pipeline dan ColumnTransformer membantu mencegahnya.'],
-    '<p>Tulis <code>skala_tanpa_bocor(latih, uji)</code> yang menstandarkan <code>uji</code> memakai rata-rata dan simpangan baku populasi dari <code>latih</code>, dan mengembalikan list dibulatkan 3 desimal.</p>',
-    'import numpy as np\n\ndef skala_tanpa_bocor(latih, uji):\n    return []\n\nprint(skala_tanpa_bocor([10, 20, 30], [40]))\n',
-    'import numpy as np\n\ndef skala_tanpa_bocor(latih, uji):\n    l = np.array(latih, dtype=float)\n    return [round(float(v), 3) for v in (np.array(uji, dtype=float) - l.mean()) / l.std()]\n\nprint(skala_tanpa_bocor([10, 20, 30], [40]))\n',
-    'assert skala_tanpa_bocor([10, 20, 30], [40]) == [2.449]\nassert skala_tanpa_bocor([10, 20, 30], [20, 10]) == [0.0, -1.225]'),
+import pandas as pd
+df = pd.DataFrame({"waktu": pd.to_datetime(["2024-05-17 08:30", "2024-05-18 23:10", "2024-05-19 00:20", "2024-06-01 13:00"])})
+df["bulan"] = df["waktu"].dt.month
+df["hari"] = df["waktu"].dt.dayofweek
+df["akhir_pekan"] = (df["hari"] >= 5).astype(int)
+df["jam_sin"] = np.sin(2 * np.pi * df["waktu"].dt.hour / 24).round(3)
+df["jam_cos"] = np.cos(2 * np.pi * df["waktu"].dt.hour / 24).round(3)
+df["hari_sejak_awal"] = (df["waktu"] - df["waktu"].min()).dt.days
+print(df)</code></pre>`,
+    ringkasan: ['Ekstrak komponen tanggal: bulan, hari, jam, akhir pekan.', 'Hitung selisih waktu seperti lama berlangganan.', 'Gunakan sin dan cos untuk fitur siklus seperti jam dan bulan.'],
+    tugas: '<p>Tulis fungsi <code>fitur_siklus(jam)</code> yang mengembalikan tuple <code>(sin, cos)</code> dari <code>2π·jam/24</code> dibulatkan 3 desimal.</p>',
+    starter: 'import math\n\ndef fitur_siklus(jam):\n    return (0.0, 0.0)\n',
+    solution: 'import math\n\ndef fitur_siklus(jam):\n    sudut = 2 * math.pi * jam / 24\n    return (round(math.sin(sudut), 3), round(math.cos(sudut), 3))\n',
+    test: 'assert fitur_siklus(0) == (0.0, 1.0) and fitur_siklus(6) == (1.0, 0.0) and fitur_siklus(18) == (-1.0, -0.0)',
+  }),
+
+  'k4-m6-b10': A({
+    judul: 'Fitur dari Teks: Bag of Words dan TF-IDF',
+    tujuan: 'Kamu bisa mengubah teks menjadi fitur numerik dengan CountVectorizer dan TfidfVectorizer.',
+    isi: `<h3>Teks menjadi angka</h3>
+<ul><li><b>Bag of words</b> (<code>CountVectorizer</code>): setiap kata menjadi kolom, isinya jumlah kemunculan.</li>
+<li><b>TF-IDF</b> (<code>TfidfVectorizer</code>): bobot kata tinggi bila sering muncul di dokumen itu tetapi jarang di dokumen lain, sehingga kata umum seperti "dan" berbobot kecil.</li>
+<li><code>ngram_range=(1, 2)</code> menambah pasangan kata ("tidak enak").</li>
+<li>Praproses: huruf kecil, buang tanda baca, stopword bahasa Indonesia bisa diberikan lewat <code>stop_words=[...]</code>.</li></ul>
+<pre class="run"><code>from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+ulasan = ["kopinya enak dan murah", "pelayanan lambat dan kopi dingin", "enak sekali tempatnya nyaman", "tidak enak dan mahal", "murah enak nyaman", "lambat mahal kecewa"]
+label = [1, 0, 1, 0, 1, 0]
+vek = TfidfVectorizer(ngram_range=(1, 2), stop_words=["dan", "sekali"])
+X = vek.fit_transform(ulasan)
+print(X.shape, vek.get_feature_names_out()[:8])
+m = LogisticRegression().fit(X, label)
+print(m.predict(vek.transform(["kopi murah dan nyaman", "kopi dingin lambat"])))</code></pre>`,
+    ringkasan: ['CountVectorizer menghitung kemunculan kata.', 'TF-IDF memberi bobot tinggi pada kata khas dokumen.', 'ngram dan stopword membantu menangkap makna dan mengurangi derau.'],
+    tugas: '<p>Tulis fungsi <code>jumlah_kosakata(dokumen)</code> yang memakai <code>CountVectorizer</code> dan mengembalikan banyaknya kata unik.</p>',
+    starter: 'from sklearn.feature_extraction.text import CountVectorizer\n\ndef jumlah_kosakata(dokumen):\n    return 0\n',
+    solution: 'from sklearn.feature_extraction.text import CountVectorizer\n\ndef jumlah_kosakata(dokumen):\n    return len(CountVectorizer().fit(dokumen).vocabulary_)\n',
+    test: 'assert jumlah_kosakata(["kopi enak", "kopi murah enak"]) == 3',
+  }),
+
+  'k4-m6-b11': A({
+    judul: 'Seleksi Fitur Berbasis Model: RFE dan SelectFromModel',
+    tujuan: 'Kamu bisa memilih fitur dengan Recursive Feature Elimination dan importance model.',
+    isi: `<h3>Dua metode</h3>
+<ul><li><b>RFE</b>: latih model, buang fitur dengan bobot terkecil, ulangi sampai tersisa n fitur.</li>
+<li><b>SelectFromModel</b>: pertahankan fitur yang importance atau koefisiennya di atas ambang (misalnya median).</li></ul>
+<p>Seleksi fitur harus dilakukan <b>di dalam pipeline</b> agar tidak bocor: fitur dipilih dari data latih tiap fold, bukan dari seluruh data.</p>
+<pre class="run"><code>from sklearn.datasets import load_breast_cancer
+from sklearn.feature_selection import RFE, SelectFromModel
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import cross_val_score
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target
+rfe = make_pipeline(StandardScaler(), RFE(LogisticRegression(max_iter=1000), n_features_to_select=8), LogisticRegression(max_iter=1000))
+print("RFE 8 fitur CV:", round(cross_val_score(rfe, X, y, cv=5).mean(), 3))
+sfm = SelectFromModel(RandomForestClassifier(n_estimators=100, random_state=0), threshold="median").fit(X, y)
+print("SelectFromModel mempertahankan", sfm.get_support().sum(), "dari", X.shape[1], "fitur")</code></pre>`,
+    ringkasan: ['RFE membuang fitur terlemah berulang.', 'SelectFromModel mempertahankan fitur di atas ambang importance.', 'Seleksi fitur dilakukan di dalam pipeline agar tidak bocor.'],
+    tugas: '<p>Tulis fungsi <code>fitur_rfe(X, y, n)</code> yang menjalankan <code>RFE(LogisticRegression(max_iter=1000), n_features_to_select=n)</code> pada DataFrame X dan mengembalikan list nama fitur terpilih.</p>',
+    starter: 'def fitur_rfe(X, y, n):\n    return list(X.columns[:n])\n',
+    solution: 'from sklearn.feature_selection import RFE\nfrom sklearn.linear_model import LogisticRegression\n\ndef fitur_rfe(X, y, n):\n    r = RFE(LogisticRegression(max_iter=1000), n_features_to_select=n).fit(X, y)\n    return list(X.columns[r.get_support()])\n',
+    test: 'import numpy as np\nimport pandas as pd\nrng = np.random.default_rng(0)\nX = pd.DataFrame({"acak1": rng.normal(size=200), "acak2": rng.normal(size=200), "kuat": rng.normal(size=200)})\ny = (X["kuat"] > 0).astype(int)\nassert fitur_rfe(X, y, 1) == ["kuat"]',
+  }),
+
+  'k4-m6-b12': A({
+    judul: 'Kebocoran Data (Data Leakage) dan Cara Mencegahnya',
+    tujuan: 'Kamu bisa mengenali bentuk kebocoran data yang membuat skor model terlalu optimis dan mencegahnya.',
+    isi: `<h3>Bentuk kebocoran</h3>
+<table><thead><tr><th>Bentuk</th><th>Contoh</th><th>Pencegahan</th></tr></thead><tbody>
+<tr><td>Fitur dari masa depan</td><td>memprediksi churn memakai "tanggal penutupan akun"</td><td>pastikan fitur tersedia saat prediksi dibuat</td></tr>
+<tr><td>Praproses di seluruh data</td><td>scaler atau imputer di-fit sebelum split</td><td>pipeline, fit hanya di data latih</td></tr>
+<tr><td>Duplikat lintas split</td><td>baris sama di latih dan uji</td><td>hapus duplikat sebelum split</td></tr>
+<tr><td>Grup yang sama</td><td>foto pasien yang sama di latih dan uji</td><td>GroupKFold</td></tr>
+<tr><td>Deret waktu diacak</td><td>data masa depan dipakai melatih</td><td>TimeSeriesSplit</td></tr></tbody></table>
+<p>Tanda bahaya: skor yang terlalu bagus untuk masalah yang sulit, atau satu fitur dengan importance jauh di atas yang lain.</p>
+<pre class="run"><code>import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+rng = np.random.default_rng(0)
+X = rng.normal(size=(100, 2000)); y = rng.integers(0, 2, 100)       # murni acak
+bocor = SelectKBest(f_classif, k=20).fit_transform(X, y)              # seleksi sebelum CV
+print("skor bocor:", round(cross_val_score(LogisticRegression(), bocor, y, cv=5).mean(), 3))
+aman = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression())
+print("skor jujur:", round(cross_val_score(aman, X, y, cv=5).mean(), 3))</code></pre>
+<p>Pada data acak, skor jujur harus sekitar 0.5. Versi bocor tampak jauh lebih baik padahal tidak ada pola sama sekali.</p>`,
+    ringkasan: ['Kebocoran membuat skor validasi terlalu optimis.', 'Bentuknya: fitur masa depan, praproses sebelum split, duplikat, grup, dan waktu.', 'Gunakan pipeline, GroupKFold, dan TimeSeriesSplit untuk mencegahnya.'],
+    tugas: '<p>Tulis fungsi <code>fitur_bocor(fitur_tersedia_jam, waktu_prediksi_jam)</code> yang menerima dictionary <code>{fitur: jam_data_tersedia}</code> dan mengembalikan list fitur (urut abjad) yang tersedia <b>setelah</b> waktu prediksi.</p>',
+    starter: 'def fitur_bocor(fitur_tersedia_jam, waktu_prediksi_jam):\n    return []\n',
+    solution: 'def fitur_bocor(fitur_tersedia_jam, waktu_prediksi_jam):\n    return sorted(f for f, t in fitur_tersedia_jam.items() if t > waktu_prediksi_jam)\n',
+    test: 'assert fitur_bocor({"umur": 0, "tgl_tutup_akun": 720, "keluhan": 10}, 24) == ["tgl_tutup_akun"]',
+  }),
 
   'k4-m6-b13': UJI('Teknik Feature Engineering', [
-    ['Tujuan feature engineering adalah...', ['Mengganti algoritma', 'Membuat atau mengubah fitur agar pola lebih mudah ditangkap model', 'Menghapus target', 'Mengurangi data uji'], 1, 'Fitur yang baik sering lebih berpengaruh daripada algoritma.'],
-    ['Untuk kategori berurutan (SD, SMP, SMA, S1) yang cocok adalah...', ['One-hot', 'Ordinal encoding', 'Frequency encoding saja', 'Menghapusnya'], 1, 'Urutan angka pada ordinal mencerminkan urutan kategori.'],
-    ['Kolom indikator pada imputasi berguna karena...', ['Menambah jumlah baris', 'Kekosongan bisa mengandung informasi', 'Menghapus pencilan', 'Mempercepat internet'], 1, 'Bahwa nilai semula kosong dapat berhubungan dengan target.'],
-    ['Scaling yang tahan pencilan adalah...', ['StandardScaler', 'MinMaxScaler', 'RobustScaler', 'Tidak ada'], 2, 'RobustScaler memakai median dan IQR yang tidak mudah terpengaruh pencilan.'],
-    ['Transformasi log1p berguna untuk...', ['Distribusi miring ke kanan', 'Data kategori', 'Menghapus nol', 'Mengacak data'], 0, 'Log memampatkan nilai besar sehingga distribusi lebih simetris.'],
-    ['Model yang TIDAK butuh scaling adalah...', ['k-NN', 'SVM', 'Pohon keputusan', 'K-means'], 2, 'Pohon membuat pemisahan berdasarkan urutan nilai sehingga tidak peka skala.'],
-    ['Bag-of-words mengubah teks menjadi...', ['Gambar', 'Vektor jumlah kemunculan kata', 'Satu angka acak', 'Label'], 1, 'Setiap kata kosakata menjadi satu kolom berisi jumlah kemunculannya.'],
-    ['Contoh kebocoran data adalah...', ['Menskalakan seluruh data sebelum dibagi latih dan uji', 'Membagi data lebih dulu', 'Memakai Pipeline', 'Mengunci seed'], 0, 'Statistik data uji ikut memengaruhi pelatihan, sehingga skor terlalu optimistis.'],
-    ['Fitur dari tanggal yang bermanfaat antara lain...', ['Hanya teks tanggal mentah', 'Bulan, hari dalam minggu, dan akhir pekan', 'Tidak ada', 'Nama berkas'], 1, 'Komponen tanggal menangkap pola musiman dan mingguan.'],
-    ['Seleksi fitur sebaiknya dilakukan...', ['Pada seluruh data sebelum validasi', 'Di dalam pipeline atau validasi silang', 'Setelah evaluasi akhir', 'Tidak boleh'], 1, 'Agar informasi data uji tidak bocor ke proses seleksi.'],
+    ['Menambahkan kolom penanda nilai kosong berguna karena...', ['Mengurangi kolom', 'Kekosongan bisa membawa informasi tentang target', 'Mempercepat model', 'Wajib di scikit-learn'], 1, 'Pola kosong sering tidak acak.'],
+    ['Encoding yang tepat untuk ukuran S, M, L adalah...', ['One-hot', 'Ordinal dengan urutan S < M < L', 'Dibuang', 'Frequency'], 1, 'Ukuran punya urutan alami.'],
+    ['Untuk kolom kota dengan 400 nilai unik, pendekatan yang wajar adalah...', ['One-hot 400 kolom', 'Frequency encoding atau gabungkan kategori langka', 'Ordinal 0-399', 'Hapus semua baris'], 1, 'Mengurangi kolom tanpa membuang informasi utama.'],
+    ['Scaler yang paling tahan outlier adalah...', ['MinMaxScaler', 'StandardScaler', 'RobustScaler', 'Tidak ada'], 2, 'RobustScaler memakai median dan IQR.'],
+    ['Transformasi yang aman untuk fitur miring bernilai nol adalah...', ['np.log', 'np.log1p', 'x kuadrat', '1/x'], 1, 'log1p menghitung log(1 + x) sehingga nol tetap terdefinisi.'],
+    ['pd.qcut membagi data sehingga...', ['Lebar setiap kelompok sama', 'Jumlah anggota setiap kelompok kira-kira sama', 'Hanya dua kelompok', 'Acak'], 1, 'qcut memakai kuantil.'],
+    ['Fitur jam dibuat sinus dan kosinus agar...', ['Lebih kecil', 'Jam 23 dan jam 0 dianggap berdekatan', 'Menjadi kategori', 'Lebih cepat'], 1, 'Representasi siklus menangkap kedekatan melingkar.'],
+    ['TF-IDF memberi bobot kecil pada kata yang...', ['Jarang muncul', 'Muncul di hampir semua dokumen', 'Panjang', 'Berhuruf besar'], 1, 'Kata umum tidak membedakan dokumen.'],
+    ['Seleksi fitur sebelum validasi silang pada seluruh data menyebabkan...', ['Skor lebih jujur', 'Kebocoran data dan skor terlalu optimis', 'Model lebih sederhana tanpa efek', 'Error'], 1, 'Fitur dipilih dengan melihat label data validasi.'],
+    ['Contoh fitur yang membocorkan target pada prediksi churn adalah...', ['Umur pelanggan', 'Tanggal penutupan akun', 'Jumlah keluhan bulan lalu', 'Jenis paket'], 1, 'Tanggal penutupan baru ada setelah pelanggan berhenti.'],
   ]),
 });
