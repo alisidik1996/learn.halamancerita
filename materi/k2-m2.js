@@ -1,278 +1,106 @@
-// Kelas 2 (SQL), Modul 2: Database Management System (4 artikel + 1 ujian).
+// Kelas 2 Belajar Dasar SQL, Modul 2: Database Management System.
+// Urutan: fungsi DBMS -> pilihan DBMS di industri -> OLTP vs OLAP -> transaksi & ACID -> ujian.
 Object.assign(window.MATERI, {
-  'k2-m2-b1': MATERI_ART({
-    tujuan: 'Kamu bisa menjelaskan apa itu DBMS, fungsi-fungsi utamanya, dan bagaimana ia berada di antara aplikasi dan data.',
-    isi: `
-<h3>Perantara antara aplikasi dan data</h3>
-<p><b>DBMS</b> (Database Management System) adalah perangkat lunak yang mengelola basis data. Aplikasi tidak membaca berkas data secara langsung. Aplikasi mengirim perintah SQL ke DBMS, lalu DBMS yang mencari, mengubah, dan mengembalikan datanya.</p>
-<pre><code>Aplikasi / analis  --SQL-->  DBMS  --baca/tulis-->  Berkas data di disk</code></pre>
-<p>Analogi sederhananya perpustakaan: buku (data) disimpan di rak, sedangkan pustakawan (DBMS) yang tahu letak buku, mencatat peminjaman, dan menjaga agar tidak ada dua orang meminjam buku yang sama pada saat yang sama. Kamu cukup meminta, pustakawan yang bekerja.</p>
-<h3>Tugas utama DBMS</h3>
-<ul>
-<li><b>Penyimpanan dan pengambilan data</b>: menyimpan tabel secara efisien dan menemukan baris dengan cepat, termasuk memakai indeks.</li>
-<li><b>Menjalankan SQL</b>: menerjemahkan kueri menjadi langkah-langkah yang efisien.</li>
-<li><b>Menjaga integritas</b>: menegakkan aturan seperti primary key unik, foreign key valid, dan kolom wajib terisi.</li>
-<li><b>Mengatur akses bersamaan</b>: banyak pengguna bisa membaca dan menulis tanpa merusak data satu sama lain.</li>
-<li><b>Keamanan</b>: mengatur siapa boleh membaca atau mengubah apa.</li>
-<li><b>Pencadangan dan pemulihan</b>: menyelamatkan data bila terjadi kegagalan.</li>
-</ul>
-<h3>Contoh: DBMS mencatat strukturnya sendiri</h3>
-<p>Setiap DBMS menyimpan informasi tentang basis datanya (metadata). Di SQLite tabel itu bernama <code>sqlite_master</code>.</p>
-${SQLRUN(["SELECT type, name FROM sqlite_master WHERE type = 'table' ORDER BY name"])}
-<p>Kamu bertanya kepada DBMS menggunakan SQL yang sama untuk membaca data biasa maupun tentang struktur datanya.</p>
-<h3>Contoh: DBMS menegakkan aturan</h3>
-<p>Primary key harus unik. Coba memasukkan dua baris dengan id yang sama, dan lihat DBMS menolaknya.</p>
-<pre class="run"><code>import sqlite3
+  'k2-m2-b1': A({
+    judul: 'Apa Itu DBMS dan Fungsinya',
+    tujuan: 'Kamu bisa menjelaskan peran DBMS sebagai perantara aplikasi dan data, serta fungsi-fungsi utamanya.',
+    isi: `<h3>DBMS sebagai perantara</h3>
+<p><b>Database Management System</b> adalah perangkat lunak yang menyimpan, mengatur, dan melayani akses ke basis data. Aplikasi tidak membaca file data secara langsung; aplikasi mengirim perintah SQL ke DBMS, dan DBMS yang mengurus sisanya.</p>
+<h3>Fungsi utama</h3>
+<ul><li><b>Penyimpanan dan pengambilan</b> data secara efisien, termasuk indeks agar pencarian cepat.</li>
+<li><b>Penegakan aturan</b>: tipe data, constraint, kunci.</li>
+<li><b>Kontrol akses bersamaan</b>: banyak pengguna aman bekerja sekaligus.</li>
+<li><b>Transaksi</b>: sekumpulan perubahan berhasil semua atau batal semua.</li>
+<li><b>Keamanan</b>: pengguna, peran, dan hak akses.</li>
+<li><b>Cadangan dan pemulihan</b> (backup &amp; recovery).</li></ul>
+<h3>Indeks: mempercepat pencarian</h3>
+<p>Indeks bekerja seperti indeks di belakang buku. Tanpa indeks, DBMS membaca semua baris; dengan indeks, DBMS langsung menuju baris yang dicari.</p>
+${SQLRUN(['CREATE INDEX idx_pesanan_tanggal ON pesanan(tanggal)', "EXPLAIN QUERY PLAN SELECT * FROM pesanan WHERE tanggal = '2024-05-03'"])}
+<p>Rencana kueri menunjukkan DBMS memakai indeks <code>idx_pesanan_tanggal</code> alih-alih membaca seluruh tabel.</p>`,
+    ringkasan: ['DBMS adalah perantara antara aplikasi dan data.', 'Fungsinya: penyimpanan, aturan, akses bersamaan, transaksi, keamanan, backup.', 'Indeks mempercepat pencarian seperti indeks buku.'],
+    tugas: '<p>Buat indeks bernama <code>idx_produk_kategori</code> pada kolom <code>kategori</code> tabel produk. Hasil diperiksa dari daftar indeks tabel produk.</p>',
+    ...SQL_DML('CREATE INDEX idx_produk_kategori ON produk(kategori)', "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'produk'"),
+  }),
 
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE produk (id INTEGER PRIMARY KEY, nama TEXT)")
-db.execute("INSERT INTO produk VALUES (1, 'Kopi Susu')")
+  'k2-m2-b2': A({
+    judul: 'Pilihan DBMS di Industri',
+    tujuan: 'Kamu mengenal DBMS yang umum di industri, kelebihannya, dan pertimbangan memilihnya.',
+    isi: `<h3>DBMS yang sering ditemui</h3>
+<table><thead><tr><th>DBMS</th><th>Lisensi</th><th>Ciri dan penggunaan</th></tr></thead><tbody>
+<tr><td><b>MySQL / MariaDB</b></td><td>open source</td><td>populer untuk aplikasi web, banyak dipakai startup dan CMS</td></tr>
+<tr><td><b>PostgreSQL</b></td><td>open source</td><td>fitur lengkap (JSON, GIS, window function), banyak dipakai untuk analitik dan aplikasi modern</td></tr>
+<tr><td><b>Oracle Database</b></td><td>komersial</td><td>perbankan dan perusahaan besar, fitur enterprise</td></tr>
+<tr><td><b>Microsoft SQL Server</b></td><td>komersial</td><td>ekosistem Microsoft dan Power BI</td></tr>
+<tr><td><b>SQLite</b></td><td>domain publik</td><td>satu file, tanpa server; aplikasi mobile dan belajar</td></tr>
+<tr><td><b>BigQuery, Snowflake, Redshift</b></td><td>layanan cloud</td><td>gudang data untuk analitik skala besar</td></tr></tbody></table>
+<h3>Pertimbangan memilih</h3>
+<ul><li>Jenis beban kerja: transaksi (OLTP) atau analitik (OLAP).</li><li>Ukuran data dan jumlah pengguna.</li><li>Biaya lisensi dan dukungan.</li><li>Keahlian tim dan ekosistem alat yang dipakai.</li><li>Kebutuhan dikelola sendiri atau layanan terkelola cloud (Cloud SQL, Amazon RDS).</li></ul>
+${SQLRUN(['SELECT sqlite_version() AS versi_sqlite'])}`,
+    ringkasan: ['MySQL dan PostgreSQL adalah DBMS open source paling umum.', 'Oracle dan SQL Server banyak di perusahaan besar; SQLite untuk aplikasi ringan.', 'Pilih berdasarkan beban kerja, ukuran, biaya, keahlian tim, dan model pengelolaan.'],
+    tugas: '<p>Tulis fungsi <code>rekomendasi_dbms(kebutuhan)</code> yang mengembalikan <code>"SQLite"</code> untuk <code>"aplikasi mobile"</code>, <code>"PostgreSQL"</code> untuk <code>"aplikasi web open source"</code>, <code>"BigQuery"</code> untuk <code>"analitik skala besar"</code>, dan <code>"Oracle"</code> untuk <code>"perbankan enterprise"</code>. Lainnya <code>None</code>.</p>',
+    starter: 'def rekomendasi_dbms(kebutuhan):\n    return None\n\nprint(rekomendasi_dbms("aplikasi mobile"))\n',
+    solution: 'def rekomendasi_dbms(kebutuhan):\n    peta = {"aplikasi mobile": "SQLite", "aplikasi web open source": "PostgreSQL",\n            "analitik skala besar": "BigQuery", "perbankan enterprise": "Oracle"}\n    return peta.get(kebutuhan)\n\nprint(rekomendasi_dbms("aplikasi mobile"))\n',
+    test: 'assert rekomendasi_dbms("aplikasi mobile") == "SQLite"\nassert rekomendasi_dbms("analitik skala besar") == "BigQuery"\nassert rekomendasi_dbms("game") is None',
+  }),
+
+  'k2-m2-b3': A({
+    judul: 'OLTP, OLAP, dan Data Warehouse',
+    tujuan: 'Kamu bisa membedakan sistem transaksi (OLTP) dan sistem analitik (OLAP) serta peran data warehouse.',
+    isi: `<h3>Dua jenis beban kerja</h3>
+<table><thead><tr><th>Aspek</th><th>OLTP (transaksi)</th><th>OLAP (analitik)</th></tr></thead><tbody>
+<tr><td>Contoh</td><td>kasir, pemesanan, transfer bank</td><td>laporan penjualan tahunan, dashboard</td></tr>
+<tr><td>Kueri</td><td>banyak, kecil, cepat (satu baris)</td><td>sedikit, besar (jutaan baris), agregasi</td></tr>
+<tr><td>Penyimpanan</td><td>berorientasi baris, ternormalisasi</td><td>berorientasi kolom, sering didenormalisasi</td></tr>
+<tr><td>Prioritas</td><td>konsistensi dan kecepatan tulis</td><td>kecepatan baca dan agregasi</td></tr></tbody></table>
+<h3>Data warehouse dan ETL</h3>
+<p>Laporan berat tidak dijalankan di basis data kasir agar transaksi tidak melambat. Data disalin berkala ke <b>data warehouse</b> lewat proses <b>ETL</b> (Extract, Transform, Load) atau ELT. Di warehouse, data sering disusun sebagai <b>tabel fakta</b> (kejadian, misalnya pesanan) dan <b>tabel dimensi</b> (keterangan, misalnya produk dan pelanggan), yang disebut skema bintang.</p>
+${SQLRUN(['CREATE TABLE fakta_penjualan AS SELECT p.tanggal, d.kategori, p.jumlah * d.harga AS omzet FROM pesanan p JOIN produk d ON d.id = p.produk_id', 'SELECT kategori, SUM(omzet) AS omzet FROM fakta_penjualan GROUP BY kategori ORDER BY omzet DESC'])}`,
+    ringkasan: ['OLTP melayani banyak transaksi kecil; OLAP melayani agregasi besar.', 'Data warehouse menampung salinan data untuk analitik lewat ETL/ELT.', 'Skema bintang terdiri dari tabel fakta dan tabel dimensi.'],
+    tugas: '<p>Tampilkan omzet per tanggal (<code>tanggal</code> dan <code>SUM(p.jumlah * d.harga)</code>) dari pesanan yang digabung dengan produk.</p>',
+    ...SQL_LAB('SELECT p.tanggal, SUM(p.jumlah * d.harga) FROM pesanan p JOIN produk d ON d.id = p.produk_id GROUP BY p.tanggal'),
+  }),
+
+  'k2-m2-b4': A({
+    judul: 'Transaksi dan Prinsip ACID',
+    tujuan: 'Kamu bisa menjelaskan transaksi, empat sifat ACID, dan memakai BEGIN, COMMIT, serta ROLLBACK.',
+    isi: `<h3>Transaksi</h3>
+<p>Transaksi adalah sekumpulan perintah yang diperlakukan sebagai satu kesatuan. Contoh pesanan: kurangi stok <i>dan</i> catat pesanan. Bila salah satu gagal, keduanya harus batal; jangan sampai stok berkurang tanpa pesanan tercatat.</p>
+<h3>ACID</h3>
+<ul><li><b>Atomicity</b>: semua perintah berhasil atau tidak sama sekali.</li>
+<li><b>Consistency</b>: data selalu memenuhi aturan (constraint) sebelum dan sesudah transaksi.</li>
+<li><b>Isolation</b>: transaksi yang berjalan bersamaan tidak saling mengganggu.</li>
+<li><b>Durability</b>: perubahan yang sudah di-commit tetap tersimpan walau listrik padam.</li></ul>
+<h3>Perintah TCL</h3>
+<p><code>BEGIN</code> memulai, <code>COMMIT</code> menyimpan permanen, <code>ROLLBACK</code> membatalkan semua perubahan sejak BEGIN.</p>
+<pre class="run"><code>import sqlite3
+con = sqlite3.connect(":memory:", isolation_level=None)
+con.execute("CREATE TABLE rekening (nama TEXT, saldo INTEGER CHECK (saldo >= 0))")
+con.execute("INSERT INTO rekening VALUES ('Ani', 100000), ('Budi', 50000)")
 try:
-    db.execute("INSERT INTO produk VALUES (1, 'Teh Tarik')")       # id kembar
+    con.execute("BEGIN")
+    con.execute("UPDATE rekening SET saldo = saldo + 150000 WHERE nama = 'Budi'")
+    con.execute("UPDATE rekening SET saldo = saldo - 150000 WHERE nama = 'Ani'")  # melanggar CHECK
+    con.execute("COMMIT")
 except sqlite3.IntegrityError as e:
-    print("Ditolak DBMS:", e)
-print(db.execute("SELECT * FROM produk").fetchall())</code></pre>
-<p>Aturan ditegakkan oleh DBMS, bukan oleh kehati-hatian pengguna. Itulah mengapa data di basis data lebih terpercaya dibanding berkas biasa.</p>`,
-    ringkasan: [
-      'DBMS adalah perangkat lunak perantara yang mengelola basis data, dan aplikasi berbicara kepadanya lewat SQL.',
-      'Tugasnya meliputi penyimpanan, menjalankan kueri, menjaga integritas, akses bersamaan, keamanan, dan pencadangan.',
-      'DBMS menegakkan aturan seperti primary key unik sehingga data lebih terpercaya.',
-    ],
-    tugas: `<p>Tampilkan nama semua tabel di basis data Kedai yang diurutkan abjad: <code>SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name</code>.</p>`,
-    ...SQL_LAB("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name", { urut: true }),
+    con.execute("ROLLBACK")
+    print("Transfer dibatalkan:", e)
+print(con.execute("SELECT * FROM rekening").fetchall())</code></pre>
+<p>Karena saldo Ani tidak cukup, seluruh transfer dibatalkan dan saldo Budi pun kembali seperti semula.</p>`,
+    ringkasan: ['Transaksi menyatukan beberapa perintah menjadi satu kesatuan.', 'ACID: atomicity, consistency, isolation, durability.', 'BEGIN memulai, COMMIT menyimpan, ROLLBACK membatalkan.'],
+    tugas: '<p>Tulis fungsi <code>transfer(con, dari, ke, jumlah)</code> yang memindahkan saldo dalam satu transaksi. Bila gagal karena constraint, lakukan ROLLBACK dan kembalikan <code>False</code>; bila berhasil kembalikan <code>True</code>. Koneksi dibuat dengan <code>isolation_level=None</code>.</p>',
+    starter: 'import sqlite3\n\ndef transfer(con, dari, ke, jumlah):\n    con.execute("UPDATE rekening SET saldo = saldo + ? WHERE nama = ?", (jumlah, ke))\n    return True\n\ncon = sqlite3.connect(":memory:", isolation_level=None)\ncon.execute("CREATE TABLE rekening (nama TEXT, saldo INTEGER CHECK (saldo >= 0))")\ncon.execute("INSERT INTO rekening VALUES (\'Ani\', 100000), (\'Budi\', 50000)")\nprint(transfer(con, "Ani", "Budi", 150000), con.execute("SELECT * FROM rekening").fetchall())\n',
+    solution: 'import sqlite3\n\ndef transfer(con, dari, ke, jumlah):\n    try:\n        con.execute("BEGIN")\n        con.execute("UPDATE rekening SET saldo = saldo + ? WHERE nama = ?", (jumlah, ke))\n        con.execute("UPDATE rekening SET saldo = saldo - ? WHERE nama = ?", (jumlah, dari))\n        con.execute("COMMIT")\n        return True\n    except sqlite3.IntegrityError:\n        con.execute("ROLLBACK")\n        return False\n\ncon = sqlite3.connect(":memory:", isolation_level=None)\ncon.execute("CREATE TABLE rekening (nama TEXT, saldo INTEGER CHECK (saldo >= 0))")\ncon.execute("INSERT INTO rekening VALUES (\'Ani\', 100000), (\'Budi\', 50000)")\nprint(transfer(con, "Ani", "Budi", 150000), con.execute("SELECT * FROM rekening").fetchall())\n',
+    test: 'import sqlite3\nc = sqlite3.connect(":memory:", isolation_level=None)\nc.execute("CREATE TABLE rekening (nama TEXT, saldo INTEGER CHECK (saldo >= 0))")\nc.execute("INSERT INTO rekening VALUES (\'Ani\', 100000), (\'Budi\', 50000)")\nassert transfer(c, "Ani", "Budi", 150000) is False\nassert c.execute("SELECT saldo FROM rekening ORDER BY nama").fetchall() == [(100000,), (50000,)]\nassert transfer(c, "Ani", "Budi", 30000) is True\nassert c.execute("SELECT saldo FROM rekening ORDER BY nama").fetchall() == [(70000,), (80000,)]',
   }),
 
-  'k2-m2-b2': MATERI_ART({
-    tujuan: 'Kamu mengenal DBMS yang populer, perbedaan karakternya, dan bisa memilih yang cocok untuk kebutuhan tertentu.',
-    isi: `
-<h3>Pilihan yang umum</h3>
-<ul>
-<li><b>SQLite</b>: ringan, berupa satu berkas, tanpa server. Dipakai di aplikasi ponsel, browser, dan prototipe. Tidak cocok untuk banyak penulis bersamaan.</li>
-<li><b>MySQL / MariaDB</b>: sangat populer untuk aplikasi web dan situs. Mudah dipasang dan banyak dukungan hosting.</li>
-<li><b>PostgreSQL</b>: sumber terbuka dengan fitur sangat lengkap dan patuh standar SQL. Disukai untuk analisis dan aplikasi kompleks.</li>
-<li><b>Microsoft SQL Server</b>: produk Microsoft, kuat di lingkungan perusahaan dan terintegrasi dengan alat Microsoft.</li>
-<li><b>Oracle Database</b>: dipakai korporasi besar, perbankan, dan telekomunikasi. Berlisensi komersial.</li>
-<li><b>Gudang data cloud</b> (BigQuery, Snowflake, Redshift): dirancang untuk analisis data sangat besar, memakai SQL juga.</li>
-</ul>
-<h3>Cara memilih</h3>
-<p>Pertimbangkan beberapa hal: skala data dan jumlah pengguna, kebutuhan fitur, biaya lisensi, keahlian tim, dan dukungan layanan cloud. Tidak ada jawaban tunggal. Untuk belajar dan proyek kecil, SQLite atau PostgreSQL sudah sangat memadai. Untuk analisis data besar di perusahaan, kamu kemungkinan akan bertemu gudang data cloud.</p>
-<h3>Contoh: aturan kasar memilih DBMS</h3>
-<pre class="run"><code>def pilih_dbms(pengguna_bersamaan, data_gb, analisis_besar):
-    if analisis_besar:
-        return "gudang data cloud"
-    if pengguna_bersamaan &lt;= 1 and data_gb &lt; 1:
-        return "SQLite"
-    return "PostgreSQL atau MySQL"
-
-print(pilih_dbms(1, 0.1, False))
-print(pilih_dbms(500, 20, False))
-print(pilih_dbms(10, 5000, True))</code></pre>
-<p>Ini hanya pegangan awal. Dalam praktik, keputusan dipengaruhi hal lain seperti anggaran dan alat yang sudah dipakai perusahaan.</p>
-<h3>Yang tetap sama</h3>
-<p>Apa pun DBMS-nya, <code>SELECT</code>, <code>WHERE</code>, <code>GROUP BY</code>, dan <code>ORDER BY</code> berfungsi dengan cara yang hampir sama. Karena itu belajar SQL sekali memberimu modal untuk bekerja dengan banyak DBMS.</p>`,
-    ringkasan: [
-      'DBMS populer: SQLite, MySQL, PostgreSQL, SQL Server, Oracle, dan gudang data cloud.',
-      'Memilih DBMS bergantung pada skala, fitur, biaya, dan keahlian tim.',
-      'Inti SQL berlaku hampir sama di semua DBMS.',
-    ],
-    tugas: `<p>Lengkapi <code>pilih_dbms(pengguna_bersamaan, data_gb, analisis_besar)</code>: bila <code>analisis_besar</code> benar kembalikan <code>"gudang data cloud"</code>; bila pengguna paling banyak 1 dan data kurang dari 1 GB kembalikan <code>"SQLite"</code>; selain itu <code>"PostgreSQL atau MySQL"</code>.</p>`,
-    starter: `def pilih_dbms(pengguna_bersamaan, data_gb, analisis_besar):
-    return None
-
-print(pilih_dbms(1, 0.1, False))
-`,
-    solution: `def pilih_dbms(pengguna_bersamaan, data_gb, analisis_besar):
-    if analisis_besar:
-        return "gudang data cloud"
-    if pengguna_bersamaan <= 1 and data_gb < 1:
-        return "SQLite"
-    return "PostgreSQL atau MySQL"
-
-print(pilih_dbms(1, 0.1, False))
-`,
-    test: `assert pilih_dbms(1, 0.1, False) == "SQLite"
-assert pilih_dbms(500, 20, False) == "PostgreSQL atau MySQL"
-assert pilih_dbms(10, 5000, True) == "gudang data cloud"
-assert pilih_dbms(1, 1, False) == "PostgreSQL atau MySQL", "1 GB belum dianggap kecil"`,
-  }),
-
-  'k2-m2-b3': MATERI_ART({
-    tujuan: 'Kamu memahami perbedaan DBMS client-server dan embedded, serta bisa membuat tabel dan mengisi data lewat modul sqlite3.',
-    isi: `
-<h3>Dua cara DBMS bekerja</h3>
-<p><b>Client-server</b>: DBMS berjalan sebagai program (server) yang terpisah, biasanya di komputer lain. Aplikasi (client) terhubung lewat jaringan dengan alamat, nama pengguna, dan kata sandi. Cara ini dipakai MySQL dan PostgreSQL. Cocok untuk banyak pengguna bersamaan karena server mengatur semuanya.</p>
-<p><b>Embedded</b> (tertanam): DBMS berupa pustaka yang menjadi bagian dari aplikasi, dan datanya satu berkas. Itulah SQLite. Tidak ada server yang harus dinyalakan, sehingga sangat praktis, tetapi tidak dirancang untuk banyak penulis sekaligus.</p>
-<h3>Alur memakai basis data dari kode</h3>
-<ol>
-<li><b>Terhubung</b> ke basis data (<code>connect</code>).</li>
-<li><b>Mengirim perintah SQL</b> lewat koneksi (<code>execute</code>).</li>
-<li><b>Mengambil hasil</b> (<code>fetchall</code> atau <code>fetchone</code>).</li>
-<li><b>Menyimpan perubahan</b> (<code>commit</code>) bila ada perubahan data.</li>
-<li><b>Menutup koneksi</b> bila sudah selesai.</li>
-</ol>
-<h3>Contoh: membuat tabel, mengisi, dan membaca</h3>
-<pre class="run"><code>import sqlite3
-
-db = sqlite3.connect(":memory:")            # basis data sementara di memori
-db.execute("CREATE TABLE catatan (id INTEGER PRIMARY KEY, isi TEXT)")
-
-db.execute("INSERT INTO catatan (isi) VALUES ('belajar SQL')")
-db.executemany("INSERT INTO catatan (isi) VALUES (?)", [("latihan SELECT",), ("latihan WHERE",)])
-db.commit()
-
-for baris in db.execute("SELECT id, isi FROM catatan"):
-    print(baris)
-print("Jumlah:", db.execute("SELECT COUNT(*) FROM catatan").fetchone()[0])</code></pre>
-<p><code>:memory:</code> membuat basis data yang hilang setelah program selesai, cocok untuk latihan. Bila diganti nama berkas seperti <code>"kedai.db"</code>, datanya tersimpan permanen di berkas itu. Metode <code>executemany</code> menjalankan satu perintah berulang dengan banyak nilai sekaligus.</p>
-<h3>Mengambil hasil</h3>
-<p><code>fetchall()</code> mengembalikan semua baris sebagai list, <code>fetchone()</code> hanya satu baris. Hasilnya tuple, jadi kolom pertama adalah indeks 0.</p>`,
-    ringkasan: [
-      'Client-server memakai server terpisah untuk banyak pengguna, embedded seperti SQLite berupa pustaka dalam aplikasi.',
-      'Alur dasar: connect, execute, fetch, commit, close.',
-      'executemany dan tanda ? memudahkan memasukkan banyak baris dengan aman.',
-    ],
-    tugas: `<p>Buat tabel <code>buku (id INTEGER PRIMARY KEY, judul TEXT)</code> di <code>db</code>, isi dengan tiga judul memakai <code>executemany</code>, lalu simpan jumlah barisnya di <code>jumlah</code>.</p>`,
-    starter: `import sqlite3
-
-db = sqlite3.connect(":memory:")
-judul = [("SQL Dasar",), ("Python untuk Data",), ("Statistik Ringan",)]
-jumlah = None
-print(jumlah)
-`,
-    solution: `import sqlite3
-
-db = sqlite3.connect(":memory:")
-judul = [("SQL Dasar",), ("Python untuk Data",), ("Statistik Ringan",)]
-db.execute("CREATE TABLE buku (id INTEGER PRIMARY KEY, judul TEXT)")
-db.executemany("INSERT INTO buku (judul) VALUES (?)", judul)
-jumlah = db.execute("SELECT COUNT(*) FROM buku").fetchone()[0]
-print(jumlah)
-`,
-    test: `assert jumlah == 3, "tabel buku harus berisi 3 baris"
-assert [b[0] for b in db.execute("SELECT judul FROM buku ORDER BY id")] == ["SQL Dasar", "Python untuk Data", "Statistik Ringan"]`,
-  }),
-
-  'k2-m2-b4': MATERI_ART({
-    tujuan: 'Kamu memahami transaksi dan prinsip ACID, serta bisa memakai commit dan rollback agar perubahan data tetap konsisten.',
-    isi: `
-<h3>Semua berhasil, atau tidak sama sekali</h3>
-<p>Bayangkan transfer uang Rp 100.000 dari rekening A ke B. Ada dua langkah: kurangi saldo A, tambah saldo B. Bagaimana kalau listrik padam tepat setelah langkah pertama? Uang hilang di tengah jalan. Karena itu langkah-langkah yang saling bergantung dibungkus dalam satu <b>transaksi</b>: kumpulan operasi yang dianggap satu kesatuan, yang berhasil seluruhnya atau dibatalkan seluruhnya.</p>
-<h3>Prinsip ACID</h3>
-<ul>
-<li><b>Atomicity (atomik)</b>: semua langkah berhasil atau tak satu pun berlaku.</li>
-<li><b>Consistency (konsisten)</b>: setelah transaksi, data tetap memenuhi aturan (misalnya saldo tidak negatif).</li>
-<li><b>Isolation (terisolasi)</b>: transaksi yang berjalan bersamaan tidak saling mengganggu.</li>
-<li><b>Durability (tahan lama)</b>: data yang sudah di-commit tidak hilang walau sistem mati.</li>
-</ul>
-<h3>Perintah transaksi</h3>
-<ul>
-<li><code>BEGIN</code>: mulai transaksi (di sqlite3 Python otomatis dimulai saat ada perubahan data).</li>
-<li><code>COMMIT</code>: simpan semua perubahan secara permanen.</li>
-<li><code>ROLLBACK</code>: batalkan semua perubahan sejak transaksi dimulai.</li>
-</ul>
-<h3>Contoh: transfer saldo dengan rollback</h3>
-<pre class="run"><code>import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE akun (nama TEXT PRIMARY KEY, saldo INTEGER)")
-db.executemany("INSERT INTO akun VALUES (?, ?)", [("A", 500000), ("B", 100000)])
-db.commit()
-
-def transfer(db, dari, ke, jumlah):
-    try:
-        db.execute("UPDATE akun SET saldo = saldo - ? WHERE nama = ?", (jumlah, dari))
-        saldo = db.execute("SELECT saldo FROM akun WHERE nama = ?", (dari,)).fetchone()[0]
-        if saldo &lt; 0:
-            raise ValueError("saldo tidak cukup")
-        db.execute("UPDATE akun SET saldo = saldo + ? WHERE nama = ?", (jumlah, ke))
-        db.commit()                      # semua langkah berhasil: simpan
-        return True
-    except Exception as e:
-        db.rollback()                    # ada masalah: batalkan semua
-        print("Dibatalkan:", e)
-        return False
-
-print(transfer(db, "A", "B", 100000))
-print(transfer(db, "A", "B", 900000))
-print(db.execute("SELECT * FROM akun ORDER BY nama").fetchall())</code></pre>
-<p>Transfer pertama berhasil. Transfer kedua gagal karena saldo A tidak cukup, dan <code>rollback</code> mengembalikan saldo A seperti sebelum langkah pertama transfer itu dijalankan. Jumlah uang total tetap Rp 600.000.</p>
-<h3>Studi kasus kecil: pesanan dan stok</h3>
-<p>Saat pelanggan memesan di toko online, sistem harus (1) menambah baris di tabel pesanan dan (2) mengurangi stok produk. Bila hanya salah satu yang berhasil, pesanan tercatat tanpa mengurangi stok, atau stok berkurang tanpa pesanan. Membungkus keduanya dalam satu transaksi mencegah data yang tidak sinkron.</p>`,
-    ringkasan: [
-      'Transaksi membungkus beberapa langkah menjadi satu kesatuan: semua berhasil atau semua dibatalkan.',
-      'ACID: atomicity, consistency, isolation, durability.',
-      'COMMIT menyimpan perubahan, ROLLBACK membatalkannya.',
-    ],
-    tugas: `<p>Lengkapi <code>transfer(db, dari, ke, jumlah)</code>: kurangi saldo <code>dari</code> dan tambah saldo <code>ke</code>. Bila saldo <code>dari</code> menjadi negatif, <b>rollback</b> dan kembalikan <code>False</code>; bila berhasil, <b>commit</b> dan kembalikan <code>True</code>.</p>`,
-    starter: `import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE akun (nama TEXT PRIMARY KEY, saldo INTEGER)")
-db.executemany("INSERT INTO akun VALUES (?, ?)", [("A", 500000), ("B", 100000)])
-db.commit()
-
-def transfer(db, dari, ke, jumlah):
-    # tulis logikamu: UPDATE, periksa saldo, commit atau rollback
-    return False
-
-print(transfer(db, "A", "B", 100000))
-`,
-    solution: `import sqlite3
-
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE akun (nama TEXT PRIMARY KEY, saldo INTEGER)")
-db.executemany("INSERT INTO akun VALUES (?, ?)", [("A", 500000), ("B", 100000)])
-db.commit()
-
-def transfer(db, dari, ke, jumlah):
-    db.execute("UPDATE akun SET saldo = saldo - ? WHERE nama = ?", (jumlah, dari))
-    db.execute("UPDATE akun SET saldo = saldo + ? WHERE nama = ?", (jumlah, ke))
-    saldo = db.execute("SELECT saldo FROM akun WHERE nama = ?", (dari,)).fetchone()[0]
-    if saldo < 0:
-        db.rollback()
-        return False
-    db.commit()
-    return True
-
-print(transfer(db, "A", "B", 100000))
-`,
-    test: `def saldo(n):
-    return db.execute("SELECT saldo FROM akun WHERE nama = ?", (n,)).fetchone()[0]
-
-db.execute("DELETE FROM akun"); db.executemany("INSERT INTO akun VALUES (?, ?)", [("A", 500000), ("B", 100000)]); db.commit()
-assert transfer(db, "A", "B", 100000) is True, "transfer valid harus berhasil"
-assert (saldo("A"), saldo("B")) == (400000, 200000), "saldo setelah transfer pertama"
-assert transfer(db, "A", "B", 900000) is False, "saldo tidak cukup: harus gagal"
-assert (saldo("A"), saldo("B")) == (400000, 200000), "transfer gagal tidak boleh mengubah saldo (rollback)"`,
-  }),
-
-  'k2-m2-b5': MATERI_UJIAN([
-    { q: 'Fungsi utama DBMS adalah...',
-      options: ['Mengelola penyimpanan, kueri, integritas, akses, dan keamanan data', 'Hanya membuat grafik', 'Mengganti sistem operasi', 'Menulis laporan otomatis'], answer: 0,
-      why: 'DBMS adalah perantara antara aplikasi dan data yang mengelola penyimpanan, menjalankan SQL, menjaga aturan data, akses bersamaan, dan keamanan.' },
-    { q: 'DBMS yang berupa pustaka tertanam di aplikasi dan datanya satu berkas adalah...',
-      options: ['PostgreSQL', 'Oracle', 'SQLite', 'SQL Server'], answer: 2,
-      why: 'SQLite berjalan sebagai pustaka di dalam aplikasi tanpa server terpisah, dengan data dalam satu berkas.' },
-    { q: 'Untuk aplikasi web dengan banyak pengguna menulis data bersamaan, pilihan yang lebih sesuai daripada SQLite adalah...',
-      options: ['Spreadsheet', 'MySQL atau PostgreSQL', 'Berkas teks', 'Buku catatan'], answer: 1,
-      why: 'DBMS client-server seperti MySQL dan PostgreSQL dirancang menangani banyak pengguna bersamaan.' },
-    { q: 'Urutan alur memakai basis data dari kode yang benar adalah...',
-      options: ['commit, connect, execute, fetch', 'connect, execute, fetch, commit', 'fetch, connect, commit, execute', 'execute, commit, connect, fetch'], answer: 1,
-      why: 'Terhubung dulu, kirim perintah, ambil hasil, lalu simpan perubahan bila ada.' },
-    { q: 'Prinsip ACID yang memastikan semua langkah transaksi berhasil atau tak satu pun berlaku adalah...',
-      options: ['Consistency', 'Isolation', 'Durability', 'Atomicity'], answer: 3,
-      why: 'Atomicity berarti transaksi tidak bisa berhasil sebagian: semua atau tidak sama sekali.' },
-    { q: 'Setelah COMMIT, listrik padam. Data yang sudah di-commit tetap ada. Ini contoh prinsip...',
-      options: ['Durability', 'Atomicity', 'Isolation', 'Normalisasi'], answer: 0,
-      why: 'Durability menjamin data yang sudah di-commit tidak hilang walau sistem mati.' },
-    { q: 'Perintah yang membatalkan semua perubahan sejak transaksi dimulai adalah...',
-      options: ['COMMIT', 'SAVE', 'ROLLBACK', 'DELETE'], answer: 2,
-      why: 'ROLLBACK mengembalikan data ke keadaan sebelum transaksi, sedangkan COMMIT menyimpannya.' },
-    { q: 'Mengapa nilai kueri sebaiknya dimasukkan memakai tanda ? sebagai parameter?',
-      options: ['Agar kueri lebih panjang', 'Untuk mencegah SQL injection', 'Karena SQLite mewajibkan', 'Agar hasil selalu terurut'], answer: 1,
-      why: 'Parameter memperlakukan masukan sebagai data, bukan bagian perintah SQL, sehingga aman dari injection.' },
-    { q: 'Sebuah pesanan baru harus menambah baris pesanan dan mengurangi stok. Cara terbaik menjaga agar keduanya selalu sinkron adalah...',
-      options: ['Menjalankan keduanya terpisah tanpa transaksi', 'Membungkus keduanya dalam satu transaksi', 'Mengurangi stok dulu lalu berharap pesanan masuk', 'Mencatat di kertas'], answer: 1,
-      why: 'Dalam satu transaksi, keduanya berhasil bersama atau dibatalkan bersama, sehingga data tidak pernah setengah-setengah.' },
-  ], 'Database Management System'),
+  'k2-m2-b5': UJI('Database Management System', [
+    ['Fungsi DBMS yang membuat pencarian baris tertentu menjadi cepat adalah...', ['Indeks', 'Backup', 'ROLLBACK', 'Alias'], 0, 'Indeks memungkinkan DBMS langsung menuju baris tanpa membaca seluruh tabel.'],
+    ['DBMS satu file tanpa server yang cocok untuk aplikasi mobile adalah...', ['Oracle', 'SQLite', 'SQL Server', 'BigQuery'], 1, 'SQLite tertanam di aplikasi dan tidak butuh server terpisah.'],
+    ['DBMS open source yang dikenal kaya fitur seperti JSON dan GIS adalah...', ['PostgreSQL', 'Excel', 'Redis', 'Power BI'], 0, 'PostgreSQL mendukung banyak tipe data dan fitur lanjutan.'],
+    ['Sistem kasir yang mencatat ribuan transaksi kecil per menit termasuk...', ['OLAP', 'OLTP', 'Data lake', 'ETL'], 1, 'OLTP melayani banyak transaksi kecil yang harus cepat dan konsisten.'],
+    ['Proses menyalin data dari sistem transaksi ke data warehouse disebut...', ['ACID', 'ETL', 'DDL', 'JOIN'], 1, 'Extract, Transform, Load memindahkan dan membentuk data untuk analitik.'],
+    ['Sifat ACID yang menjamin semua perintah berhasil atau batal semua adalah...', ['Atomicity', 'Consistency', 'Isolation', 'Durability'], 0, 'Atomicity memperlakukan transaksi sebagai satu kesatuan yang tidak terpecah.'],
+    ['Perintah untuk membatalkan semua perubahan sejak BEGIN adalah...', ['COMMIT', 'ROLLBACK', 'DELETE', 'DROP'], 1, 'ROLLBACK mengembalikan data ke keadaan sebelum transaksi.'],
+    ['Sifat ACID yang menjamin data tetap ada setelah commit walau listrik padam adalah...', ['Isolation', 'Durability', 'Atomicity', 'Consistency'], 1, 'Durability berarti perubahan yang di-commit tersimpan permanen.'],
+  ]),
 });

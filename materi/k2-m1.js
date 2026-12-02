@@ -1,264 +1,149 @@
-// Kelas 2 (SQL), Modul 1: Pengenalan Data dan Basis Data (6 artikel + 1 ujian).
+// Kelas 2 Belajar Dasar SQL, Modul 1: Pengenalan Data dan Basis Data.
+// Urutan: data & basis data -> spreadsheet vs basis data -> jenis basis data -> tabel & tipe data -> kunci -> relasi & ERD -> ujian.
 Object.assign(window.MATERI, {
-  'k2-m1-b1': MATERI_ART({
-    tujuan: 'Kamu bisa menjelaskan hubungan data, informasi, dan basis data, serta mengambil data dari tabel dengan kriteria sederhana.',
-    isi: `
-<h3>Dari catatan menjadi basis data</h3>
-<p>Setiap usaha mencatat sesuatu: penjualan, stok, pelanggan. Catatan itu adalah <b>data</b>. Pada awalnya data ditulis di buku, lalu pindah ke spreadsheet, dan akhirnya ke <b>basis data (database)</b>, yaitu tempat penyimpanan data yang terorganisasi sehingga mudah dicari, diubah, dan dijaga konsistensinya.</p>
-<p>Data baru menjadi <b>informasi</b> setelah diolah. Daftar 10 pesanan adalah data. Kalimat "Kopi Susu adalah produk yang paling sering dipesan" adalah informasi. SQL adalah alat untuk mengubah yang pertama menjadi yang kedua.</p>
-<h3>Basis data menyimpan data dalam tabel</h3>
-<p>Pada basis data relasional, data dikelompokkan ke dalam <b>tabel</b>, satu tabel untuk satu jenis hal: produk, pelanggan, pesanan. Pembagian ini membuat data lebih rapi dan menghindari pengulangan.</p>
-<h3>Contoh: mengambil data dengan kriteria</h3>
-<p>Kueri berikut mengambil produk yang harganya Rp 20.000 ke atas. Kata <code>WHERE</code> menyaring baris sesuai syarat.</p>
-${SQLRUN(['SELECT nama, harga FROM produk WHERE harga >= 20000'])}
-<p>Hanya baris yang memenuhi syarat yang muncul. Itulah dasar dari hampir setiap pertanyaan yang kamu ajukan ke data.</p>`,
-    ringkasan: [
-      'Data adalah catatan mentah, informasi adalah data yang sudah diolah.',
-      'Basis data menyimpan data terorganisasi dalam tabel agar mudah dicari dan dijaga konsistensinya.',
-      'WHERE menyaring baris yang memenuhi syarat tertentu.',
-    ],
-    tugas: `<p>Ambil <code>nama</code> dan <code>kategori</code> produk yang harganya 20000 atau lebih: <code>SELECT nama, kategori FROM produk WHERE harga &gt;= 20000</code>.</p>`,
-    ...SQL_LAB('SELECT nama, kategori FROM produk WHERE harga >= 20000'),
+  'k2-m1-b1': A({
+    judul: 'Data dan Basis Data',
+    tujuan: 'Kamu bisa menjelaskan apa itu data, apa itu basis data, dan masalah yang diselesaikan basis data.',
+    isi: `<h3>Data</h3>
+<p>Data adalah fakta yang dicatat: nama pelanggan, harga menu, jumlah pesanan, tanggal transaksi. Satu fakta saja jarang berguna; nilainya muncul saat banyak fakta dikumpulkan, disimpan rapi, dan bisa dicari.</p>
+<h3>Basis data</h3>
+<p><b>Basis data</b> (database) adalah kumpulan data yang terorganisasi dan disimpan sehingga mudah diakses, dikelola, dan diperbarui. Basis data menyelesaikan masalah yang muncul ketika data dicatat sembarangan:</p>
+<ul><li><b>Redundansi</b>: data yang sama ditulis berulang (alamat pelanggan di setiap nota).</li>
+<li><b>Inkonsistensi</b>: salinan data berbeda-beda setelah satu diubah.</li>
+<li><b>Sulit dicari</b>: mencari "semua pesanan Ani bulan Mei" di tumpukan nota.</li>
+<li><b>Akses bersamaan</b>: kasir dan dapur memakai data yang sama pada waktu yang sama.</li>
+<li><b>Keamanan</b>: tidak semua orang boleh melihat semua data.</li></ul>
+<h3>Contoh: dari catatan ke tabel</h3>
+${SQLRUN(["SELECT p.tanggal, c.nama, d.nama AS produk, p.jumlah FROM pesanan p JOIN pelanggan c ON c.id = p.pelanggan_id JOIN produk d ON d.id = p.produk_id WHERE c.nama = 'Ani Wijaya'"])}
+<p>Di basis data, nama Ani hanya disimpan sekali di tabel pelanggan. Pesanan cukup menyimpan nomor pelanggannya. Mencari semua pesanan Ani cukup satu kueri.</p>`,
+    ringkasan: ['Data adalah fakta yang dicatat; nilainya muncul saat dikumpulkan dan terorganisasi.', 'Basis data mengatasi redundansi, inkonsistensi, sulit dicari, akses bersamaan, dan keamanan.', 'Basis data menyimpan tiap fakta sekali dan menghubungkannya lewat kunci.'],
+    tugas: '<p>Tampilkan semua kolom pesanan pada tanggal <code>\'2024-05-04\'</code>.</p>',
+    ...SQL_LAB("SELECT * FROM pesanan WHERE tanggal = '2024-05-04'"),
   }),
 
-  'k2-m1-b2': MATERI_ART({
-    tujuan: 'Kamu bisa menjelaskan keunggulan basis data dibanding spreadsheet, terutama soal pengulangan data dan konsistensi.',
-    isi: `
-<h3>Spreadsheet sudah cukup, sampai tidak lagi</h3>
-<p>Spreadsheet sangat berguna untuk data kecil. Tetapi ketika data membesar dan banyak orang memakainya bersamaan, masalah mulai muncul:</p>
-<ul>
-<li><b>Data berulang (redundansi)</b>: nama dan kota pelanggan ditulis ulang di setiap pesanannya. Bila pelanggan pindah kota, semua barisnya harus diubah satu per satu.</li>
-<li><b>Tidak konsisten</b>: satu baris tertulis "Bandung", baris lain "bandung", baris lain "Bdg".</li>
-<li><b>Sulit dikerjakan bersama</b>: dua orang menyunting file yang sama bisa saling menimpa.</li>
-<li><b>Terbatas ukuran dan kecepatan</b>: jutaan baris membuat spreadsheet lambat.</li>
-<li><b>Keamanan kasar</b>: sulit mengatur siapa boleh melihat bagian mana.</li>
-</ul>
-<p>Basis data menjawab masalah-masalah ini. Data pelanggan disimpan <b>sekali</b> di tabel <code>pelanggan</code>, dan pesanan hanya menyimpan nomor pelanggan. Mengubah kota cukup di satu tempat. Basis data juga menyediakan aturan (constraint) agar data tidak asal-asalan, dan mengatur akses beberapa pengguna sekaligus.</p>
-<h3>Contoh: melihat pengulangan</h3>
-<pre class="run"><code>spreadsheet = [
-    ("pesanan 1", "Ani Wijaya", "Bandung", "Kopi Susu"),
-    ("pesanan 2", "Ani Wijaya", "Bandung", "Roti Bakar"),
-    ("pesanan 3", "Budi Santoso", "Jakarta", "Teh Tarik"),
-    ("pesanan 4", "Ani Wijaya", "Bandung", "Nasi Goreng"),
-]
-
-pelanggan_unik = {(nama, kota) for _, nama, kota, _ in spreadsheet}
-print("Baris:", len(spreadsheet))
-print("Pelanggan sebenarnya:", len(pelanggan_unik))
-print("Data pelanggan yang diulang:", len(spreadsheet) - len(pelanggan_unik), "kali")</code></pre>
-<p>Dari 4 baris hanya ada 2 pelanggan. Pada basis data, nama dan kota Ani cukup disimpan sekali.</p>`,
-    ringkasan: [
-      'Spreadsheet kesulitan pada data besar, kerja bersama, dan konsistensi.',
-      'Basis data menyimpan setiap fakta sekali, lalu menghubungkannya antar tabel.',
-      'Aturan dan hak akses di basis data menjaga kualitas dan keamanan data.',
-    ],
-    tugas: `<p>Dari list <code>baris</code> (pesanan, pelanggan), hitung banyak pelanggan unik di <code>jumlah_pelanggan</code> dan berapa kali nama pelanggan diulang di <code>pengulangan</code> (jumlah baris dikurangi pelanggan unik).</p>`,
-    starter: `baris = [("p1", "Ani"), ("p2", "Ani"), ("p3", "Budi"), ("p4", "Ani"), ("p5", "Citra"), ("p6", "Budi")]
-jumlah_pelanggan = None
-pengulangan = None
-print(jumlah_pelanggan, pengulangan)
-`,
-    solution: `baris = [("p1", "Ani"), ("p2", "Ani"), ("p3", "Budi"), ("p4", "Ani"), ("p5", "Citra"), ("p6", "Budi")]
-jumlah_pelanggan = len({nama for _, nama in baris})
-pengulangan = len(baris) - jumlah_pelanggan
-print(jumlah_pelanggan, pengulangan)
-`,
-    test: `assert jumlah_pelanggan == 3, "ada 3 pelanggan unik: Ani, Budi, Citra"
-assert pengulangan == 3, "6 baris dikurangi 3 pelanggan = 3 pengulangan"`,
+  'k2-m1-b2': A({
+    judul: 'Spreadsheet atau Basis Data: Kapan Beralih',
+    tujuan: 'Kamu bisa membandingkan spreadsheet dan basis data dan menentukan kapan sebuah usaha perlu beralih.',
+    isi: `<h3>Perbandingan</h3>
+<table><thead><tr><th>Aspek</th><th>Spreadsheet</th><th>Basis data</th></tr></thead><tbody>
+<tr><td>Ukuran data</td><td>nyaman sampai puluhan ribu baris</td><td>jutaan sampai miliaran baris</td></tr>
+<tr><td>Pengguna bersamaan</td><td>terbatas, rawan saling timpa</td><td>banyak pengguna dan aplikasi sekaligus</td></tr>
+<tr><td>Aturan data</td><td>mudah salah ketik, tipe campur</td><td>tipe data dan constraint ditegakkan</td></tr>
+<tr><td>Relasi antar data</td><td>VLOOKUP manual</td><td>kunci dan JOIN</td></tr>
+<tr><td>Hak akses</td><td>per file</td><td>per tabel, kolom, atau pengguna</td></tr>
+<tr><td>Kemudahan awal</td><td>sangat mudah</td><td>perlu belajar SQL</td></tr></tbody></table>
+<h3>Tanda waktunya beralih</h3>
+<ul><li>File makin lambat dan sering rusak.</li><li>Beberapa orang mengubah data bersamaan.</li><li>Data yang sama disalin ke banyak sheet lalu tidak sinkron.</li><li>Aplikasi (kasir, web) perlu membaca data secara otomatis.</li></ul>
+<p>Spreadsheet tetap berguna untuk analisis cepat. Pola umum: data utama di basis data, hasil kueri diekspor ke spreadsheet untuk dibagikan.</p>
+${SQLRUN(['SELECT kategori, COUNT(*) AS jumlah_menu, SUM(stok) AS total_stok FROM produk GROUP BY kategori'])}`,
+    ringkasan: ['Spreadsheet mudah untuk data kecil, basis data unggul untuk data besar dan banyak pengguna.', 'Basis data menegakkan tipe data, constraint, relasi, dan hak akses.', 'Beralih saat data membesar, sering bentrok, atau perlu diakses aplikasi.'],
+    tugas: '<p>Tampilkan <code>kategori</code> dan jumlah produk per kategori (<code>COUNT(*)</code>).</p>',
+    ...SQL_LAB('SELECT kategori, COUNT(*) FROM produk GROUP BY kategori'),
   }),
 
-  'k2-m1-b3': MATERI_ART({
-    tujuan: 'Kamu bisa membedakan basis data relasional dan NoSQL serta memilih jenis yang cocok untuk bentuk data tertentu.',
-    isi: `
-<h3>Tidak semua data berbentuk tabel</h3>
-<p>Basis data dibagi menurut cara menyimpan datanya.</p>
-<ul>
-<li><b>Relasional (SQL)</b>: data dalam tabel berisi baris dan kolom dengan skema tetap, saling berhubungan lewat kunci. Contoh: MySQL, PostgreSQL, SQLite. Cocok untuk data transaksi, keuangan, dan inventaris.</li>
-<li><b>Dokumen</b>: tiap catatan berupa dokumen mirip JSON dengan isi yang boleh berbeda. Contoh: MongoDB. Cocok untuk data yang bentuknya sering berubah, seperti katalog produk dengan atribut beragam.</li>
-<li><b>Key-value</b>: pasangan kunci dan nilai, sangat cepat. Contoh: Redis. Cocok untuk cache dan sesi login.</li>
-<li><b>Graf</b>: menyimpan simpul dan hubungan antar simpul. Contoh: Neo4j. Cocok untuk jejaring sosial dan rekomendasi.</li>
-</ul>
-<p>Istilah <b>NoSQL</b> mengacu pada kelompok non-relasional (dokumen, key-value, graf, dan lainnya). Bukan berarti "tanpa SQL sama sekali" dan bukan berarti lebih baik, hanya cara berbeda untuk kebutuhan berbeda. Kenyataannya, mayoritas aplikasi bisnis masih bertumpu pada basis data relasional.</p>
-<h3>Contoh: memilih jenis berdasarkan bentuk data</h3>
-<pre class="run"><code>pilihan = {
-    "tabel": "relasional",
-    "dokumen": "dokumen (NoSQL)",
-    "pasangan": "key-value",
-    "jaringan": "graf",
-}
-
-def jenis_untuk(bentuk):
-    return pilihan.get(bentuk, "relasional")      # bawaan: relasional
-
-print(jenis_untuk("tabel"))
-print(jenis_untuk("jaringan"))
-print(jenis_untuk("tidak dikenal"))</code></pre>
-<p>Metode <code>.get(kunci, bawaan)</code> mengembalikan nilai bawaan bila kunci tidak ada. Bentuk data yang tidak jelas paling aman diasumsikan tabel, karena SQL cocok sebagai titik awal untuk sebagian besar kasus.</p>`,
-    ringkasan: [
-      'Relasional menyimpan data dalam tabel berskema tetap, NoSQL mencakup dokumen, key-value, dan graf.',
-      'Pilih jenis basis data menurut bentuk dan kebutuhan data, bukan mana yang paling populer.',
-      'Banyak aplikasi bisnis tetap memakai basis data relasional dan SQL.',
-    ],
-    tugas: `<p>Lengkapi <code>jenis_untuk(bentuk)</code> memakai dictionary <code>pilihan</code>. Kembalikan <code>"relasional"</code> bila bentuk tidak ada di dictionary. Tambahkan juga entri <code>"cache"</code> yang bernilai <code>"key-value"</code>.</p>`,
-    starter: `pilihan = {
-    "tabel": "relasional",
-    "dokumen": "dokumen (NoSQL)",
-    "jaringan": "graf",
-}
-# tambahkan "cache" di sini
-
-def jenis_untuk(bentuk):
-    return None
-
-print(jenis_untuk("cache"))
-`,
-    solution: `pilihan = {
-    "tabel": "relasional",
-    "dokumen": "dokumen (NoSQL)",
-    "jaringan": "graf",
-}
-pilihan["cache"] = "key-value"
-
-def jenis_untuk(bentuk):
-    return pilihan.get(bentuk, "relasional")
-
-print(jenis_untuk("cache"))
-`,
-    test: `assert jenis_untuk("cache") == "key-value"
-assert jenis_untuk("jaringan") == "graf"
-assert jenis_untuk("entah apa") == "relasional", "bentuk tak dikenal: relasional"`,
+  'k2-m1-b3': A({
+    judul: 'Jenis Basis Data: Relasional dan NoSQL',
+    tujuan: 'Kamu bisa membedakan basis data relasional dan jenis-jenis NoSQL serta kegunaan masing-masing.',
+    isi: `<h3>Relasional (RDBMS)</h3>
+<p>Data disimpan di tabel dengan skema tetap dan dihubungkan dengan kunci. Diakses dengan SQL. Cocok untuk transaksi yang harus konsisten: keuangan, inventori, pemesanan. Contoh: MySQL, PostgreSQL, Oracle, SQL Server, SQLite.</p>
+<h3>NoSQL</h3>
+<table><thead><tr><th>Jenis</th><th>Bentuk data</th><th>Contoh</th><th>Kegunaan</th></tr></thead><tbody>
+<tr><td>Dokumen</td><td>JSON fleksibel</td><td>MongoDB, Firestore</td><td>profil pengguna, katalog produk dengan atribut beragam</td></tr>
+<tr><td>Key-value</td><td>pasangan kunci-nilai</td><td>Redis</td><td>cache, sesi login</td></tr>
+<tr><td>Kolom lebar</td><td>baris dengan kolom dinamis</td><td>Cassandra</td><td>data sensor dan log berukuran sangat besar</td></tr>
+<tr><td>Graf</td><td>simpul dan sisi</td><td>Neo4j</td><td>jejaring sosial, rekomendasi</td></tr></tbody></table>
+<p>Banyak perusahaan memakai keduanya: RDBMS untuk transaksi, NoSQL untuk kebutuhan khusus. Untuk analisis data, SQL tetap paling banyak dipakai, bahkan pada gudang data seperti BigQuery.</p>
+<pre class="run"><code>import json
+dokumen = {"nama": "Kopi Susu", "harga": 18000, "varian": ["panas", "dingin"], "nutrisi": {"kalori": 150}}
+print(json.dumps(dokumen, indent=2))
+# Di tabel relasional, varian dan nutrisi biasanya dipecah ke tabel terpisah.</code></pre>`,
+    ringkasan: ['RDBMS menyimpan tabel berskema tetap dan diakses dengan SQL.', 'NoSQL meliputi dokumen, key-value, kolom lebar, dan graf.', 'Pilih sesuai kebutuhan; banyak sistem memakai keduanya.'],
+    tugas: '<p>Tulis fungsi <code>jenis_db(nama)</code> yang mengembalikan <code>"relasional"</code> untuk MySQL, PostgreSQL, Oracle, SQLite; <code>"dokumen"</code> untuk MongoDB; <code>"key-value"</code> untuk Redis; <code>"graf"</code> untuk Neo4j. Abaikan huruf besar-kecil, lainnya <code>"tidak diketahui"</code>.</p>',
+    starter: 'def jenis_db(nama):\n    return ""\n\nprint(jenis_db("MongoDB"))\n',
+    solution: 'def jenis_db(nama):\n    peta = {"mysql": "relasional", "postgresql": "relasional", "oracle": "relasional", "sqlite": "relasional",\n            "mongodb": "dokumen", "redis": "key-value", "neo4j": "graf"}\n    return peta.get(nama.lower(), "tidak diketahui")\n\nprint(jenis_db("MongoDB"))\n',
+    test: 'assert jenis_db("MongoDB") == "dokumen" and jenis_db("PostgreSQL") == "relasional"\nassert jenis_db("redis") == "key-value" and jenis_db("Neo4j") == "graf" and jenis_db("Excel") == "tidak diketahui"',
   }),
 
-  'k2-m1-b4': MATERI_ART({
-    tujuan: 'Kamu memahami istilah tabel, baris, kolom, dan tipe data, serta bisa melihat struktur sebuah tabel.',
-    isi: `
-<h3>Anatomi tabel</h3>
-<ul>
-<li><b>Tabel</b>: kumpulan data tentang satu jenis hal, misalnya <code>produk</code>.</li>
-<li><b>Kolom (field/atribut)</b>: satu jenis informasi, misalnya <code>harga</code>. Semua baris punya kolom yang sama.</li>
-<li><b>Baris (record)</b>: satu catatan lengkap, misalnya satu produk beserta nama, kategori, harga, dan stoknya.</li>
-<li><b>Sel</b>: pertemuan satu baris dan satu kolom, berisi satu nilai.</li>
-</ul>
-<h3>Tipe data kolom</h3>
-<p>Tiap kolom punya tipe yang menentukan jenis nilai yang boleh disimpan. Nama tipe berbeda-beda antar sistem, tetapi gagasannya sama:</p>
-<ul>
-<li><code>INTEGER</code>: bilangan bulat (stok, id).</li>
-<li><code>REAL</code> atau <code>DECIMAL</code>: bilangan pecahan.</li>
-<li><code>TEXT</code> atau <code>VARCHAR</code>: teks (nama, kota).</li>
-<li><code>DATE</code>, <code>DATETIME</code>: tanggal dan waktu. (SQLite menyimpan tanggal sebagai teks berformat <code>2024-05-01</code>.)</li>
-</ul>
-<p>Memilih tipe yang tepat penting. Angka yang disimpan sebagai teks tidak bisa dijumlahkan dengan benar, dan tanggal yang disimpan sembarangan sulit diurutkan.</p>
-<h3>Contoh: melihat struktur tabel</h3>
-<p>SQLite menyediakan tabel khusus <code>pragma_table_info</code> yang menjelaskan isi sebuah tabel.</p>
-${SQLRUN(["SELECT name, type FROM pragma_table_info('produk')"])}
-<p>Hasilnya berupa daftar kolom dan tipenya. Di basis data lain perintahnya berbeda (misalnya <code>DESCRIBE produk</code> di MySQL), tetapi tujuannya sama.</p>`,
-    ringkasan: [
-      'Tabel terdiri dari kolom (jenis informasi) dan baris (satu catatan).',
-      'Tipe data menentukan jenis nilai yang boleh disimpan di sebuah kolom.',
-      'Struktur tabel bisa dilihat, di SQLite lewat pragma_table_info.',
-    ],
-    tugas: `<p>Lihat struktur tabel <code>pelanggan</code>: <code>SELECT name, type FROM pragma_table_info('pelanggan')</code>.</p>`,
-    ...SQL_LAB("SELECT name, type FROM pragma_table_info('pelanggan')"),
+  'k2-m1-b4': A({
+    judul: 'Tabel, Baris, Kolom, dan Tipe Data',
+    tujuan: 'Kamu memahami anatomi tabel dan bisa memilih tipe data yang tepat untuk tiap kolom.',
+    isi: `<h3>Anatomi tabel</h3>
+<ul><li><b>Tabel</b> (relasi): kumpulan data tentang satu jenis entitas, misalnya produk.</li>
+<li><b>Kolom</b> (atribut/field): satu sifat entitas, misalnya harga. Setiap kolom punya satu tipe data.</li>
+<li><b>Baris</b> (record/tuple): satu entitas, misalnya satu produk.</li>
+<li><b>Skema</b>: rancangan tabel: nama kolom, tipe, dan aturannya.</li></ul>
+<h3>Tipe data umum</h3>
+<table><thead><tr><th>Tipe</th><th>Untuk</th><th>Contoh kolom</th></tr></thead><tbody>
+<tr><td>INTEGER</td><td>bilangan bulat</td><td>stok, jumlah</td></tr>
+<tr><td>DECIMAL(p, s) / NUMERIC</td><td>angka desimal presisi (uang)</td><td>harga, saldo</td></tr>
+<tr><td>REAL / FLOAT</td><td>desimal perkiraan</td><td>suhu, koordinat</td></tr>
+<tr><td>VARCHAR(n) / TEXT</td><td>teks</td><td>nama, email</td></tr>
+<tr><td>DATE, DATETIME / TIMESTAMP</td><td>tanggal dan waktu</td><td>tanggal pesanan</td></tr>
+<tr><td>BOOLEAN</td><td>benar/salah</td><td>aktif</td></tr></tbody></table>
+<p>Simpan uang dengan DECIMAL atau INTEGER (rupiah) agar tidak ada galat pembulatan. Tanggal disimpan sebagai tipe tanggal atau teks format <code>YYYY-MM-DD</code> agar bisa diurutkan.</p>
+${SQLRUN(["SELECT name, type FROM pragma_table_info('produk')", "SELECT typeof(harga), typeof(nama) FROM produk LIMIT 1"])}`,
+    ringkasan: ['Tabel berisi baris (entitas) dan kolom (atribut) dengan satu tipe data per kolom.', 'Pilih tipe sesuai isi: INTEGER, DECIMAL, TEXT, DATE, BOOLEAN.', 'Uang disimpan dengan DECIMAL atau INTEGER, tanggal dengan format YYYY-MM-DD.'],
+    tugas: '<p>Tampilkan nama kolom dan tipenya untuk tabel <code>pesanan</code> dengan <code>SELECT name, type FROM pragma_table_info(\'pesanan\')</code>.</p>',
+    ...SQL_LAB("SELECT name, type FROM pragma_table_info('pesanan')"),
   }),
 
-  'k2-m1-b5': MATERI_ART({
-    tujuan: 'Kamu memahami primary key dan foreign key dan bisa memakainya untuk mencari data yang saling terkait.',
-    isi: `
-<h3>Primary key: tanda pengenal baris</h3>
-<p>Bagaimana membedakan dua pelanggan yang sama-sama bernama "Budi"? Setiap baris butuh pengenal unik. Kolom (atau gabungan kolom) yang nilainya unik untuk tiap baris disebut <b>primary key</b> (kunci utama). Biasanya berupa kolom <code>id</code>.</p>
-<ul>
-<li>Nilainya tidak boleh sama di dua baris.</li>
-<li>Nilainya tidak boleh kosong (NULL).</li>
-<li>Sebaiknya tidak berubah seumur baris itu.</li>
-</ul>
-<h3>Foreign key: penunjuk ke tabel lain</h3>
-<p><b>Foreign key</b> (kunci asing) adalah kolom yang berisi primary key milik tabel lain. Di tabel <code>pesanan</code>, kolom <code>pelanggan_id</code> menunjuk ke <code>pelanggan.id</code>, dan <code>produk_id</code> menunjuk ke <code>produk.id</code>. Dengan begitu pesanan tidak perlu menyimpan nama pelanggan, cukup nomornya.</p>
-<p>Foreign key juga menjaga integritas: sebuah pesanan tidak boleh menunjuk ke pelanggan yang tidak ada.</p>
-<h3>Contoh: mencari pesanan satu pelanggan</h3>
-<p>Pelanggan dengan <code>id = 1</code> adalah Ani Wijaya. Pesanannya dicari lewat foreign key <code>pelanggan_id</code>.</p>
-${SQLRUN(['SELECT id, produk_id, jumlah FROM pesanan WHERE pelanggan_id = 1', "SELECT nama FROM pelanggan WHERE id = 1"])}
-<p>Ani punya tiga pesanan. Untuk mengetahui nama produknya kita perlu menggabungkan tabel, topik yang akan dipelajari di kelas lanjutan. Kali ini cukup pahami hubungannya lewat nomor id.</p>`,
-    ringkasan: [
-      'Primary key adalah pengenal unik tiap baris dan tidak boleh kosong.',
-      'Foreign key adalah kolom yang menunjuk ke primary key tabel lain.',
-      'Foreign key menjaga agar relasi antar tabel tetap valid.',
-    ],
-    tugas: `<p>Cari pesanan milik pelanggan dengan <code>id = 3</code>: tampilkan kolom <code>id</code>, <code>produk_id</code>, dan <code>jumlah</code> dari tabel <code>pesanan</code> yang <code>pelanggan_id = 3</code>.</p>`,
-    ...SQL_LAB('SELECT id, produk_id, jumlah FROM pesanan WHERE pelanggan_id = 3'),
+  'k2-m1-b5': A({
+    judul: 'Primary Key dan Foreign Key',
+    tujuan: 'Kamu bisa menjelaskan fungsi primary key dan foreign key serta memilih kunci yang baik.',
+    isi: `<h3>Primary key</h3>
+<p><b>Primary key</b> (kunci utama) adalah kolom yang nilainya unik dan tidak boleh kosong untuk setiap baris. Ia menjadi tanda pengenal baris, seperti NIK untuk penduduk. Kunci yang baik: unik, tidak pernah kosong, dan tidak berubah. Karena itu sering dipakai nomor urut buatan (<code>id</code>) daripada nama atau email yang bisa berubah.</p>
+<h3>Foreign key</h3>
+<p><b>Foreign key</b> (kunci tamu) adalah kolom di satu tabel yang merujuk ke primary key tabel lain. <code>pesanan.pelanggan_id</code> merujuk <code>pelanggan.id</code>. Foreign key menjaga <b>integritas referensial</b>: pesanan tidak boleh merujuk pelanggan yang tidak ada.</p>
+<pre class="run"><code>import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("PRAGMA foreign_keys = ON")
+con.execute("CREATE TABLE pelanggan (id INTEGER PRIMARY KEY, nama TEXT)")
+con.execute("CREATE TABLE pesanan (id INTEGER PRIMARY KEY, pelanggan_id INTEGER REFERENCES pelanggan(id))")
+con.execute("INSERT INTO pelanggan VALUES (1, 'Ani')")
+con.execute("INSERT INTO pesanan VALUES (1, 1)")          # berhasil
+try:
+    con.execute("INSERT INTO pesanan VALUES (2, 99)")     # pelanggan 99 tidak ada
+except sqlite3.IntegrityError as e:
+    print("Ditolak:", e)
+try:
+    con.execute("INSERT INTO pelanggan VALUES (1, 'Budi')")  # id 1 sudah ada
+except sqlite3.IntegrityError as e:
+    print("Ditolak:", e)</code></pre>`,
+    ringkasan: ['Primary key unik, tidak kosong, dan menjadi pengenal baris.', 'Foreign key merujuk primary key tabel lain dan menjaga integritas referensial.', 'Gunakan id buatan karena nama atau email bisa berubah.'],
+    tugas: '<p>Tampilkan <code>id</code> dan <code>jumlah</code> pesanan yang merujuk ke produk dengan <code>id = 1</code> (Kopi Susu).</p>',
+    ...SQL_LAB('SELECT id, jumlah FROM pesanan WHERE produk_id = 1'),
   }),
 
-  'k2-m1-b6': MATERI_ART({
-    tujuan: 'Kamu bisa membedakan relasi satu-ke-banyak dan banyak-ke-banyak serta membaca hubungan antar tabel.',
-    isi: `
-<h3>Tiga jenis relasi</h3>
-<ul>
-<li><b>Satu-ke-satu (1:1)</b>: satu baris di tabel A berpasangan dengan paling banyak satu baris di tabel B. Contoh: karyawan dan data akun login.</li>
-<li><b>Satu-ke-banyak (1:N)</b>: satu baris di A berhubungan dengan banyak baris di B. Contoh: satu pelanggan punya banyak pesanan. Ini relasi yang paling umum.</li>
-<li><b>Banyak-ke-banyak (N:M)</b>: banyak baris di A berhubungan dengan banyak baris di B. Contoh: satu siswa mengikuti banyak mata pelajaran, satu mata pelajaran diikuti banyak siswa.</li>
-</ul>
-<p>Relasi N:M tidak bisa disimpan langsung dengan satu foreign key. Solusinya tabel penghubung. Di dataset Kedai, tabel <code>pesanan</code> sebenarnya berfungsi seperti itu: pelanggan dan produk berhubungan banyak-ke-banyak (satu pelanggan membeli banyak produk, satu produk dibeli banyak pelanggan), dan <code>pesanan</code> menghubungkan keduanya lewat <code>pelanggan_id</code> dan <code>produk_id</code>.</p>
-<h3>Diagram relasi</h3>
-<p>Para perancang basis data menggambarkan hubungan itu dalam <b>ERD</b> (entity relationship diagram). Versi teks sederhananya:</p>
-<pre><code>pelanggan (1) ----- (N) pesanan (N) ----- (1) produk</code></pre>
-<h3>Contoh: preview menggabungkan tabel</h3>
-<p>Kueri berikut menggabungkan pesanan dengan nama pelanggannya memakai <code>JOIN</code>. Kamu belum perlu menguasainya sekarang, cukup lihat bagaimana relasi dimanfaatkan.</p>
-${SQLRUN(['SELECT pesanan.id, pelanggan.nama, pesanan.jumlah FROM pesanan JOIN pelanggan ON pesanan.pelanggan_id = pelanggan.id LIMIT 4'])}
-<h3>Contoh: menghitung pesanan per pelanggan di Python</h3>
-<pre class="run"><code>pesanan = [(1, 1), (2, 1), (3, 2), (4, 3), (5, 3), (6, 1)]     # (id pesanan, id pelanggan)
-
-per_pelanggan = {}
-for _, pelanggan_id in pesanan:
-    per_pelanggan[pelanggan_id] = per_pelanggan.get(pelanggan_id, 0) + 1
-print(per_pelanggan)</code></pre>`,
-    ringkasan: [
-      'Relasi dibagi satu-ke-satu, satu-ke-banyak, dan banyak-ke-banyak.',
-      'Relasi banyak-ke-banyak membutuhkan tabel penghubung, seperti pesanan di dataset Kedai.',
-      'ERD menggambarkan tabel dan hubungannya sebelum basis data dibuat.',
-    ],
-    tugas: `<p>Dari list <code>pesanan</code> berisi pasangan <code>(id_pesanan, id_produk)</code>, hitung berapa kali tiap produk dipesan, simpan di dictionary <code>per_produk</code>. Lalu simpan id produk yang paling sering dipesan di <code>terlaris</code>.</p>`,
-    starter: `pesanan = [(1, 1), (2, 4), (3, 1), (4, 5), (5, 1), (6, 4)]
-per_produk = {}
-terlaris = None
-print(per_produk, terlaris)
-`,
-    solution: `pesanan = [(1, 1), (2, 4), (3, 1), (4, 5), (5, 1), (6, 4)]
-per_produk = {}
-for _, id_produk in pesanan:
-    per_produk[id_produk] = per_produk.get(id_produk, 0) + 1
-terlaris = max(per_produk, key=per_produk.get)
-print(per_produk, terlaris)
-`,
-    test: `assert per_produk == {1: 3, 4: 2, 5: 1}, "produk 1 dipesan 3 kali, 4 dua kali, 5 sekali"
-assert terlaris == 1, "produk 1 paling sering dipesan"`,
+  'k2-m1-b6': A({
+    judul: 'Relasi Antar Tabel dan Entity Relationship Diagram (ERD)',
+    tujuan: 'Kamu bisa membedakan relasi satu-ke-satu, satu-ke-banyak, dan banyak-ke-banyak, serta membaca ERD sederhana.',
+    isi: `<h3>Tiga jenis relasi</h3>
+<table><thead><tr><th>Relasi</th><th>Arti</th><th>Contoh</th><th>Cara menyimpan</th></tr></thead><tbody>
+<tr><td>Satu-ke-satu (1:1)</td><td>satu baris A punya tepat satu pasangan di B</td><td>pengguna dan profil detailnya</td><td>foreign key unik</td></tr>
+<tr><td>Satu-ke-banyak (1:N)</td><td>satu baris A punya banyak baris B</td><td>pelanggan dan pesanan</td><td>foreign key di tabel "banyak"</td></tr>
+<tr><td>Banyak-ke-banyak (M:N)</td><td>banyak A berhubungan dengan banyak B</td><td>pesanan dan produk; mahasiswa dan mata kuliah</td><td>tabel penghubung</td></tr></tbody></table>
+<h3>ERD</h3>
+<p>Entity Relationship Diagram menggambarkan entitas (kotak), atributnya, dan garis relasi dengan tanda kardinalitas. ERD Kedai:</p>
+<pre><code>pelanggan (id PK, nama, kota, email)
+    1 ──── N  pesanan (id PK, pelanggan_id FK, produk_id FK, jumlah, tanggal)
+produk (id PK, nama, kategori, harga, stok)
+    1 ──── N  pesanan</code></pre>
+<p>Tabel pesanan sebenarnya adalah tabel penghubung antara pelanggan dan produk, sehingga hubungan pelanggan dan produk adalah banyak-ke-banyak.</p>
+${SQLRUN(['SELECT pelanggan_id, COUNT(*) AS banyak_pesanan FROM pesanan GROUP BY pelanggan_id'])}`,
+    ringkasan: ['Relasi 1:1, 1:N, dan M:N menggambarkan berapa banyak pasangan antar baris.', 'Relasi 1:N disimpan dengan foreign key di tabel sisi banyak.', 'Relasi M:N disimpan dengan tabel penghubung; ERD menggambarkan semuanya.'],
+    tugas: '<p>Tampilkan <code>produk_id</code> dan banyaknya pesanan (<code>COUNT(*)</code>) per produk, untuk melihat relasi satu produk ke banyak pesanan.</p>',
+    ...SQL_LAB('SELECT produk_id, COUNT(*) FROM pesanan GROUP BY produk_id'),
   }),
 
-  'k2-m1-b7': MATERI_UJIAN([
-    { q: 'Perbedaan paling tepat antara data dan informasi adalah...',
-      options: ['Tidak ada perbedaan', 'Data adalah catatan mentah, informasi adalah data yang sudah diolah dan bermakna', 'Informasi lebih kecil dari data', 'Data hanya berupa angka'], answer: 1,
-      why: 'Daftar pesanan adalah data. Kesimpulan seperti "Kopi Susu paling sering dipesan" adalah informasi hasil pengolahan data.' },
-    { q: 'Salah satu masalah utama menyimpan semua data dalam satu spreadsheet besar adalah...',
-      options: ['Data berulang dan sulit dijaga konsistensinya', 'Tidak bisa menyimpan angka', 'Tidak bisa dibuka di komputer', 'Selalu terlalu aman'], answer: 0,
-      why: 'Nama dan kota pelanggan ditulis ulang di tiap baris, sehingga memperbesar risiko beda penulisan dan sulit diperbarui.' },
-    { q: 'MongoDB, yang menyimpan catatan berbentuk dokumen mirip JSON, termasuk jenis basis data...',
-      options: ['Relasional', 'Dokumen (NoSQL)', 'Key-value', 'Graf'], answer: 1,
-      why: 'MongoDB adalah basis data dokumen, bagian dari kelompok NoSQL.' },
-    { q: 'Dalam sebuah tabel, satu baris biasanya disebut juga...',
-      options: ['Field', 'Atribut', 'Record (catatan)', 'Skema'], answer: 2,
-      why: 'Baris adalah satu catatan lengkap (record). Kolom disebut juga field atau atribut.' },
-    { q: 'Ciri primary key yang BENAR adalah...',
-      options: ['Boleh sama di beberapa baris', 'Boleh kosong', 'Nilainya unik untuk tiap baris dan tidak kosong', 'Selalu berupa teks'], answer: 2,
-      why: 'Primary key menjadi pengenal baris, sehingga harus unik dan tidak boleh NULL.' },
-    { q: 'Kolom pelanggan_id di tabel pesanan yang menunjuk ke id di tabel pelanggan disebut...',
-      options: ['Primary key', 'Foreign key', 'Alias', 'Indeks'], answer: 1,
-      why: 'Kolom yang berisi primary key milik tabel lain dinamakan foreign key.' },
-    { q: 'Satu pelanggan dapat memiliki banyak pesanan. Relasi ini adalah...',
-      options: ['Satu-ke-satu', 'Banyak-ke-banyak', 'Satu-ke-banyak', 'Tidak ada relasi'], answer: 2,
-      why: 'Satu baris pelanggan berhubungan dengan banyak baris pesanan: relasi satu-ke-banyak.' },
-    { q: 'Relasi banyak-ke-banyak antara siswa dan mata pelajaran biasanya diwujudkan dengan...',
-      options: ['Satu kolom teks berisi semua nama', 'Tabel penghubung yang memuat foreign key keduanya', 'Menghapus salah satu tabel', 'Menyalin tabel berkali-kali'], answer: 1,
-      why: 'Tabel penghubung menyimpan pasangan id siswa dan id mata pelajaran, sehingga hubungan N:M bisa dinyatakan dengan foreign key.' },
-    { q: 'Tipe data yang paling cocok untuk kolom stok barang (jumlah bulat) adalah...',
-      options: ['TEXT', 'INTEGER', 'DATE', 'BLOB'], answer: 1,
-      why: 'Stok berupa bilangan bulat sehingga INTEGER paling tepat dan memudahkan hitungan.' },
-  ], 'Pengenalan Data dan Basis Data'),
+  'k2-m1-b7': UJI('Pengenalan Data dan Basis Data', [
+    ['Masalah yang muncul bila alamat pelanggan ditulis ulang di setiap nota adalah...', ['Redundansi data', 'Enkripsi', 'Normalisasi', 'Indeks'], 0, 'Data yang sama disimpan berulang kali sehingga boros dan rawan tidak konsisten.'],
+    ['Tanda usaha perlu beralih dari spreadsheet ke basis data adalah...', ['Data hanya 50 baris', 'Banyak orang dan aplikasi mengubah data bersamaan', 'Hanya satu pengguna', 'Data tidak pernah berubah'], 1, 'Spreadsheet rawan saling timpa saat diakses bersamaan.'],
+    ['MongoDB termasuk basis data...', ['Relasional', 'Dokumen (NoSQL)', 'Graf', 'Spreadsheet'], 1, 'MongoDB menyimpan dokumen berformat mirip JSON.'],
+    ['Tipe data yang paling tepat untuk menyimpan harga dalam rupiah adalah...', ['TEXT', 'INTEGER atau DECIMAL', 'BOOLEAN', 'DATE'], 1, 'Uang butuh angka tepat tanpa galat pembulatan.'],
+    ['Primary key harus...', ['Boleh kosong', 'Unik dan tidak kosong', 'Berupa teks', 'Sama untuk semua baris'], 1, 'Primary key menjadi pengenal tiap baris.'],
+    ['Kolom pesanan.pelanggan_id yang merujuk pelanggan.id disebut...', ['Primary key', 'Foreign key', 'Index', 'Alias'], 1, 'Foreign key merujuk primary key di tabel lain.'],
+    ['Hubungan pelanggan dan pesanan di Kedai adalah...', ['Satu-ke-satu', 'Satu-ke-banyak', 'Banyak-ke-banyak tanpa penghubung', 'Tidak berhubungan'], 1, 'Satu pelanggan bisa punya banyak pesanan.'],
+    ['Relasi banyak-ke-banyak disimpan dengan...', ['Satu kolom berisi daftar', 'Tabel penghubung', 'Dua primary key di satu kolom', 'Spreadsheet terpisah'], 1, 'Tabel penghubung menyimpan pasangan foreign key dari kedua sisi.'],
+    ['Diagram yang menggambarkan entitas dan relasinya disebut...', ['Flowchart', 'ERD', 'Histogram', 'Gantt chart'], 1, 'Entity Relationship Diagram menunjukkan entitas, atribut, dan kardinalitas relasi.'],
+  ]),
 });
