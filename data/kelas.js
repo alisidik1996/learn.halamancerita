@@ -578,7 +578,7 @@ window.KELAS = [
           { id: 'k5-m3-b3', judul: 'Kredibilitas Sumber Data: Kriteria ROCCC', jenis: 'artikel', menit: 19, perkiraan: true },
           { id: 'k5-m3-b4', judul: 'Privasi Data: Data Pribadi, UU PDP, dan Anonimisasi', jenis: 'artikel', menit: 19, perkiraan: true },
           { id: 'k5-m3-b5', judul: 'Keamanan Data: Akses, Enkripsi, dan Penanganan Berkas', jenis: 'artikel', menit: 19, perkiraan: true },
-          { id: 'k5-m3-b6', judul: 'Etika dan Integritas Analisis: Simpson\'s Paradox dan Cherry-Picking's Paradox dan Cherry-Picking', jenis: 'artikel', menit: 19, perkiraan: true },
+          { id: 'k5-m3-b6', judul: 'Etika dan Integritas Analisis: Simpson\'s Paradox dan Cherry-Picking', jenis: 'artikel', menit: 19, perkiraan: true },
           { id: 'k5-m3-b7', judul: 'Ujian Modul 3', jenis: 'ujian', menit: 19, perkiraan: true },
         ],
       },

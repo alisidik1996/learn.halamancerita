@@ -94,7 +94,7 @@ if (!process.argv.includes('--tulis')) {
   const p = path.join(root, 'data/kelas.js');
   let t = fs.readFileSync(p, 'utf8');
   let n = 0;
-  t = t.replace(/\{ id: '(k\d-m\d+-b\d+)', judul: '([^']*)'/g, (all, id, j) => {
+  t = t.replace(/\{ id: '(k\d-m\d+-b\d+)', judul: '((?:[^'\\]|\\.)*)'/g, (all, id, j) => {
     if (!hasil[id]) return all;
     n++;
     return `{ id: '${id}', judul: '${hasil[id].replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
