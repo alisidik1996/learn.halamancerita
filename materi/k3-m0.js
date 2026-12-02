@@ -1,358 +1,207 @@
-// Kelas 3 (Python), Modul 0: Persiapan Belajar (8 artikel).
+// Kelas 3 Memulai Pemrograman dengan Python, Modul 0: Persiapan Belajar.
+// Urutan: tentang kelas -> kenapa Python -> cara latihan -> instalasi -> cara menjalankan -> pip & venv -> membaca error -> berpikir algoritmik.
 Object.assign(window.MATERI, {
-  'k3-m0-b1': MATERI_ART({
-    tujuan: 'Kamu bisa menjelaskan mengapa Python dipilih banyak orang dan apa yang akan kamu kuasai setelah kelas ini.',
-    isi: `
-<h3>Mengapa Python?</h3>
-<p>Python adalah bahasa pemrograman yang dirancang agar mudah dibaca. Kodenya mirip kalimat sederhana, sehingga cocok bagi pemula. Namun jangan salah: Python juga dipakai perusahaan besar untuk situs web, otomasi, analisis data, kecerdasan buatan, hingga riset ilmiah.</p>
-<ul>
-<li><b>Mudah dipelajari</b>: sintaks ringkas, tanpa tanda kurung kurawal dan titik koma yang berlebihan.</li>
-<li><b>Serbaguna</b>: satu bahasa untuk banyak bidang.</li>
-<li><b>Ekosistem besar</b>: ribuan pustaka siap pakai seperti NumPy, pandas, dan matplotlib.</li>
-<li><b>Komunitas aktif</b>: hampir setiap masalah sudah pernah ditanyakan dan dijawab orang lain.</li>
-</ul>
-<h3>Yang akan kamu pelajari</h3>
-<p>Kelas ini mengantarmu dari nol sampai bisa menulis program Python yang rapi: variabel dan tipe data, struktur data (list, dictionary), percabangan dan perulangan, fungsi, OOP, gaya penulisan kode, pengujian, dan pustaka populer.</p>
-<h3>Program pertamamu</h3>
-<pre class="run"><code>kelas = "Memulai Pemrograman dengan Python"
-jumlah_modul = 14
-print("Selamat datang di", kelas)
-print("Perjalanan kita terdiri dari", jumlah_modul, "modul")</code></pre>
-<p>Dua baris pertama menyimpan nilai ke variabel, dan <code>print</code> menampilkannya. Hanya itu yang dibutuhkan untuk program sederhana.</p>`,
-    ringkasan: [
-      'Python dipilih karena mudah dibaca, serbaguna, punya ekosistem pustaka besar, dan komunitas aktif.',
-      'Kelas ini membawamu dari dasar sampai OOP, pengujian, dan pustaka populer.',
-      'print menampilkan nilai, dan variabel menyimpan nilai untuk dipakai lagi.',
-    ],
-    tugas: `<p>Buat variabel <code>nama</code> berisi namamu, dan <code>sapaan</code> berisi teks <code>"Halo, "</code> ditambah nama (gunakan <code>+</code>). Contoh: nama <code>"Sari"</code> menghasilkan <code>"Halo, Sari"</code>.</p>`,
-    starter: `nama = "Sari"
-sapaan = None   # gabungkan "Halo, " dengan nama
-print(sapaan)
-`,
-    solution: `nama = "Sari"
-sapaan = "Halo, " + nama
-print(sapaan)
-`,
-    test: `assert sapaan == "Halo, " + nama, "sapaan harus 'Halo, ' diikuti nama"`,
+  'k3-m0-b1': A({
+    judul: 'Tentang Kelas Python dan Peta Belajarnya',
+    tujuan: 'Kamu tahu isi kelas Python, urutan modulnya, dan kemampuan yang dimiliki setelah selesai.',
+    isi: `<h3>Dari nol sampai siap dipakai untuk data</h3>
+<p>Kelas ini mengajarkan Python dari dasar: menulis perintah, menyimpan data, membuat keputusan, mengulang, membungkus kode dalam fungsi dan kelas, menulis kode rapi, mengujinya, sampai memakai library populer seperti NumPy, pandas, dan matplotlib.</p>
+<table><thead><tr><th>Modul</th><th>Isi</th></tr></thead><tbody>
+<tr><td>1. Berkenalan dengan Python</td><td>sintaks, variabel, tipe data dasar, operator, string, print</td></tr>
+<tr><td>2. Berinteraksi dengan Data</td><td>input, list, tuple, set, dictionary, berkas teks dan CSV</td></tr>
+<tr><td>3. Ekspresi</td><td>operator perbandingan, logika, keanggotaan, prioritas</td></tr>
+<tr><td>4. Aksi Sekuensial</td><td>urutan eksekusi, penugasan, fungsi bawaan, modul</td></tr>
+<tr><td>5. Control Flow</td><td>if, for, while, break/continue, pola perulangan</td></tr>
+<tr><td>6. Array</td><td>operasi array, pencarian, pengurutan, NumPy dasar</td></tr>
+<tr><td>7. Matriks</td><td>list 2 dimensi, operasi matriks, NumPy 2D</td></tr>
+<tr><td>8. Subprogram</td><td>fungsi, parameter, return, scope, lambda, rekursi</td></tr>
+<tr><td>9. OOP</td><td>kelas, objek, atribut, method, pewarisan, enkapsulasi</td></tr>
+<tr><td>10. Style Guide</td><td>PEP 8, penamaan, komentar, docstring, type hint, linter</td></tr>
+<tr><td>11. Unit Testing</td><td>assert, unittest, pytest</td></tr>
+<tr><td>12. Library Populer</td><td>math, statistics, datetime, collections, re, json, NumPy, pandas, matplotlib, requests</td></tr></tbody></table>
+<pre class="run"><code>print("Halo, Python!")
+print("Kelas ini punya", 14, "modul")</code></pre>`,
+    ringkasan: ['Kelas ini mengajarkan Python dari sintaks dasar sampai library populer.', 'Urutannya: data, ekspresi, alur, struktur data, fungsi, OOP, gaya, pengujian, library.', 'Setiap artikel diakhiri latihan yang dinilai otomatis.'],
+    tugas: '<p>Tulis fungsi <code>sapa(nama)</code> yang mengembalikan teks <code>"Halo, NAMA!"</code>, misalnya <code>sapa("Ani")</code> menghasilkan <code>"Halo, Ani!"</code>.</p>',
+    starter: 'def sapa(nama):\n    return ""\n\nprint(sapa("Ani"))\n',
+    solution: 'def sapa(nama):\n    return "Halo, " + nama + "!"\n\nprint(sapa("Ani"))\n',
+    test: 'assert sapa("Ani") == "Halo, Ani!"\nassert sapa("Budi") == "Halo, Budi!"',
   }),
 
-  'k3-m0-b2': MATERI_ART({
-    tujuan: 'Kamu tahu cara belajar pemrograman yang efektif dan bisa menghitung waktu latihan yang dibutuhkan.',
-    isi: `
-<h3>Pemrograman dipelajari dengan melakukan</h3>
-<p>Membaca tentang coding tanpa mengetik kode sama seperti membaca tentang berenang tanpa masuk kolam. Pola belajar yang disarankan di kelas ini:</p>
-<ol>
-<li><b>Baca</b> penjelasan secukupnya.</li>
-<li><b>Jalankan</b> contoh, lalu <b>ubah</b> nilainya dan tebak dulu hasilnya.</li>
-<li><b>Kerjakan</b> latihan dengan tangan sendiri sebelum mengintip solusi.</li>
-<li><b>Ulangi</b> keesokan harinya dengan menulis ulang tanpa melihat.</li>
-</ol>
-<h3>Bersahabat dengan error</h3>
-<p>Setiap programmer, dari pemula sampai profesional, menghadapi error setiap hari. Anggap pesan error sebagai petunjuk, bukan hukuman. Kalau buntu lebih dari 15 menit, istirahat sebentar, jelaskan masalahnya dengan kata-kata sendiri (sering solusinya muncul saat menjelaskan), atau cari di catatan dan tanyakan pada tutor.</p>
-<h3>Konsistensi mengalahkan intensitas</h3>
-<p>Belajar 30 menit setiap hari lebih efektif daripada 5 jam sekali seminggu. Gunakan Pomodoro di aplikasi ini: 25 menit fokus, 5 menit istirahat.</p>
-<pre class="run"><code>menit_per_hari = 30
-hari_per_minggu = 5
-total_menit = menit_per_hari * hari_per_minggu
-print("Waktu belajar seminggu:", total_menit, "menit atau", total_menit / 60, "jam")</code></pre>`,
-    ringkasan: [
-      'Belajar coding efektif dengan pola baca, jalankan, ubah, kerjakan, lalu ulangi.',
-      'Error adalah petunjuk, dan menjelaskan masalah dengan kata-kata sendiri sering membantu menemukan solusinya.',
-      'Konsistensi harian lebih baik daripada belajar panjang sesekali.',
-    ],
-    tugas: `<p>Jika kamu belajar 45 menit per hari selama 6 hari seminggu, hitung total menit (<code>total_menit</code>) dan jumlah sesi Pomodoro 25 menit penuh yang muat (<code>sesi</code>, pakai pembagian bulat <code>//</code>).</p>`,
-    starter: `menit_per_hari = 45
-hari_per_minggu = 6
-total_menit = None
-sesi = None
-print(total_menit, sesi)
-`,
-    solution: `menit_per_hari = 45
-hari_per_minggu = 6
-total_menit = menit_per_hari * hari_per_minggu
-sesi = total_menit // 25
-print(total_menit, sesi)
-`,
-    test: `assert total_menit == 270, "45 * 6 = 270"
-assert sesi == 10, "270 // 25 = 10"`,
+  'k3-m0-b2': A({
+    judul: 'Kenapa Python untuk Data Science',
+    tujuan: 'Kamu bisa menjelaskan keunggulan Python dan bidang-bidang yang memakainya.',
+    isi: `<h3>Keunggulan Python</h3>
+<ul><li><b>Sintaks mudah dibaca</b>: mirip bahasa Inggris, memakai indentasi alih-alih kurung kurawal.</li>
+<li><b>Ekosistem library</b>: NumPy, pandas, scikit-learn, TensorFlow, PyTorch, matplotlib, FastAPI.</li>
+<li><b>Serbaguna</b>: analisis data, machine learning, web, otomatisasi, skrip sistem.</li>
+<li><b>Komunitas besar</b>: dokumentasi, tutorial, dan jawaban forum melimpah.</li>
+<li><b>Gratis dan open source</b>.</li></ul>
+<h3>Kekurangan yang perlu diketahui</h3>
+<p>Python lebih lambat dibanding C atau Java untuk perhitungan murni. Itulah sebabnya library data seperti NumPy ditulis dengan C di baliknya: kamu menulis Python yang ringkas, perhitungan berat dikerjakan kode cepat.</p>
+<pre class="run"><code>import time
+data = list(range(1_000_000))
+t = time.time(); total = 0
+for x in data:
+    total += x
+lambat = time.time() - t
+t = time.time(); total2 = sum(data); cepat = time.time() - t
+print(total == total2, "loop manual lebih lambat:", lambat > cepat)</code></pre>`,
+    ringkasan: ['Python mudah dibaca, serbaguna, dan punya ekosistem data terlengkap.', 'Python murni lebih lambat, tetapi library seperti NumPy memakai kode C yang cepat.', 'Gunakan fungsi bawaan dan library daripada loop manual untuk data besar.'],
+    tugas: '<p>Tulis fungsi <code>total(data)</code> yang mengembalikan jumlah semua angka dalam list memakai fungsi bawaan <code>sum</code>.</p>',
+    starter: 'def total(data):\n    return 0\n\nprint(total([1, 2, 3]))\n',
+    solution: 'def total(data):\n    return sum(data)\n\nprint(total([1, 2, 3]))\n',
+    test: 'assert total([1, 2, 3]) == 6\nassert total([]) == 0\nassert total(list(range(101))) == 5050',
   }),
 
-  'k3-m0-b3': MATERI_ART({
-    tujuan: 'Kamu bisa memakai editor, tombol Jalankan, dan panel Output di aplikasi ini untuk menjalankan kode Python.',
-    isi: `
-<h3>Editor dan output</h3>
-<p>Di sisi kanan layar ada editor kode. Tulis kode Python di sana, lalu tekan <b>Jalankan</b>. Hasil <code>print</code> muncul di panel <b>Output</b>. Kode berjalan langsung di browsermu lewat Pyodide, yaitu Python yang dikompilasi untuk web, jadi tidak ada yang perlu dipasang.</p>
-<h3>print: menampilkan hasil</h3>
-<p>Fungsi <code>print()</code> menampilkan nilai ke layar. Kamu bisa menampilkan beberapa nilai sekaligus dipisah koma. Python menyisipkan spasi di antaranya.</p>
-<pre class="run"><code>print("Halo dunia")
-print("Umur:", 25)
-print("Total:", 3 * 15000)</code></pre>
-<h3>Mengatur tampilan print</h3>
-<p><code>print</code> punya dua pengaturan yang berguna: <code>sep</code> (pemisah antar nilai) dan <code>end</code> (apa yang dicetak di akhir, bawaannya baris baru).</p>
-<pre class="run"><code>print("2024", "05", "17", sep="-")
-print("Loading", end="...")
-print("selesai")</code></pre>
-<h3>Komentar</h3>
-<p>Teks setelah tanda <code>#</code> diabaikan Python. Gunakan untuk menjelaskan kode kepada manusia, terutama alasan di balik sebuah keputusan.</p>`,
-    ringkasan: [
-      'Tulis kode di editor dan tekan Jalankan untuk melihat hasilnya di panel Output.',
-      'print menampilkan nilai, dengan pengaturan sep dan end untuk mengatur tampilan.',
-      'Komentar diawali # dan diabaikan Python.',
-    ],
-    tugas: `<p>Gabungkan list <code>bagian</code> (<code>"2024"</code>, <code>"05"</code>, <code>"17"</code>) menjadi teks <code>"2024-05-17"</code> memakai <code>"-".join(bagian)</code>, simpan di <code>hasil</code>.</p>`,
-    starter: `bagian = ["2024", "05", "17"]
-hasil = None   # gabungkan bagian dengan tanda "-" memakai join
-print(hasil)
-`,
-    solution: `bagian = ["2024", "05", "17"]
-hasil = "-".join(bagian)
-print(hasil)
-`,
-    test: `assert hasil == "2024-05-17", "hasil harus 2024-05-17"`,
+  'k3-m0-b3': A({
+    judul: 'Cara Menulis, Menjalankan, dan Memeriksa Kode di Platform Ini',
+    tujuan: 'Kamu bisa memakai editor, tombol Jalankan, Periksa Jawaban, dan memahami bedanya print dengan return.',
+    isi: `<h3>Alur latihan</h3>
+<ol><li>Baca soal di bagian <b>Coba sendiri</b>.</li><li>Tulis kode di editor kanan, tekan <b>Jalankan</b> untuk melihat output.</li><li>Tekan <b>Periksa Jawaban</b>: sistem menjalankan tes otomatis (<code>assert</code>) terhadap fungsimu.</li></ol>
+<h3>print atau return</h3>
+<p>Sebagian besar latihan meminta fungsi yang <b>mengembalikan</b> nilai dengan <code>return</code>. <code>print</code> hanya menampilkan ke layar; tes tidak bisa membaca hasil print. Fungsi tanpa return menghasilkan <code>None</code>.</p>
+<pre class="run"><code>def dobel_print(x):
+    print(x * 2)
+
+def dobel_return(x):
+    return x * 2
+
+a = dobel_print(5)     # menampilkan 10, tetapi a bernilai None
+b = dobel_return(5)    # b bernilai 10
+print("a =", a, "| b =", b)</code></pre>`,
+    ringkasan: ['Jalankan untuk mencoba, Periksa Jawaban untuk dinilai dengan tes otomatis.', 'return mengembalikan nilai, print hanya menampilkan.', 'Fungsi tanpa return menghasilkan None.'],
+    tugas: '<p>Perbaiki fungsi <code>kuadrat(x)</code> agar <b>mengembalikan</b> x pangkat dua, bukan mencetaknya.</p>',
+    starter: 'def kuadrat(x):\n    print(x ** 2)\n\nprint(kuadrat(4))\n',
+    solution: 'def kuadrat(x):\n    return x ** 2\n\nprint(kuadrat(4))\n',
+    test: 'assert kuadrat(4) == 16\nassert kuadrat(-3) == 9',
   }),
 
-  'k3-m0-b4': MATERI_ART({
-    tujuan: 'Kamu tahu cara memasang Python di komputermu sendiri dan memeriksa versinya.',
-    isi: `
-<h3>Memasang Python</h3>
-<p>Di aplikasi ini kamu tidak perlu memasang apa pun. Tetapi untuk proyek nyata kamu akan butuh Python di komputer sendiri. Langkahnya:</p>
-<ol>
-<li>Unduh pemasang dari <b>python.org</b> (pilih versi 3 yang terbaru yang stabil).</li>
-<li>Di Windows, centang <b>Add python.exe to PATH</b> sebelum menekan Install.</li>
-<li>Buka terminal (Command Prompt, PowerShell, atau Terminal) dan ketik <code>python --version</code>.</li>
-</ol>
-<p>Alternatif untuk analisis data adalah <b>Anaconda</b>, yaitu paket yang sudah membawa Python dan pustaka data populer. Pilihan ketiga: <b>Google Colab</b>, notebook online gratis yang tidak perlu pemasangan.</p>
-<h3>Membaca nomor versi</h3>
-<p>Nomor versi berbentuk <code>mayor.minor.patch</code>, misalnya <code>3.11.4</code>. Mayor berubah bila ada perubahan besar, minor untuk fitur baru, patch untuk perbaikan bug. Kamu akan sering perlu memeriksa apakah versi cukup baru.</p>
+  'k3-m0-b4': A({
+    judul: 'Memasang Python di Komputer',
+    tujuan: 'Kamu bisa memasang Python di Windows, macOS, atau Linux dan memeriksa instalasinya.',
+    isi: `<h3>Langkah instalasi</h3>
+<ul><li><b>Windows</b>: unduh installer dari python.org, centang <i>Add python.exe to PATH</i>, lalu Install Now.</li>
+<li><b>macOS</b>: unduh dari python.org atau pasang lewat Homebrew (<code>brew install python</code>).</li>
+<li><b>Linux</b>: umumnya sudah terpasang; bila belum, <code>sudo apt install python3 python3-pip</code>.</li>
+<li>Alternatif: <b>Anaconda</b> memasang Python beserta Jupyter dan library data sekaligus.</li></ul>
+<h3>Memeriksa instalasi</h3>
+<pre><code>python --version      # Windows
+python3 --version     # macOS/Linux</code></pre>
+<p>Python 2 sudah tidak didukung sejak 2020. Pastikan versinya 3.x. Di dalam program, versi bisa dibaca lewat modul <code>sys</code>.</p>
 <pre class="run"><code>import sys
-
-print(sys.version)
-versi = "3.11.4"
-mayor, minor, patch = versi.split(".")
-print("Mayor:", mayor, "| Minor:", minor, "| Patch:", patch)
-print(int(mayor) &gt;= 3)</code></pre>
-<p><code>split(".")</code> memecah teks di setiap titik menjadi list. Tiga nilainya langsung dipisah ke tiga variabel (disebut unpacking).</p>`,
-    ringkasan: [
-      'Python bisa dipasang dari python.org, Anaconda, atau dipakai online lewat Colab.',
-      'Periksa pemasangan dengan python --version di terminal.',
-      'Nomor versi terdiri dari mayor, minor, dan patch, dan split memecahnya menjadi bagian-bagian.',
-    ],
-    tugas: `<p>Dari teks <code>versi</code>, ambil bagian mayor dan minor sebagai bilangan bulat ke <code>mayor</code> dan <code>minor</code>.</p>`,
-    starter: `versi = "3.12.1"
-mayor = None
-minor = None
-print(mayor, minor)
-`,
-    solution: `versi = "3.12.1"
-bagian = versi.split(".")
-mayor = int(bagian[0])
-minor = int(bagian[1])
-print(mayor, minor)
-`,
-    test: `assert mayor == 3 and minor == 12, "mayor 3 dan minor 12, bertipe int"
-assert isinstance(mayor, int) and isinstance(minor, int)`,
+print(sys.version_info.major, sys.version_info.minor)
+print("Python 3?", sys.version_info.major == 3)</code></pre>`,
+    ringkasan: ['Unduh Python dari python.org dan centang Add to PATH di Windows.', 'Anaconda memasang Python beserta alat data science.', 'Periksa dengan python --version; gunakan Python 3.'],
+    tugas: '<p>Tulis fungsi <code>versi_cukup(mayor, minor)</code> yang mengembalikan <code>True</code> bila versi minimal 3.8.</p>',
+    starter: 'def versi_cukup(mayor, minor):\n    return False\n\nprint(versi_cukup(3, 11))\n',
+    solution: 'def versi_cukup(mayor, minor):\n    return (mayor, minor) >= (3, 8)\n\nprint(versi_cukup(3, 11))\n',
+    test: 'assert versi_cukup(3, 11) and versi_cukup(3, 8) and versi_cukup(4, 0)\nassert not versi_cukup(3, 7) and not versi_cukup(2, 7)',
   }),
 
-  'k3-m0-b5': MATERI_ART({
-    tujuan: 'Kamu mengenal tiga cara menjalankan Python: mode interaktif, skrip, dan notebook.',
-    isi: `
-<h3>Tiga cara menjalankan Python</h3>
-<ul>
-<li><b>Mode interaktif (REPL)</b>: ketik <code>python</code> di terminal, lalu tulis satu baris dan langsung lihat hasilnya. Cocok untuk mencoba hal kecil.</li>
-<li><b>Skrip (.py)</b>: tulis kode di berkas bernama misalnya <code>hitung.py</code>, lalu jalankan dengan <code>python hitung.py</code>. Cocok untuk program yang utuh.</li>
-<li><b>Notebook (.ipynb)</b>: dokumen berisi sel kode, hasil, dan teks (Jupyter, Colab). Cocok untuk analisis data.</li>
-</ul>
-<p>Editor di aplikasi ini mirip skrip: seluruh kode dijalankan dari atas ke bawah setiap kali kamu menekan Jalankan.</p>
-<h3>Kode dijalankan berurutan</h3>
-<p>Python membaca skrip dari baris pertama ke bawah, satu baris demi satu. Urutan penting: sebuah variabel harus dibuat sebelum dipakai.</p>
-<pre class="run"><code>harga = 10000
-print("Harga:", harga)
-harga = 12000          # nilai diganti di sini
-print("Harga baru:", harga)</code></pre>
-<h3>Skrip yang bisa dijalankan sekaligus diimpor</h3>
-<p>Pada berkas skrip, kamu akan sering melihat pola ini:</p>
-<pre><code>def sapa(nama):
-    return "Halo, " + nama
-
-if __name__ == "__main__":
-    print(sapa("Dewi"))</code></pre>
-<p>Blok <code>if __name__ == "__main__":</code> hanya berjalan ketika berkas dijalankan langsung dari terminal, bukan saat diimpor oleh berkas lain. (Di editor web ini kamu tidak perlu menulisnya, cukup panggil fungsinya.) Kita bahas fungsi dan modul lebih jauh nanti.</p>`,
-    ringkasan: [
-      'Python bisa dijalankan lewat REPL, skrip .py, atau notebook.',
-      'Kode dijalankan berurutan dari atas ke bawah, jadi variabel harus dibuat sebelum dipakai.',
-      'Blok if __name__ == "__main__" menjalankan kode hanya saat berkas dieksekusi langsung.',
-    ],
-    tugas: `<p>Variabel <code>saldo</code> bernilai 100000. Tambahkan 50000 lalu kurangi 30000, simpan hasil akhirnya di <code>saldo_akhir</code>. Lakukan berurutan dengan tiga baris kode.</p>`,
-    starter: `saldo = 100000
-# tambah 50000 lalu kurangi 30000 secara berurutan
-saldo_akhir = saldo
-print(saldo_akhir)
-`,
-    solution: `saldo = 100000
-saldo = saldo + 50000
-saldo = saldo - 30000
-saldo_akhir = saldo
-print(saldo_akhir)
-`,
-    test: `assert saldo_akhir == 120000, "100000 + 50000 - 30000 = 120000"`,
+  'k3-m0-b5': A({
+    judul: 'Tiga Cara Menjalankan Python: Interaktif, Skrip, dan Notebook',
+    tujuan: 'Kamu bisa menjalankan kode Python dengan mode interaktif, file skrip, dan notebook, serta tahu kapan memakai masing-masing.',
+    isi: `<h3>Tiga cara</h3>
+<table><thead><tr><th>Cara</th><th>Perintah</th><th>Cocok untuk</th></tr></thead><tbody>
+<tr><td>Interaktif (REPL)</td><td>ketik <code>python</code> di terminal</td><td>mencoba satu-dua baris</td></tr>
+<tr><td>Skrip</td><td><code>python hitung.py</code></td><td>program utuh yang dijalankan berulang</td></tr>
+<tr><td>Notebook</td><td>Jupyter atau Google Colab</td><td>eksplorasi data dengan tabel dan grafik</td></tr></tbody></table>
+<p>Editor yang umum: VS Code, PyCharm, atau Jupyter. Skrip Python bisa menerima argumen dari terminal lewat <code>sys.argv</code>, sehingga satu program bisa dipakai untuk masukan berbeda.</p>
+<pre class="run"><code>import sys
+argumen = ["hitung.py", "5", "7"]        # meniru: python hitung.py 5 7
+a, b = int(argumen[1]), int(argumen[2])
+print("Jumlah:", a + b)
+print("Argumen asli program ini:", sys.argv[:1])</code></pre>`,
+    ringkasan: ['REPL untuk mencoba cepat, skrip untuk program utuh, notebook untuk eksplorasi.', 'Skrip dijalankan dengan python nama_file.py.', 'sys.argv berisi argumen yang diberikan dari terminal.'],
+    tugas: '<p>Tulis fungsi <code>jumlah_argumen(argv)</code> yang menerima list seperti <code>["hitung.py", "5", "7"]</code> dan mengembalikan jumlah semua argumen angka setelah nama file.</p>',
+    starter: 'def jumlah_argumen(argv):\n    return 0\n\nprint(jumlah_argumen(["hitung.py", "5", "7"]))\n',
+    solution: 'def jumlah_argumen(argv):\n    return sum(int(a) for a in argv[1:])\n\nprint(jumlah_argumen(["hitung.py", "5", "7"]))\n',
+    test: 'assert jumlah_argumen(["hitung.py", "5", "7"]) == 12\nassert jumlah_argumen(["x.py"]) == 0\nassert jumlah_argumen(["x.py", "1", "2", "3"]) == 6',
   }),
 
-  'k3-m0-b6': MATERI_ART({
-    tujuan: 'Kamu mengenal pip, virtual environment, dan editor kode sebagai peralatan dasar programmer Python.',
-    isi: `
-<h3>pip: pemasang pustaka</h3>
-<p><b>pip</b> adalah alat untuk memasang pustaka Python dari PyPI (gudang pustaka resmi). Contoh di terminal:</p>
-<pre><code>pip install pandas
-pip install numpy==1.26.0
-pip list</code></pre>
-<p>Tanda <code>==</code> mengunci versi tertentu. Daftar pustaka beserta versinya biasanya disimpan di berkas <code>requirements.txt</code> agar orang lain bisa memasang hal yang sama dengan <code>pip install -r requirements.txt</code>.</p>
+  'k3-m0-b6': A({
+    judul: 'pip dan Virtual Environment',
+    tujuan: 'Kamu bisa memasang library dengan pip dan memisahkan library tiap proyek dengan virtual environment.',
+    isi: `<h3>pip</h3>
+<p><b>pip</b> adalah pemasang library Python dari PyPI (Python Package Index).</p>
+<pre><code>pip install pandas            # pasang
+pip install pandas==2.2.2     # versi tertentu
+pip list                      # lihat yang terpasang
+pip freeze &gt; requirements.txt # catat versi
+pip install -r requirements.txt</code></pre>
 <h3>Virtual environment</h3>
-<p>Proyek berbeda bisa butuh versi pustaka berbeda. Virtual environment (venv) membuat "ruang terpisah" untuk tiap proyek sehingga pustakanya tidak saling bentrok.</p>
+<p>Proyek A mungkin butuh pandas 1.5, proyek B pandas 2.2. Virtual environment membuat folder library terpisah per proyek.</p>
 <pre><code>python -m venv .venv
-.venv\\Scripts\\activate        (Windows)
-source .venv/bin/activate      (macOS/Linux)</code></pre>
-<h3>Editor kode</h3>
-<p>Kamu bisa menulis Python di editor teks apa pun, tetapi editor kode seperti <b>Visual Studio Code</b> memberi bantuan berupa pewarnaan sintaks, saran otomatis, dan penjalan kode. Alternatif: PyCharm dan Jupyter.</p>
-<h3>Contoh: membaca requirements.txt</h3>
-<pre class="run"><code>isi = """numpy==1.26.0
-pandas==2.1.4
-matplotlib==3.8.2"""
-
-versi = {}
-for baris in isi.splitlines():
-    nama, nomor = baris.split("==")
-    versi[nama] = nomor
-print(versi)
-print(versi["pandas"])</code></pre>`,
-    ringkasan: [
-      'pip memasang pustaka dari PyPI, dan requirements.txt mencatat daftar beserta versinya.',
-      'Virtual environment memisahkan pustaka antar proyek.',
-      'Editor kode seperti VS Code mempercepat penulisan dengan pewarnaan dan saran otomatis.',
-    ],
-    tugas: `<p>Ubah teks <code>isi</code> (satu pustaka per baris, berformat <code>nama==versi</code>) menjadi dictionary <code>versi</code> berisi nama sebagai kunci dan versi sebagai nilai.</p>`,
-    starter: `isi = """requests==2.31.0
-flask==3.0.0"""
-versi = {}
-# isi dictionary dengan perulangan
-
-print(versi)
-`,
-    solution: `isi = """requests==2.31.0
-flask==3.0.0"""
-versi = {}
-for baris in isi.splitlines():
-    nama, nomor = baris.split("==")
-    versi[nama] = nomor
-
-print(versi)
-`,
-    test: `assert versi == {"requests": "2.31.0", "flask": "3.0.0"}, "pisahkan tiap baris di tanda =="`,
+.venv\\Scripts\\activate      # Windows
+source .venv/bin/activate    # macOS/Linux</code></pre>
+<p>Folder <code>.venv</code> tidak di-commit ke Git; cukup <code>requirements.txt</code>.</p>
+<pre class="run"><code>teks = """pandas==2.2.2
+numpy==1.26.4
+requests"""
+for baris in teks.splitlines():
+    print(baris.split("=="))</code></pre>`,
+    ringkasan: ['pip memasang library dari PyPI.', 'requirements.txt mencatat versi library agar bisa dipasang ulang.', 'Virtual environment memisahkan library tiap proyek.'],
+    tugas: '<p>Tulis fungsi <code>baca_requirements(teks)</code> yang mengembalikan dictionary <code>{nama: versi}</code>. Baris tanpa <code>==</code> bernilai <code>None</code>, baris kosong dan komentar <code>#</code> diabaikan.</p>',
+    starter: 'def baca_requirements(teks):\n    return {}\n\nprint(baca_requirements("pandas==2.2.2\\nrequests"))\n',
+    solution: 'def baca_requirements(teks):\n    hasil = {}\n    for baris in teks.splitlines():\n        baris = baris.strip()\n        if not baris or baris.startswith("#"):\n            continue\n        if "==" in baris:\n            nama, versi = baris.split("==", 1)\n            hasil[nama] = versi\n        else:\n            hasil[baris] = None\n    return hasil\n\nprint(baca_requirements("pandas==2.2.2\\nrequests"))\n',
+    test: 'assert baca_requirements("pandas==2.2.2\\nrequests") == {"pandas": "2.2.2", "requests": None}\nassert baca_requirements("# data\\n\\nnumpy==1.26.4") == {"numpy": "1.26.4"}',
   }),
 
-  'k3-m0-b7': MATERI_ART({
-    tujuan: 'Kamu bisa membaca pesan error Python (traceback) dan memperbaiki kesalahan yang paling umum.',
-    isi: `
-<h3>Anatomi sebuah error</h3>
-<p>Saat kode bermasalah, Python menampilkan <b>traceback</b>: jejak yang menunjukkan di baris mana masalah terjadi, diakhiri jenis dan penjelasan error. Baca dari bawah ke atas: baris terakhir adalah inti masalahnya.</p>
-<ul>
-<li><b>SyntaxError</b>: penulisan salah (kurung tidak ditutup, titik dua terlupa). Kode bahkan tidak mulai jalan.</li>
-<li><b>NameError</b>: memakai nama yang belum dibuat (salah ketik variabel).</li>
-<li><b>TypeError</b>: tipe tidak cocok, misalnya <code>"5" + 3</code>.</li>
-<li><b>ValueError</b>: tipe benar tetapi nilai tidak cocok, misalnya <code>int("abc")</code>.</li>
-<li><b>ZeroDivisionError</b>: membagi dengan nol.</li>
-<li><b>IndexError</b> dan <b>KeyError</b>: indeks atau kunci tidak ada.</li>
-<li><b>IndentationError</b>: indentasi (spasi di awal baris) tidak konsisten.</li>
-</ul>
-<h3>Menangkap error dengan try/except</h3>
-<p>Bila error mungkin terjadi, tangani dengan <code>try</code> dan <code>except</code> agar program tidak berhenti mendadak.</p>
-<pre class="run"><code>def bagi(a, b):
+  'k3-m0-b7': A({
+    judul: 'Membaca Pesan Error dan Traceback',
+    tujuan: 'Kamu bisa membaca traceback, mengenali jenis error yang umum, dan menanganinya dengan try-except.',
+    isi: `<h3>Membaca traceback</h3>
+<p>Saat error, Python menampilkan <b>traceback</b>: urutan pemanggilan sampai baris yang bermasalah. Baca dari <b>bawah</b>: baris terakhir menyebut jenis error dan pesannya, baris di atasnya menunjukkan file dan nomor baris.</p>
+<table><thead><tr><th>Error</th><th>Penyebab umum</th></tr></thead><tbody>
+<tr><td>SyntaxError</td><td>salah tulis: titik dua atau kurung hilang</td></tr>
+<tr><td>IndentationError</td><td>indentasi tidak konsisten</td></tr>
+<tr><td>NameError</td><td>nama variabel belum dibuat atau salah ketik</td></tr>
+<tr><td>TypeError</td><td>tipe tidak cocok, misalnya "5" + 3</td></tr>
+<tr><td>ValueError</td><td>nilai tidak sesuai, misalnya int("abc")</td></tr>
+<tr><td>IndexError / KeyError</td><td>indeks list atau kunci dictionary tidak ada</td></tr>
+<tr><td>ZeroDivisionError</td><td>pembagian dengan nol</td></tr></tbody></table>
+<pre class="run"><code>for teks in ["42", "abc"]:
     try:
-        return a / b
-    except ZeroDivisionError:
-        return "tidak bisa dibagi nol"
-
-print(bagi(10, 2))
-print(bagi(10, 0))
-
-try:
-    int("abc")
-except ValueError as e:
-    print("Error:", e)</code></pre>
-<h3>Strategi memperbaiki</h3>
-<ol>
-<li>Baca baris terakhir traceback dan nomor barisnya.</li>
-<li>Periksa baris itu dan baris sebelumnya.</li>
-<li>Cetak nilai variabel dengan <code>print</code> untuk memastikan isinya sesuai dugaan.</li>
-<li>Kecilkan masalah: jalankan potongan kecil kode secara terpisah.</li>
-</ol>`,
-    ringkasan: [
-      'Traceback dibaca dari bawah: jenis error dan pesannya menunjukkan inti masalah.',
-      'Error umum: SyntaxError, NameError, TypeError, ValueError, ZeroDivisionError, IndexError, KeyError.',
-      'try/except menangani error yang mungkin terjadi tanpa menghentikan program.',
-    ],
-    tugas: `<p>Lengkapi <code>ke_angka(teks)</code>: kembalikan <code>int(teks)</code>, tetapi bila teks tidak bisa diubah (memunculkan <code>ValueError</code>) kembalikan <code>0</code>.</p>`,
-    starter: `def ke_angka(teks):
-    return None
-
-print(ke_angka("42"), ke_angka("abc"))
-`,
-    solution: `def ke_angka(teks):
-    try:
-        return int(teks)
-    except ValueError:
-        return 0
-
-print(ke_angka("42"), ke_angka("abc"))
-`,
-    test: `assert ke_angka("42") == 42
-assert ke_angka("abc") == 0
-assert ke_angka("") == 0`,
+        angka = int(teks)
+        print("Berhasil:", angka)
+    except ValueError as e:
+        print("Gagal mengubah", repr(teks), "->", e)</code></pre>`,
+    ringkasan: ['Baca traceback dari bawah: jenis error, pesan, lalu lokasinya.', 'Kenali SyntaxError, NameError, TypeError, ValueError, IndexError, KeyError.', 'try-except menangani error yang memang bisa terjadi.'],
+    tugas: '<p>Tulis fungsi <code>ke_angka(teks)</code> yang mengembalikan <code>int(teks)</code>, atau <code>None</code> bila teks tidak bisa diubah menjadi angka.</p>',
+    starter: 'def ke_angka(teks):\n    return int(teks)\n\nprint(ke_angka("42"))\n',
+    solution: 'def ke_angka(teks):\n    try:\n        return int(teks)\n    except ValueError:\n        return None\n\nprint(ke_angka("42"))\n',
+    test: 'assert ke_angka("42") == 42\nassert ke_angka("abc") is None\nassert ke_angka("-7") == -7',
   }),
 
-  'k3-m0-b8': MATERI_ART({
-    tujuan: 'Kamu bisa menyusun rencana belajar Python yang realistis dengan target mingguan.',
-    isi: `
-<h3>Peta perjalanan</h3>
-<p>Kelas ini berdurasi sekitar 60 jam dan terbagi dalam 14 modul. Modul 2 (Berinteraksi dengan Data), Modul 5 (Control Flow), dan Modul 8 (Subprogram) paling berat dan paling berharga. Beri diri sendiri waktu lebih lama di sana.</p>
-<h3>Menyusun target mingguan</h3>
-<ol>
-<li>Tentukan jam belajar per minggu yang jujur dengan jadwalmu.</li>
-<li>Bagi total jam kelas dengan jam per minggu untuk mendapat perkiraan lama.</li>
-<li>Tambahkan cadangan 20 persen untuk minggu yang tidak berjalan sesuai rencana.</li>
-<li>Tetapkan satu proyek kecil sebagai tujuan akhir, misalnya program pengelola catatan keuangan.</li>
-</ol>
-<pre class="run"><code>import math
+  'k3-m0-b8': A({
+    judul: 'Berpikir Algoritmik: Memecah Masalah Menjadi Langkah',
+    tujuan: 'Kamu bisa menyusun algoritma dari masalah sehari-hari dalam bentuk langkah dan pseudocode sebelum menulis kode.',
+    isi: `<h3>Algoritma</h3>
+<p>Algoritma adalah urutan langkah yang jelas untuk menyelesaikan masalah. Sebelum menulis kode, tulis langkahnya dalam bahasa sehari-hari (<b>pseudocode</b>). Pola dasarnya: <b>masukan, proses, keluaran</b>.</p>
+<h3>Contoh: menghitung total belanja dengan diskon</h3>
+<pre><code>MASUKAN daftar harga
+total = 0
+UNTUK setiap harga dalam daftar:
+    total = total + harga
+JIKA total &gt;= 100000:
+    total = total - 10% dari total
+KELUARAN total</code></pre>
+<pre class="run"><code>def total_belanja(harga):
+    total = 0
+    for h in harga:
+        total += h
+    if total >= 100000:
+        total = total * 0.9
+    return total
 
-total_jam = 60
-jam_per_minggu = 6
-minggu_inti = math.ceil(total_jam / jam_per_minggu)
-minggu_dengan_cadangan = math.ceil(minggu_inti * 1.2)
-print("Perkiraan:", minggu_inti, "minggu, dengan cadangan:", minggu_dengan_cadangan, "minggu")</code></pre>
-<h3>Ukur kemajuan dengan hasil</h3>
-<p>Ukuran kemajuan yang baik bukan jam yang dihabiskan, tetapi hal yang bisa kamu buat. Setiap akhir modul, tanyakan: "Apa yang sekarang bisa kubuat yang sebelumnya tidak bisa?"</p>`,
-    ringkasan: [
-      'Kelas ini sekitar 60 jam dalam 14 modul, dengan Modul 2, 5, dan 8 sebagai yang terberat.',
-      'Rencana mingguan = total jam dibagi jam per minggu, ditambah cadangan sekitar 20 persen.',
-      'Ukur kemajuan dari hal yang bisa kamu buat, bukan dari lamanya belajar.',
-    ],
-    tugas: `<p>Hitung dengan <code>total_jam = 60</code> dan <code>jam_per_minggu = 8</code>: <code>minggu_inti</code> (dibulatkan ke atas) dan <code>minggu_cadangan</code> (<code>minggu_inti * 1.2</code> dibulatkan ke atas).</p>`,
-    starter: `import math
-
-total_jam = 60
-jam_per_minggu = 8
-minggu_inti = None
-minggu_cadangan = None
-print(minggu_inti, minggu_cadangan)
-`,
-    solution: `import math
-
-total_jam = 60
-jam_per_minggu = 8
-minggu_inti = math.ceil(total_jam / jam_per_minggu)
-minggu_cadangan = math.ceil(minggu_inti * 1.2)
-print(minggu_inti, minggu_cadangan)
-`,
-    test: `assert minggu_inti == 8, "60 / 8 = 7,5 dibulatkan ke atas menjadi 8"
-assert minggu_cadangan == 10, "8 * 1,2 = 9,6 dibulatkan ke atas menjadi 10"`,
+print(total_belanja([30000, 50000, 40000]))
+print(total_belanja([20000, 15000]))</code></pre>
+<p>Tiga struktur dasar semua algoritma: <b>urutan</b> (langkah berurutan), <b>percabangan</b> (jika ... maka), dan <b>perulangan</b> (ulangi untuk setiap ...).</p>`,
+    ringkasan: ['Algoritma adalah langkah jelas dari masukan ke keluaran.', 'Tulis pseudocode sebelum kode.', 'Struktur dasar: urutan, percabangan, perulangan.'],
+    tugas: '<p>Tulis fungsi <code>ongkir(berat_kg)</code>: berat sampai 1 kg ongkos 10000, setiap kg berikutnya (dibulatkan ke atas) tambah 5000. Contoh 2.3 kg menghasilkan 20000.</p>',
+    starter: 'import math\n\ndef ongkir(berat_kg):\n    return 10000\n\nprint(ongkir(2.3))\n',
+    solution: 'import math\n\ndef ongkir(berat_kg):\n    if berat_kg <= 1:\n        return 10000\n    return 10000 + 5000 * math.ceil(berat_kg - 1)\n\nprint(ongkir(2.3))\n',
+    test: 'assert ongkir(0.5) == 10000 and ongkir(1) == 10000\nassert ongkir(2.3) == 20000 and ongkir(3) == 20000',
   }),
 });

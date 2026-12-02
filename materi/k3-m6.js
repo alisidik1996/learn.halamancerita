@@ -1,466 +1,152 @@
-// Kelas 3 (Python), Modul 6: Array dan Pemrosesannya (5 artikel + 1 ujian). Butir b6 adalah pelajaran lama (py-2).
+// Kelas 3 Python, Modul 6: Array dan Pemrosesannya.
+// Urutan: konsep array -> operasi & list comprehension -> pencarian -> pengurutan -> NumPy array -> (py-2 lama) -> ujian.
 Object.assign(window.MATERI, {
-  'k3-m6-b1': MATERI_ART({
-    tujuan: 'Kamu memahami array sebagai urutan elemen berindeks, memakai list Python untuk menyimpannya, dan bisa mengakses, mengubah, serta memutar elemennya.',
-    isi: `
-<h3>Array: baris kotak bernomor</h3>
-<p>Bayangkan deretan loker bernomor 0, 1, 2, dan seterusnya. Setiap loker menyimpan satu nilai, dan kamu bisa langsung membuka loker mana pun lewat nomornya. Itulah <b>array</b>: kumpulan elemen berurutan yang diakses dengan indeks. Di bahasa seperti C dan Java, array berisi satu tipe data dengan ukuran tetap.</p>
-<p>Di Python, struktur yang berperan sebagai array adalah <b>list</b>. Python juga punya modul <code>array</code> dan, yang paling penting untuk data, array NumPy. Di modul ini kita memakai list untuk memahami gagasannya, lalu melihat NumPy di akhir.</p>
-<h3>Akses dan perubahan lewat indeks</h3>
-<pre class="run"><code>suhu = [30.5, 31.0, 29.5, 32.0, 33.5]
-print(suhu[0], suhu[-1], len(suhu))
-
-suhu[2] = 30.0              # ubah satu elemen
-print(suhu)
-
-# menelusuri dengan indeks
-for i in range(len(suhu)):
-    print(f"Hari {i + 1}: {suhu[i]}")</code></pre>
-<h3>Membuat array dengan ukuran tertentu</h3>
-<pre class="run"><code>nol = [0] * 5                      # [0, 0, 0, 0, 0]
-kuadrat = [i * i for i in range(6)]
-kosong = []
-print(nol, kuadrat, kosong)
-
-frekuensi = [0] * 7                # penghitung per hari (indeks 0 sampai 6)
-for hari in [0, 2, 2, 5, 2, 6]:
-    frekuensi[hari] += 1
-print(frekuensi)</code></pre>
-<p>Pola kedua mengubah indeks menjadi "kategori" dan nilainya menjadi hitungan. Ini teknik klasik dan sangat cepat.</p>
-<h3>Slicing: mengiris sebagian array</h3>
-<pre class="run"><code>a = [10, 20, 30, 40, 50, 60]
-print(a[1:4])      # [20, 30, 40]
-print(a[:2])       # dua pertama
-print(a[-2:])      # dua terakhir
-print(a[::2])      # selang-seling
-print(a[::-1])     # dibalik
-
-a[1:3] = [0, 0]    # mengganti irisan
-print(a)</code></pre>
-<h3>Memutar array (rotasi)</h3>
-<p>Memindahkan k elemen pertama ke akhir disebut rotasi ke kiri. Dengan slicing, hasilnya satu baris: <code>a[k:] + a[:k]</code>.</p>
-<pre class="run"><code>a = [1, 2, 3, 4, 5]
-k = 2
-print(a[k:] + a[:k])       # [3, 4, 5, 1, 2]
-
-k = 7 % len(a)             # k lebih dari panjang? gunakan sisa bagi
-print(a[k:] + a[:k])</code></pre>
-<h3>Batas indeks dan kesalahan umum</h3>
-<ul>
-<li><code>IndexError</code>: mengakses indeks di luar rentang. Indeks valid adalah 0 sampai <code>len(a) - 1</code>.</li>
-<li>Slicing tidak pernah menyebabkan error walau batasnya di luar rentang: ia memotong secukupnya.</li>
-<li>Kesalahan "selisih satu" (off-by-one) sangat umum: ingat bahwa batas akhir pada <code>range</code> dan slicing tidak ikut.</li>
-</ul>
-<h3>Studi kasus kecil: rotasi jadwal piket</h3>
-<p>Lima orang piket bergiliran. Setiap minggu daftar diputar satu posisi agar yang bertugas di depan berganti.</p>
-<pre class="run"><code>jadwal = ["Ani", "Budi", "Citra", "Dodi", "Eka"]
-for minggu in range(3):
-    print(f"Minggu {minggu + 1}: {jadwal[0]} bertugas")
-    jadwal = jadwal[1:] + jadwal[:1]</code></pre>`,
-    ringkasan: [
-      'Array adalah elemen berurutan yang diakses dengan indeks, dan di Python peran itu dimainkan oleh list.',
-      'Indeks valid 0 sampai len-1, dan slicing a[awal:akhir:langkah] aman terhadap batas.',
-      'Rotasi dilakukan dengan a[k:] + a[:k], dan array penghitung [0] * n berguna untuk frekuensi.',
-    ],
-    tugas: `<p>Tulis fungsi <code>geser_kiri(arr, k)</code> yang mengembalikan list baru berisi <code>arr</code> yang diputar ke kiri sebanyak <code>k</code> posisi. Nilai <code>k</code> bisa lebih besar dari panjang list. Untuk list kosong kembalikan list kosong. List asli tidak boleh berubah.</p>`,
-    starter: `def geser_kiri(arr, k):
-    return []
-
-print(geser_kiri([1, 2, 3, 4, 5], 2))
-`,
-    solution: `def geser_kiri(arr, k):
-    if not arr:
-        return []
-    k = k % len(arr)
-    return arr[k:] + arr[:k]
-
-print(geser_kiri([1, 2, 3, 4, 5], 2))
-`,
-    test: `a = [1, 2, 3, 4, 5]
-assert geser_kiri(a, 2) == [3, 4, 5, 1, 2]
-assert geser_kiri(a, 7) == [3, 4, 5, 1, 2], "k lebih besar dari panjang"
-assert geser_kiri(a, 0) == [1, 2, 3, 4, 5]
-assert geser_kiri([], 3) == []
-assert a == [1, 2, 3, 4, 5], "list asli tidak boleh berubah"`,
+  'k3-m6-b1': A({
+    judul: 'Konsep Array dan Menelusuri Elemen',
+    tujuan: 'Kamu memahami array sebagai kumpulan elemen bertipe sama yang diakses dengan indeks, dan bisa menelusurinya.',
+    isi: `<h3>Array</h3>
+<p>Array adalah deretan elemen yang disimpan berurutan dan diakses dengan indeks 0 sampai n-1. Di Python, array umumnya diwakili <b>list</b> (fleksibel) atau <b>array NumPy</b> (cepat, satu tipe). Array dipakai untuk data deret: suhu harian, nilai ujian, harga per produk.</p>
+<h3>Menelusuri</h3>
+<ul><li>Per elemen: <code>for x in arr</code>.</li><li>Dengan indeks: <code>for i in range(len(arr))</code> atau <code>enumerate(arr)</code>, berguna bila perlu membandingkan elemen bertetangga.</li></ul>
+<pre class="run"><code>suhu = [30, 32, 31, 35, 29, 33]
+print("hari pertama:", suhu[0], "terakhir:", suhu[-1], "jumlah hari:", len(suhu))
+naik = 0
+for i in range(1, len(suhu)):
+    if suhu[i] > suhu[i - 1]:
+        naik += 1
+print("hari suhu naik dari hari sebelumnya:", naik)
+selisih = [suhu[i] - suhu[i - 1] for i in range(1, len(suhu))]
+print(selisih)</code></pre>`,
+    ringkasan: ['Array adalah deretan elemen berindeks 0 sampai n-1.', 'Di Python diwakili list atau array NumPy.', 'Telusuri per elemen atau dengan indeks bila butuh elemen tetangga.'],
+    tugas: '<p>Tulis fungsi <code>kenaikan_terbesar(data)</code> yang mengembalikan kenaikan terbesar dari satu elemen ke elemen berikutnya. Bila data kurang dari 2 elemen, kembalikan 0.</p>',
+    starter: 'def kenaikan_terbesar(data):\n    return 0\n\nprint(kenaikan_terbesar([30, 32, 31, 35, 29]))\n',
+    solution: 'def kenaikan_terbesar(data):\n    if len(data) < 2:\n        return 0\n    return max(data[i] - data[i - 1] for i in range(1, len(data)))\n\nprint(kenaikan_terbesar([30, 32, 31, 35, 29]))\n',
+    test: 'assert kenaikan_terbesar([30, 32, 31, 35, 29]) == 4\nassert kenaikan_terbesar([5]) == 0\nassert kenaikan_terbesar([5, 3, 1]) == -2',
   }),
 
-  'k3-m6-b2': MATERI_ART({
-    tujuan: 'Kamu bisa memproses seluruh elemen array dengan pola transformasi, penyaringan, dan reduksi, serta menormalkan data ke skala tertentu.',
-    isi: `
-<h3>Tiga operasi dasar pada array</h3>
-<p>Hampir semua pemrosesan data berupa kombinasi tiga operasi:</p>
-<ul>
-<li><b>Transformasi (map)</b>: mengubah setiap elemen menjadi sesuatu yang lain. Contoh: harga menjadi harga setelah pajak.</li>
-<li><b>Penyaringan (filter)</b>: memilih elemen yang memenuhi syarat. Contoh: hanya nilai di atas 75.</li>
-<li><b>Reduksi (reduce)</b>: meringkas semua elemen menjadi satu nilai. Contoh: jumlah, rata-rata, nilai terbesar.</li>
-</ul>
-<h3>Dengan list comprehension</h3>
-<pre class="run"><code>harga = [18000, 15000, 22000, 9000]
-
-ppn = [round(h * 1.11) for h in harga]               # map
-mahal = [h for h in harga if h &gt;= 15000]              # filter
-total = sum(harga)                                    # reduce
-print(ppn, mahal, total)
-
-# gabungan: harga mahal setelah diskon 10 persen
-print([h * 0.9 for h in harga if h &gt;= 15000])</code></pre>
-<h3>Dengan map, filter, dan reduce</h3>
-<p>Python menyediakan fungsi <code>map</code> dan <code>filter</code> bawaan, dan <code>reduce</code> di modul <code>functools</code>. Hasil <code>map</code> dan <code>filter</code> berupa iterator, ubah ke list dengan <code>list()</code>. Dalam praktik, comprehension biasanya lebih mudah dibaca.</p>
-<pre class="run"><code>from functools import reduce
-
-nilai = [70, 85, 90, 60]
-print(list(map(lambda n: n + 5, nilai)))
-print(list(filter(lambda n: n &gt;= 75, nilai)))
-print(reduce(lambda a, b: a * b, [1, 2, 3, 4]))      # perkalian semua
-print(reduce(max, nilai))</code></pre>
-<h3>Normalisasi min-max</h3>
-<p>Dalam analisis data, kolom bersatuan berbeda sering diubah ke skala yang sama, misalnya 0 sampai 1, agar bisa dibandingkan. Rumus min-max: <code>(x - min) / (max - min)</code>. Elemen terkecil menjadi 0, terbesar menjadi 1.</p>
-<pre class="run"><code>gaji = [4000000, 6000000, 5000000, 10000000]
-kecil, besar = min(gaji), max(gaji)
-skala = [(g - kecil) / (besar - kecil) for g in gaji]
-print([round(s, 2) for s in skala])</code></pre>
-<p>Hati-hati: bila semua elemen sama, <code>max - min</code> bernilai 0 dan pembagian gagal. Program yang baik menangani kasus ini secara eksplisit.</p>
-<h3>Pemrosesan dua array sekaligus</h3>
-<pre class="run"><code>harga = [18000, 15000, 22000]
-jumlah = [2, 1, 3]
-subtotal = [h * j for h, j in zip(harga, jumlah)]
-print(subtotal, sum(subtotal))</code></pre>
-<h3>Pemrosesan di tempat versus membuat baru</h3>
-<p>Mengubah list di tempat (misalnya <code>for i in range(len(a)): a[i] = ...</code>) menghemat memori tetapi mengubah data asli. Membuat list baru lebih aman, karena data asli bisa dipakai lagi. Pilih yang aman kecuali memang ada alasan kuat.</p>
-<h3>Studi kasus kecil: laporan penjualan harian</h3>
-<p>Dari penjualan per hari, kita ingin hari yang melewati rata-rata, dan total pertumbuhan dibanding hari sebelumnya.</p>
-<pre class="run"><code>penjualan = [120, 135, 110, 160, 175]
-rata = sum(penjualan) / len(penjualan)
-di_atas_rata = [i + 1 for i, p in enumerate(penjualan) if p &gt; rata]
-selisih = [b - a for a, b in zip(penjualan, penjualan[1:])]
-print("Rata-rata:", rata, "| hari di atas rata-rata:", di_atas_rata)
-print("Perubahan harian:", selisih)</code></pre>`,
-    ringkasan: [
-      'Pemrosesan array berupa transformasi (map), penyaringan (filter), dan reduksi (reduce).',
-      'List comprehension biasanya paling mudah dibaca, dan zip memproses dua array berdampingan.',
-      'Normalisasi min-max memetakan data ke 0 sampai 1, dan perlu menangani kasus ketika semua nilai sama.',
-    ],
-    tugas: `<p>Tulis fungsi <code>normalisasi(arr)</code> yang mengembalikan list baru berisi tiap elemen setelah normalisasi min-max ke skala 0 sampai 1. Bila semua elemen sama (atau list kosong), kembalikan list yang berisi 0.0 untuk tiap elemen.</p>`,
-    starter: `def normalisasi(arr):
-    return []
-
-print(normalisasi([4000000, 6000000, 5000000, 10000000]))
-`,
-    solution: `def normalisasi(arr):
-    if not arr:
-        return []
-    kecil, besar = min(arr), max(arr)
-    if besar == kecil:
-        return [0.0 for _ in arr]
-    return [(x - kecil) / (besar - kecil) for x in arr]
-
-print(normalisasi([4000000, 6000000, 5000000, 10000000]))
-`,
-    test: `hasil = normalisasi([4000000, 6000000, 5000000, 10000000])
-assert [round(x, 3) for x in hasil] == [0.0, 0.333, 0.167, 1.0]
-assert normalisasi([5, 5, 5]) == [0.0, 0.0, 0.0]
-assert normalisasi([]) == []
-assert normalisasi([0, 10]) == [0.0, 1.0]`,
+  'k3-m6-b2': A({
+    judul: 'Operasi Array dan List Comprehension',
+    tujuan: 'Kamu bisa menyisipkan, menghapus, mengubah elemen, serta membuat array baru dengan list comprehension.',
+    isi: `<h3>Operasi dasar</h3>
+<table><thead><tr><th>Operasi</th><th>Cara</th></tr></thead><tbody>
+<tr><td>Tambah di akhir / sisip</td><td><code>arr.append(x)</code>, <code>arr.insert(i, x)</code></td></tr>
+<tr><td>Hapus</td><td><code>arr.pop(i)</code>, <code>arr.remove(x)</code>, <code>del arr[i]</code></td></tr>
+<tr><td>Ubah</td><td><code>arr[i] = x</code></td></tr></tbody></table>
+<h3>List comprehension</h3>
+<p>Cara ringkas membuat list baru dari list lain: <code>[ekspresi for x in data if kondisi]</code>. Setara dengan loop + append, tetapi lebih ringkas dan umumnya lebih cepat.</p>
+<pre class="run"><code>harga = [18000, 15000, 12000, 20000]
+naik = [round(h * 1.1) for h in harga]
+murah = [h for h in harga if h < 16000]
+label = ["mahal" if h >= 18000 else "murah" for h in harga]
+print(naik, murah, label)
+kata = ["  Kopi", "teh ", "ROTI"]
+print([k.strip().title() for k in kata])
+pasangan = [(x, y) for x in [1, 2] for y in ["a", "b"]]
+print(pasangan)</code></pre>`,
+    ringkasan: ['append, insert, pop, remove, dan del adalah operasi dasar.', 'List comprehension: [ekspresi for x in data if kondisi].', 'Comprehension bisa memuat if-else di ekspresi dan beberapa for.'],
+    tugas: '<p>Tulis fungsi <code>diskon_murah(harga, batas, persen)</code> yang mengembalikan list baru: harga di bawah batas didiskon sebesar persen (dibulatkan dengan <code>round</code>), harga lain tetap.</p>',
+    starter: 'def diskon_murah(harga, batas, persen):\n    return harga\n\nprint(diskon_murah([18000, 15000, 12000], 16000, 10))\n',
+    solution: 'def diskon_murah(harga, batas, persen):\n    return [round(h * (1 - persen / 100)) if h < batas else h for h in harga]\n\nprint(diskon_murah([18000, 15000, 12000], 16000, 10))\n',
+    test: 'assert diskon_murah([18000, 15000, 12000], 16000, 10) == [18000, 13500, 10800]\nassert diskon_murah([], 1, 50) == []',
   }),
 
-  'k3-m6-b3': MATERI_ART({
-    tujuan: 'Kamu memahami pencarian linear dan biner, mengurutkan array dengan algoritma sederhana, dan tahu mengapa data terurut mempercepat pencarian.',
-    isi: `
-<h3>Mencari elemen dalam array</h3>
-<p><b>Pencarian linear</b> memeriksa elemen satu per satu dari awal sampai ketemu. Mudah dan bekerja untuk data apa pun, tetapi pada array berisi satu juta elemen ia bisa memeriksa satu juta kali.</p>
-<pre class="run"><code>def cari_linear(arr, target):
-    for i in range(len(arr)):
-        if arr[i] == target:
+  'k3-m6-b3': A({
+    judul: 'Pencarian dalam Array: Linear dan Biner',
+    tujuan: 'Kamu bisa mengimplementasikan pencarian linear dan biner serta tahu kapan memakai masing-masing.',
+    isi: `<h3>Pencarian linear</h3>
+<p>Periksa elemen satu per satu dari awal sampai ketemu. Bekerja pada data apa pun, tetapi butuh hingga n langkah.</p>
+<h3>Pencarian biner</h3>
+<p>Hanya untuk data <b>terurut</b>. Bandingkan dengan elemen tengah: bila target lebih kecil, cari di separuh kiri; bila lebih besar, di separuh kanan. Setiap langkah membuang separuh data, sehingga 1 juta elemen cukup sekitar 20 langkah.</p>
+<pre class="run"><code>def cari_linear(data, target):
+    for i, x in enumerate(data):
+        if x == target:
             return i
     return -1
 
-print(cari_linear([7, 3, 9, 5], 9), cari_linear([7, 3, 9, 5], 4))</code></pre>
-<p>Python sudah menyediakan <code>arr.index(target)</code> dan <code>target in arr</code> yang melakukan pekerjaan serupa.</p>
-<h3>Pencarian biner: membelah dua</h3>
-<p>Bila array sudah <b>terurut</b>, kita bisa jauh lebih cepat. Bayangkan mencari kata di kamus: kamu membuka di tengah, lalu menentukan apakah kata itu ada di setengah kiri atau kanan, dan mengulang. Tiap langkah membuang separuh kemungkinan. Untuk satu juta elemen, cukup sekitar 20 langkah.</p>
-<pre class="run"><code>def cari_biner(arr, target):
-    kiri, kanan = 0, len(arr) - 1
-    while kiri &lt;= kanan:
-        tengah = (kiri + kanan) // 2
-        if arr[tengah] == target:
-            return tengah
-        elif arr[tengah] &lt; target:
-            kiri = tengah + 1          # buang separuh kiri
-        else:
-            kanan = tengah - 1         # buang separuh kanan
-    return -1
-
-data = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
-print(cari_biner(data, 23), cari_biner(data, 50))</code></pre>
-<p>Syarat mutlak pencarian biner: array harus terurut. Pada array yang tidak terurut, hasilnya tidak bisa dipercaya. Python menyediakan modul <code>bisect</code> untuk keperluan ini.</p>
-<h3>Mengurutkan: ide dasar</h3>
-<p>Di praktik kamu akan memakai <code>sorted()</code> atau <code>.sort()</code> yang sangat cepat dan teruji. Tetapi memahami satu algoritma sederhana melatih cara berpikir. Salah satunya <b>insertion sort</b>: ambil satu elemen demi satu, lalu sisipkan di tempat yang benar pada bagian yang sudah terurut, seperti merapikan kartu di tangan.</p>
-<pre class="run"><code>def insertion_sort(arr):
-    hasil = arr[:]                    # salinan agar aslinya tidak berubah
-    for i in range(1, len(hasil)):
-        kunci = hasil[i]
-        j = i - 1
-        while j &gt;= 0 and hasil[j] &gt; kunci:
-            hasil[j + 1] = hasil[j]   # geser elemen yang lebih besar ke kanan
-            j -= 1
-        hasil[j + 1] = kunci
-    return hasil
-
-print(insertion_sort([5, 2, 9, 1, 7]))</code></pre>
-<h3>Berapa mahal sebuah algoritma?</h3>
-<p>Untuk n elemen: pencarian linear butuh sekitar n langkah, pencarian biner sekitar log2(n) langkah, dan insertion sort sekitar n x n langkah (lambat untuk data besar). Algoritma urut bawaan Python (Timsort) sekitar n x log(n). Itu sebabnya pada data besar kita memilih alat bawaan.</p>
-<pre class="run"><code>import math
-for n in [10, 1000, 1000000]:
-    print(f"n = {n:&gt;8,}: linear ~ {n:,} langkah, biner ~ {math.ceil(math.log2(n))} langkah")</code></pre>
-<h3>Studi kasus kecil: mencari harga di daftar terurut</h3>
-<p>Katalog 100.000 produk terurut menurut kode. Mencari satu kode lewat pencarian biner hanya butuh 17 pemeriksaan, jauh lebih hemat daripada menelusuri semuanya.</p>`,
-    ringkasan: [
-      'Pencarian linear memeriksa satu per satu, sedangkan pencarian biner membelah dua dan butuh array terurut.',
-      'Insertion sort menyisipkan tiap elemen ke posisi yang benar, tetapi pada praktiknya pakai sorted() atau sort().',
-      'Pencarian biner butuh sekitar log2(n) langkah, jauh lebih sedikit dibanding n langkah pada pencarian linear.',
-    ],
-    tugas: `<p>Tulis fungsi <code>cari_biner(arr, target)</code> yang mengembalikan indeks <code>target</code> pada list terurut <code>arr</code> memakai pencarian biner (tanpa <code>index</code> atau <code>in</code>), atau <code>-1</code> bila tidak ada.</p>`,
-    starter: `def cari_biner(arr, target):
-    return -1
-
-print(cari_biner([2, 5, 8, 12, 16, 23], 12))
-`,
-    solution: `def cari_biner(arr, target):
-    kiri, kanan = 0, len(arr) - 1
+def cari_biner(data, target):
+    kiri, kanan, langkah = 0, len(data) - 1, 0
     while kiri <= kanan:
+        langkah += 1
         tengah = (kiri + kanan) // 2
-        if arr[tengah] == target:
-            return tengah
-        elif arr[tengah] < target:
+        if data[tengah] == target:
+            return tengah, langkah
+        if data[tengah] < target:
             kiri = tengah + 1
         else:
             kanan = tengah - 1
-    return -1
+    return -1, langkah
 
-print(cari_biner([2, 5, 8, 12, 16, 23], 12))
-`,
-    test: `data = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
-assert cari_biner(data, 12) == 3
-assert cari_biner(data, 2) == 0 and cari_biner(data, 91) == 9, "elemen di ujung"
-assert cari_biner(data, 50) == -1
-assert cari_biner([], 5) == -1
-assert all(cari_biner(data, x) == i for i, x in enumerate(data))`,
+data = list(range(0, 1_000_000, 2))
+print(cari_linear([7, 3, 9], 9))
+print(cari_biner(data, 777_778))</code></pre>
+<p>Di Python, modul <code>bisect</code> menyediakan pencarian biner siap pakai.</p>`,
+    ringkasan: ['Pencarian linear memeriksa satu per satu dan bekerja pada data apa pun.', 'Pencarian biner butuh data terurut dan membuang separuh data tiap langkah.', 'bisect menyediakan pencarian biner bawaan.'],
+    tugas: '<p>Tulis fungsi <code>cari_biner(data, target)</code> untuk list terurut yang mengembalikan indeks target atau <code>-1</code> bila tidak ada. Jangan memakai <code>index</code> atau <code>in</code>.</p>',
+    starter: 'def cari_biner(data, target):\n    return -1\n\nprint(cari_biner([1, 3, 5, 7, 9], 7))\n',
+    solution: 'def cari_biner(data, target):\n    kiri, kanan = 0, len(data) - 1\n    while kiri <= kanan:\n        tengah = (kiri + kanan) // 2\n        if data[tengah] == target:\n            return tengah\n        if data[tengah] < target:\n            kiri = tengah + 1\n        else:\n            kanan = tengah - 1\n    return -1\n\nprint(cari_biner([1, 3, 5, 7, 9], 7))\n',
+    test: 'assert cari_biner([1, 3, 5, 7, 9], 7) == 3 and cari_biner([1, 3, 5, 7, 9], 1) == 0\nassert cari_biner([1, 3, 5], 4) == -1 and cari_biner([], 1) == -1',
   }),
 
-  'k3-m6-b4': MATERI_ART({
-    tujuan: 'Kamu bisa menghitung statistik dasar dari array: rata-rata, median, modus, frekuensi, total kumulatif, dan rata-rata bergerak.',
-    isi: `
-<h3>Statistik deskriptif lewat kode</h3>
-<p>Di kelas Dasar Data Science kamu sudah mengenal rata-rata, median, dan modus. Sekarang kita menghitungnya dari array dengan Python, baik manual maupun memakai modul <code>statistics</code>.</p>
-<pre class="run"><code>import statistics
+  'k3-m6-b4': A({
+    judul: 'Pengurutan Array: Selection Sort dan sorted',
+    tujuan: 'Kamu memahami cara kerja algoritma pengurutan sederhana dan memakai sorted dengan key untuk data nyata.',
+    isi: `<h3>Selection sort</h3>
+<p>Untuk setiap posisi i, cari elemen terkecil di sisa array lalu tukar ke posisi i. Mudah dipahami, tetapi butuh sekitar n²/2 perbandingan, jadi lambat untuk data besar.</p>
+<h3>Di praktik: sorted dan sort</h3>
+<p>Python memakai algoritma Timsort yang jauh lebih cepat (sekitar n log n). Gunakan <code>sorted(data, key=..., reverse=...)</code>. Pengurutan multi-kriteria: kembalikan tuple dari <code>key</code>, misalnya <code>key=lambda p: (-p["nilai"], p["nama"])</code> untuk nilai tertinggi lalu nama A-Z.</p>
+<pre class="run"><code>def selection_sort(data):
+    arr = data.copy()
+    for i in range(len(arr)):
+        idx_min = i
+        for j in range(i + 1, len(arr)):
+            if arr[j] < arr[idx_min]:
+                idx_min = j
+        arr[i], arr[idx_min] = arr[idx_min], arr[i]
+    return arr
 
-umur = [22, 25, 25, 31, 28, 25, 40]
-print("Rata-rata:", round(statistics.mean(umur), 2))
-print("Median   :", statistics.median(umur))
-print("Modus    :", statistics.mode(umur))
-print("Rentang  :", max(umur) - min(umur))
-print("Simpangan baku:", round(statistics.stdev(umur), 2))</code></pre>
-<p>Perhatikan <code>stdev</code> (sampel) dan <code>pstdev</code> (populasi). Gunakan <code>stdev</code> bila datamu hanya sampel dari populasi yang lebih besar.</p>
-<h3>Menghitung median secara manual</h3>
-<p>Urutkan array, lalu ambil elemen tengah. Bila jumlah elemen genap, rata-ratakan dua elemen tengah.</p>
-<pre class="run"><code>def median(arr):
-    urut = sorted(arr)
-    n = len(urut)
-    tengah = n // 2
-    if n % 2 == 1:
-        return urut[tengah]
-    return (urut[tengah - 1] + urut[tengah]) / 2
-
-print(median([5, 1, 9]), median([4, 1, 7, 2]))</code></pre>
-<h3>Frekuensi dan modus dengan Counter</h3>
-<pre class="run"><code>from collections import Counter
-
-jawaban = ["A", "B", "A", "C", "A", "B"]
-hitung = Counter(jawaban)
-print(hitung)
-print(hitung.most_common(1))
-print(hitung["A"] / len(jawaban))       # proporsi A</code></pre>
-<h3>Total kumulatif</h3>
-<p>Total kumulatif (running total) menunjukkan jumlah sampai titik tertentu. Berguna untuk melihat pertumbuhan.</p>
-<pre class="run"><code>from itertools import accumulate
-
-penjualan = [120, 135, 110, 160]
-print(list(accumulate(penjualan)))</code></pre>
-<h3>Rata-rata bergerak (moving average)</h3>
-<p>Data harian sering bergelombang. Rata-rata bergerak menghaluskannya dengan merata-ratakan jendela k elemen terakhir. Teknik ini dipakai di analisis penjualan, saham, dan suhu.</p>
-<pre class="run"><code>def rata_bergerak(arr, k):
-    return [sum(arr[i:i + k]) / k for i in range(len(arr) - k + 1)]
-
-harian = [10, 12, 9, 14, 16, 13]
-print(rata_bergerak(harian, 3))</code></pre>
-<p>Dengan <code>k = 3</code> hasil pertama adalah rata-rata dari tiga hari pertama, hasil kedua dari hari ke-2 sampai ke-4, dan seterusnya. Panjang hasilnya <code>len(arr) - k + 1</code>.</p>
-<h3>Mendeteksi pencilan sederhana</h3>
-<pre class="run"><code>import statistics
-
-gaji = [5, 5.5, 6, 5.2, 5.8, 40]          # juta
-rata, sd = statistics.mean(gaji), statistics.pstdev(gaji)
-pencilan = [g for g in gaji if abs(g - rata) &gt; 2 * sd]
-print(pencilan)</code></pre>
-<p>Aturan praktis: nilai yang berjarak lebih dari dua simpangan baku dari rata-rata patut dicurigai. Itu bukan berarti pasti salah, hanya layak diperiksa.</p>
-<h3>Studi kasus kecil: ringkasan suhu seminggu</h3>
-<p>Dari tujuh pembacaan suhu, kita ingin hari terpanas, rata-rata, dan hari-hari yang di atas rata-rata. Semuanya hanya beberapa baris kode.</p>`,
-    ringkasan: [
-      'Modul statistics menyediakan mean, median, mode, stdev, dan pstdev, dan median bisa dihitung manual dari array terurut.',
-      'Counter menghitung frekuensi, dan accumulate menghitung total kumulatif.',
-      'Rata-rata bergerak menghaluskan data dengan merata-ratakan jendela k elemen, menghasilkan len - k + 1 nilai.',
-    ],
-    tugas: `<p>Tulis fungsi <code>rata_bergerak(arr, k)</code> yang mengembalikan list rata-rata dari setiap jendela <code>k</code> elemen berurutan. Bila <code>k</code> lebih besar dari panjang <code>arr</code>, kembalikan list kosong.</p>`,
-    starter: `def rata_bergerak(arr, k):
-    return []
-
-print(rata_bergerak([10, 12, 9, 14, 16, 13], 3))
-`,
-    solution: `def rata_bergerak(arr, k):
-    return [sum(arr[i:i + k]) / k for i in range(len(arr) - k + 1)]
-
-print(rata_bergerak([10, 12, 9, 14, 16, 13], 3))
-`,
-    test: `hasil = rata_bergerak([10, 12, 9, 14, 16, 13], 3)
-assert [round(x, 2) for x in hasil] == [10.33, 11.67, 13.0, 14.33]
-assert rata_bergerak([1, 2, 3], 1) == [1.0, 2.0, 3.0]
-assert rata_bergerak([1, 2], 5) == []
-assert rata_bergerak([4, 6], 2) == [5.0]`,
+print(selection_sort([5, 2, 9, 1, 7]))
+siswa = [{"nama": "Citra", "nilai": 90}, {"nama": "Ani", "nilai": 90}, {"nama": "Budi", "nilai": 75}]
+for s in sorted(siswa, key=lambda s: (-s["nilai"], s["nama"])):
+    print(s["nama"], s["nilai"])</code></pre>`,
+    ringkasan: ['Selection sort memilih elemen terkecil untuk tiap posisi; sederhana tetapi lambat.', 'sorted dan sort memakai Timsort yang cepat.', 'key dengan tuple mengurutkan berdasarkan beberapa kriteria.'],
+    tugas: '<p>Tulis fungsi <code>peringkat(siswa)</code> yang menerima list dictionary <code>{"nama", "nilai"}</code> dan mengembalikan list nama diurutkan dari nilai tertinggi; bila nilai sama, urut abjad.</p>',
+    starter: 'def peringkat(siswa):\n    return [s["nama"] for s in siswa]\n\nprint(peringkat([{"nama": "Citra", "nilai": 90}, {"nama": "Ani", "nilai": 90}, {"nama": "Budi", "nilai": 75}]))\n',
+    solution: 'def peringkat(siswa):\n    return [s["nama"] for s in sorted(siswa, key=lambda s: (-s["nilai"], s["nama"]))]\n\nprint(peringkat([{"nama": "Citra", "nilai": 90}, {"nama": "Ani", "nilai": 90}, {"nama": "Budi", "nilai": 75}]))\n',
+    test: 'assert peringkat([{"nama": "Citra", "nilai": 90}, {"nama": "Ani", "nilai": 90}, {"nama": "Budi", "nilai": 75}]) == ["Ani", "Citra", "Budi"]',
   }),
 
-  'k3-m6-b5': MATERI_ART({
-    tujuan: 'Kamu mengenal array NumPy, mengerti mengapa ia lebih cepat dan ringkas dibanding list, dan bisa melakukan operasi vektor sederhana.',
-    isi: `
-<h3>Dari list ke array NumPy</h3>
-<p>List Python fleksibel tetapi lambat untuk hitungan besar, karena tiap elemen adalah objek terpisah. <b>NumPy</b> menyediakan <code>ndarray</code>: array yang menyimpan elemen bertipe sama berdampingan di memori, dengan operasi yang dijalankan dalam kode C yang cepat. NumPy adalah fondasi hampir seluruh pustaka data science (pandas, scikit-learn, matplotlib).</p>
+  'k3-m6-b5': A({
+    judul: 'Array NumPy: Operasi Vektor yang Cepat',
+    tujuan: 'Kamu bisa membuat array NumPy, melakukan operasi vektor tanpa loop, dan menyaring dengan boolean mask.',
+    isi: `<h3>Kenapa NumPy</h3>
+<p>Array NumPy menyimpan elemen bertipe sama dalam memori berurutan dan operasinya ditulis dalam C. Operasi berlaku untuk seluruh elemen sekaligus (<b>vektorisasi</b>), sehingga jauh lebih cepat daripada loop Python.</p>
+<table><thead><tr><th>Kebutuhan</th><th>NumPy</th></tr></thead><tbody>
+<tr><td>Membuat</td><td><code>np.array([1, 2])</code>, <code>np.arange(0, 10, 2)</code>, <code>np.zeros(5)</code></td></tr>
+<tr><td>Operasi elemen</td><td><code>arr * 1.1</code>, <code>arr + arr2</code></td></tr>
+<tr><td>Ringkasan</td><td><code>arr.sum(), arr.mean(), arr.max(), arr.argmax()</code></td></tr>
+<tr><td>Penyaringan</td><td><code>arr[arr &gt; 15000]</code> (boolean mask)</td></tr></tbody></table>
 <pre class="run"><code>import numpy as np
-
-harga = np.array([18000, 15000, 22000, 9000])
-print(harga, harga.dtype, harga.shape)
-print(harga.sum(), harga.mean(), harga.max())</code></pre>
-<h3>Operasi vektor: tanpa perulangan</h3>
-<p>Pada list, mengalikan semua elemen dengan 2 butuh perulangan atau comprehension. Pada array NumPy, operasi berlaku ke seluruh elemen sekaligus. Ini disebut <b>vektorisasi</b>.</p>
-<pre class="run"><code>import numpy as np
-
-harga = np.array([18000, 15000, 22000, 9000])
-jumlah = np.array([2, 1, 3, 4])
-
-print(harga * 1.11)               # semua elemen dikali 1.11
-print(harga * jumlah)             # perkalian elemen demi elemen
-print((harga * jumlah).sum())     # total
-print(harga &gt; 15000)              # array True/False</code></pre>
-<h3>Penyaringan dengan mask</h3>
-<pre class="run"><code>import numpy as np
-
-nilai = np.array([78, 92, 65, 88, 71])
-print(nilai[nilai &gt;= 75])          # hanya yang memenuhi syarat
-print(nilai[[0, 2]])               # indeks tertentu
-print(np.where(nilai &gt;= 75, "lulus", "remedial"))</code></pre>
-<h3>Membuat array dengan cepat</h3>
-<pre class="run"><code>import numpy as np
-
-print(np.zeros(4), np.ones(3))
-print(np.arange(0, 10, 2))
-print(np.linspace(0, 1, 5))
-print(np.random.default_rng(42).integers(1, 7, size=5))</code></pre>
-<h3>Statistik dan standarisasi</h3>
-<p>Standarisasi (z-score) mengubah data menjadi "berapa simpangan baku dari rata-rata": <code>(x - rata) / simpangan_baku</code>. Dengan NumPy cukup satu baris.</p>
-<pre class="run"><code>import numpy as np
-
-gaji = np.array([4, 6, 5, 10, 5.5])
-z = (gaji - gaji.mean()) / gaji.std()
-print(np.round(z, 2))
-print(round(z.mean(), 6), round(z.std(), 6))      # mendekati 0 dan 1</code></pre>
-<h3>Perbandingan kecepatan</h3>
-<p>Untuk sepuluh elemen perbedaannya tak terasa, tetapi untuk jutaan elemen NumPy bisa puluhan kali lebih cepat.</p>
-<pre class="run"><code>import numpy as np
-import time
-
-n = 1_000_000
-data_list = list(range(n))
-data_np = np.arange(n)
-
-t0 = time.time()
-jumlah_list = sum(x * 2 for x in data_list)
-t1 = time.time()
-jumlah_np = (data_np * 2).sum()
-t2 = time.time()
-print(jumlah_list == jumlah_np)
-print("list lebih lama:", (t1 - t0) &gt; (t2 - t1))</code></pre>
-<h3>Catatan penting</h3>
-<ul>
-<li>Array NumPy berisi satu tipe. Mencampur angka dan teks akan memaksa semuanya jadi teks.</li>
-<li>Ukuran array tetap. Menambah elemen berarti membuat array baru.</li>
-<li>Pada editor web ini, NumPy dimuat otomatis saat kamu mengimpornya, sehingga eksekusi pertama sedikit lebih lama.</li>
-</ul>
-<h3>Studi kasus kecil: omzet dengan vektorisasi</h3>
-<p>Omzet per produk adalah harga dikali jumlah terjual. Dengan dua array, omzet seluruh produk dan produk dengan omzet tertinggi dihitung tanpa perulangan eksplisit.</p>
-<pre class="run"><code>import numpy as np
-
-harga = np.array([18000, 15000, 22000])
-terjual = np.array([30, 50, 12])
-omzet = harga * terjual
-print(omzet, omzet.sum(), omzet.argmax())</code></pre>`,
-    ringkasan: [
-      'Array NumPy menyimpan elemen bertipe sama dan mendukung operasi vektor tanpa perulangan, jauh lebih cepat dari list.',
-      'Mask boolean menyaring elemen, dan fungsi seperti sum, mean, std, argmax meringkas data.',
-      'Array NumPy bertipe seragam dan berukuran tetap, dan menjadi fondasi pustaka data science.',
-    ],
-    tugas: `<p>Tulis fungsi <code>zscore(data)</code> yang menerima list angka dan mengembalikan list z-score tiap elemen, yaitu <code>(x - rata) / simpangan_baku</code> (simpangan baku populasi, <code>np.std</code> bawaan), dibulatkan 2 desimal. Gunakan NumPy.</p>`,
-    starter: `import numpy as np
-
-def zscore(data):
-    return []
-
-print(zscore([4, 6, 5, 10, 5.5]))
-`,
-    solution: `import numpy as np
-
-def zscore(data):
-    a = np.array(data, dtype=float)
-    z = (a - a.mean()) / a.std()
-    return [round(float(x), 2) for x in z]
-
-print(zscore([4, 6, 5, 10, 5.5]))
-`,
-    test: `hasil = zscore([4, 6, 5, 10, 5.5])
-import numpy as np
-a = np.array([4, 6, 5, 10, 5.5])
-acuan = [round(float(x), 2) for x in (a - a.mean()) / a.std()]
-assert hasil == acuan
-assert isinstance(hasil, list) and len(hasil) == 5
-assert zscore([1, 3]) == [-1.0, 1.0]`,
+harga = np.array([18000, 15000, 12000, 20000])
+jumlah = np.array([3, 5, 2, 1])
+omzet = harga * jumlah
+print(omzet, omzet.sum(), omzet.argmax())
+print(harga[harga > 15000])
+print(np.round(harga * 1.1).astype(int))
+print(harga.dtype, harga.shape)</code></pre>`,
+    ringkasan: ['Array NumPy bertipe seragam dan operasinya divektorisasi.', 'Operasi aritmetika berlaku untuk seluruh elemen tanpa loop.', 'Boolean mask arr[kondisi] menyaring elemen.'],
+    tugas: '<p>Tulis fungsi <code>omzet_di_atas(harga, jumlah, batas)</code> yang memakai NumPy untuk menghitung omzet per produk lalu mengembalikan total omzet produk yang omzetnya di atas batas, sebagai int.</p>',
+    starter: 'import numpy as np\n\ndef omzet_di_atas(harga, jumlah, batas):\n    return 0\n\nprint(omzet_di_atas([18000, 15000, 12000], [3, 5, 2], 30000))\n',
+    solution: 'import numpy as np\n\ndef omzet_di_atas(harga, jumlah, batas):\n    omzet = np.array(harga) * np.array(jumlah)\n    return int(omzet[omzet > batas].sum())\n\nprint(omzet_di_atas([18000, 15000, 12000], [3, 5, 2], 30000))\n',
+    test: 'assert omzet_di_atas([18000, 15000, 12000], [3, 5, 2], 30000) == 129000\nassert omzet_di_atas([1], [1], 5) == 0',
   }),
 
-  'k3-m6-b7': MATERI_UJIAN([
-    { q: 'Indeks valid untuk list dengan 5 elemen adalah...',
-      options: ['1 sampai 5', '0 sampai 4', '0 sampai 5', '1 sampai 4'], answer: 1,
-      why: 'Indeks dimulai dari 0 sehingga elemen terakhir ada di indeks len - 1, yaitu 4.' },
-    { q: 'Hasil dari [1, 2, 3, 4, 5][3:] + [1, 2, 3, 4, 5][:3] adalah...',
-      options: ['[4, 5, 1, 2, 3]', '[3, 4, 5, 1, 2]', '[1, 2, 3, 4, 5]', '[5, 4, 3, 2, 1]'], answer: 0,
-      why: 'Ini rotasi ke kiri sebanyak 3: bagian dari indeks 3 ke akhir ([4, 5]) ditaruh di depan bagian awal ([1, 2, 3]).' },
-    { q: 'Operasi map, filter, dan reduce berturut-turut berfungsi untuk...',
-      options: ['Mengurutkan, mencari, menghapus', 'Mengubah tiap elemen, memilih elemen, meringkas menjadi satu nilai', 'Menyalin, menyisipkan, menukar', 'Membaca, menulis, menutup'], answer: 1,
-      why: 'Map mentransformasi, filter menyaring, dan reduce meringkas semua elemen menjadi satu nilai.' },
-    { q: 'Pada normalisasi min-max (x - min) / (max - min), apa yang perlu diwaspadai?',
-      options: ['Hasil selalu negatif', 'Pembagian dengan nol bila semua nilai sama', 'List harus berisi teks', 'Nilai harus bilangan prima'], answer: 1,
-      why: 'Jika semua elemen sama maka max - min = 0 dan terjadi pembagian dengan nol.' },
-    { q: 'Syarat utama agar pencarian biner dapat dipakai adalah...',
-      options: ['Array berisi bilangan genap', 'Array sudah terurut', 'Array berukuran kurang dari 10', 'Array berisi teks'], answer: 1,
-      why: 'Pencarian biner membuang separuh kemungkinan berdasarkan perbandingan, yang hanya benar bila data terurut.' },
-    { q: 'Untuk satu juta elemen terurut, pencarian biner membutuhkan sekitar berapa langkah?',
-      options: ['Sekitar 1.000.000', 'Sekitar 20', 'Sekitar 1.000', 'Sekitar 500.000'], answer: 1,
-      why: 'Tiap langkah membuang separuh, sehingga langkahnya sekitar log2(1.000.000), yaitu sekitar 20.' },
-    { q: 'Hasil rata_bergerak([10, 12, 9, 14], 2) memiliki panjang...',
-      options: ['4', '3', '2', '5'], answer: 1,
-      why: 'Panjang hasil adalah len - k + 1 = 4 - 2 + 1 = 3.' },
-    { q: 'Keunggulan utama array NumPy dibanding list untuk perhitungan angka adalah...',
-      options: ['Bisa menyimpan tipe campuran', 'Mendukung operasi vektor yang cepat tanpa perulangan eksplisit', 'Ukurannya selalu berubah otomatis', 'Dapat berisi fungsi'], answer: 1,
-      why: 'NumPy menyimpan elemen bertipe seragam dan menjalankan operasi pada seluruh array dalam kode C yang cepat.' },
-    { q: 'Hasil dari np.array([1, 2, 3]) * 2 adalah...',
-      options: ['[1, 2, 3, 1, 2, 3]', 'array([2, 4, 6])', 'Error', 'array([1, 2, 3, 2])'], answer: 1,
-      why: 'Pada array NumPy, perkalian bekerja per elemen. Pada list biasa, [1, 2, 3] * 2 justru menggandakan list.' },
-    { q: 'Sebelum menghitung median manual, langkah yang benar adalah...',
-      options: ['Menjumlahkan semua nilai', 'Mengurutkan array', 'Mencari modus', 'Mengubah ke teks'], answer: 1,
-      why: 'Median adalah nilai tengah dari data terurut, sehingga array harus diurutkan lebih dulu.' },
-  ], 'Array dan Pemrosesannya'),
+  'k3-m6-b7': UJI('Array dan Pemrosesannya', [
+    ['Indeks elemen terakhir pada array berisi n elemen adalah...', ['n', 'n - 1', '1', '0'], 1, 'Indeks dimulai dari 0.'],
+    ['Hasil [x * 2 for x in [1, 2, 3] if x > 1] adalah...', ['[2, 4, 6]', '[4, 6]', '[1, 2, 3]', '[2, 3]'], 1, 'Hanya 2 dan 3 yang lolos, lalu dikali 2.'],
+    ['Syarat pencarian biner adalah...', ['Data berisi angka', 'Data sudah terurut', 'Data kecil', 'Data unik'], 1, 'Membuang separuh data hanya sah bila urutannya diketahui.'],
+    ['Pencarian biner pada 1.000.000 elemen butuh kira-kira...', ['20 langkah', '1.000 langkah', '500.000 langkah', '1.000.000 langkah'], 0, '2 pangkat 20 sekitar satu juta.'],
+    ['sorted(data, key=lambda s: (-s["nilai"], s["nama"])) mengurutkan...', ['Nilai terendah dulu', 'Nilai tertinggi dulu, lalu nama A-Z', 'Nama Z-A', 'Acak'], 1, 'Tanda minus membalik urutan nilai; nama memecah seri.'],
+    ['Keunggulan utama array NumPy dibanding list untuk angka adalah...', ['Bisa berisi tipe campur', 'Operasi vektor yang cepat', 'Tidak perlu import', 'Bisa diubah ukurannya dengan mudah'], 1, 'Operasi dijalankan dalam kode C untuk seluruh elemen.'],
+    ['arr[arr > 10] pada NumPy melakukan...', ['Mengurutkan', 'Menyaring elemen lebih dari 10', 'Mengubah semua menjadi 10', 'Error'], 1, 'Kondisi menghasilkan boolean mask untuk memilih elemen.'],
+  ]),
 });

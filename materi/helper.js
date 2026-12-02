@@ -47,6 +47,10 @@ ${o.contoh}
 // Artikel dengan judul topik eksplisit: A({ judul, tujuan, isi, ringkasan, tugas, starter, solution, test }).
 // Judul disalin ke data/kelas.js oleh tests/judul_materi.js --tulis.
 window.A = (o) => ({ ...window.MATERI_ART(o), judul: o.judul });
+// Kuis coding dengan judul topik: K({ judul, ringkas, tugas, contoh, kriteria, penjelasan, starter, solution, test }).
+window.K = (o) => ({ ...window.MATERI_KUIS(o), judul: o.judul });
+// Proyek dengan judul: P({ judul, ...opsi PROYEK }).
+window.P = (o) => ({ ...window.PROYEK(o), judul: o.judul });
 // Dataset latihan bersama (kode Python yang membuat DataFrame), dipakai di contoh dan latihan agar tiap blok tetap mandiri.
 window.DATA_PY = {
   toko: `import pandas as pd

@@ -1,511 +1,202 @@
-// Kelas 3 (Python), Modul 1: Berkenalan dengan Python (7 artikel + 1 kuis coding + 1 ujian).
+// Kelas 3 Python, Modul 1: Berkenalan dengan Python.
+// Urutan: interpreter & sintaks -> variabel -> tipe data dasar -> konversi tipe -> operator aritmetika -> string -> print & f-string -> kuis -> ujian.
 Object.assign(window.MATERI, {
-  'k3-m1-b1': MATERI_ART({
-    tujuan: 'Kamu memahami bagaimana Python bekerja, sifat dasar bahasanya, dan filosofi yang membuat kodenya mudah dibaca.',
-    isi: `
-<h3>Python adalah bahasa yang diinterpretasi</h3>
-<p>Bahasa seperti C harus dikompilasi dulu menjadi berkas yang bisa dijalankan komputer. Python berbeda: sebuah program bernama <b>interpreter</b> membaca kodemu baris demi baris lalu langsung menjalankannya. Di balik layar, kodemu diterjemahkan ke bentuk antara bernama bytecode, tetapi kamu tidak perlu mengurusnya.</p>
-<p>Akibat praktisnya: kamu bisa mencoba ide dengan sangat cepat. Tulis, jalankan, lihat hasil, ubah, ulangi.</p>
-<h3>Sifat-sifat penting Python</h3>
-<ul>
-<li><b>Dynamic typing</b>: kamu tidak perlu menyatakan tipe variabel. Python menentukannya dari nilai yang disimpan, dan tipe bisa berganti.</li>
-<li><b>Semuanya objek</b>: angka, teks, bahkan fungsi adalah objek yang punya tipe dan kemampuan sendiri.</li>
-<li><b>Indentasi bermakna</b>: struktur blok kode ditentukan oleh jorokan (spasi di awal baris), bukan kurung kurawal.</li>
-<li><b>Baterai disertakan</b>: pustaka standar sudah menyediakan banyak hal, dari matematika sampai membaca berkas.</li>
-</ul>
-<h3>Contoh: tipe mengikuti nilai</h3>
-<pre class="run"><code>x = 10
-print(x, type(x))
-
-x = "sepuluh"          # variabel yang sama boleh menyimpan tipe lain
-print(x, type(x))
-
-x = 3.5
-print(x, type(x))</code></pre>
-<p>Fungsi <code>type()</code> menampilkan tipe sebuah nilai. Kemudahan ini membuat Python ramah pemula, tetapi juga berarti kamu perlu teliti: kesalahan tipe baru ketahuan saat kode dijalankan.</p>
-<h3>The Zen of Python</h3>
-<p>Komunitas Python punya prinsip desain yang ringkas. Beberapa baris intinya: <i>Beautiful is better than ugly. Simple is better than complex. Readability counts.</i> Prinsip ini menjelaskan mengapa gaya Python mengutamakan kode yang mudah dibaca orang lain.</p>
-<pre class="run"><code>import this</code></pre>
-<h3>Studi kasus kecil: dua program, satu tujuan</h3>
-<p>Misalkan kita ingin menampilkan angka 1 sampai 5. Di banyak bahasa dibutuhkan beberapa baris pengaturan. Di Python cukup:</p>
-<pre class="run"><code>for angka in range(1, 6):
-    print(angka)</code></pre>
-<p>Ringkas dan hampir terbaca seperti bahasa sehari-hari: "untuk setiap angka dalam rentang 1 sampai 5, tampilkan angkanya".</p>`,
-    ringkasan: [
-      'Python adalah bahasa yang diinterpretasi: kode dibaca dan langsung dijalankan, sehingga eksperimen cepat.',
-      'Python memakai dynamic typing, memperlakukan semuanya sebagai objek, dan menjadikan indentasi bagian dari sintaks.',
-      'Filosofi Python mengutamakan kode yang sederhana dan mudah dibaca.',
-    ],
-    tugas: `<p>Lengkapi fungsi <code>nama_tipe(nilai)</code> yang mengembalikan nama tipe dari <code>nilai</code> sebagai teks (misalnya <code>"int"</code>, <code>"str"</code>, <code>"float"</code>). Petunjuk: <code>type(nilai).__name__</code>.</p>`,
-    starter: `def nama_tipe(nilai):
-    return None
-
-print(nama_tipe(10), nama_tipe("a"), nama_tipe(2.5))
-`,
-    solution: `def nama_tipe(nilai):
-    return type(nilai).__name__
-
-print(nama_tipe(10), nama_tipe("a"), nama_tipe(2.5))
-`,
-    test: `assert nama_tipe(10) == "int"
-assert nama_tipe("a") == "str"
-assert nama_tipe(2.5) == "float"
-assert nama_tipe(True) == "bool"
-assert nama_tipe(None) == "NoneType"`,
+  'k3-m1-b1': A({
+    judul: 'Sintaks Dasar: Pernyataan, Indentasi, dan Komentar',
+    tujuan: 'Kamu memahami cara Python membaca kode: pernyataan per baris, blok dengan indentasi, dan komentar.',
+    isi: `<h3>Python dibaca baris demi baris</h3>
+<p>Python adalah bahasa <b>terinterpretasi</b>: interpreter membaca dan menjalankan kode dari atas ke bawah, satu pernyataan per baris. Tidak perlu titik koma di akhir baris.</p>
+<h3>Indentasi menandai blok</h3>
+<p>Bahasa lain memakai kurung kurawal; Python memakai <b>indentasi</b> (4 spasi). Baris yang diakhiri titik dua (<code>:</code>) membuka blok, dan baris di dalam blok harus menjorok sama dalam.</p>
+<h3>Komentar</h3>
+<p>Teks setelah <code>#</code> diabaikan interpreter. Pakai untuk menjelaskan <i>alasan</i>, bukan mengulang apa yang sudah jelas.</p>
+<pre class="run"><code># menghitung rata-rata nilai
+nilai = [80, 90, 75]
+rata = sum(nilai) / len(nilai)
+if rata >= 80:
+    print("Lulus dengan baik")     # di dalam blok if
+    print("Rata-rata:", rata)
+print("Selesai")                    # di luar blok, selalu dijalankan</code></pre>`,
+    ringkasan: ['Python menjalankan pernyataan dari atas ke bawah tanpa titik koma.', 'Blok ditandai titik dua dan indentasi 4 spasi.', 'Komentar diawali # dan menjelaskan alasan.'],
+    tugas: '<p>Kode di editor gagal karena indentasi. Perbaiki fungsi <code>status(nilai)</code> agar mengembalikan <code>"lulus"</code> bila nilai minimal 70 dan <code>"belum"</code> bila kurang.</p>',
+    starter: 'def status(nilai):\n    if nilai >= 70:\n    return "lulus"\n    return "belum"\n',
+    solution: 'def status(nilai):\n    if nilai >= 70:\n        return "lulus"\n    return "belum"\n\nprint(status(80))\n',
+    test: 'assert status(80) == "lulus" and status(70) == "lulus" and status(69) == "belum"',
   }),
 
-  'k3-m1-b2': MATERI_ART({
-    tujuan: 'Kamu memahami sintaks dasar Python: pernyataan, indentasi, komentar, dan docstring, serta bisa menulis blok kode dengan indentasi yang benar.',
-    isi: `
-<h3>Pernyataan dan baris</h3>
-<p>Satu baris biasanya berisi satu <b>pernyataan (statement)</b>, yaitu satu perintah. Tidak perlu titik koma di akhir. Bila satu pernyataan terlalu panjang, boleh dipecah di dalam kurung tanpa tanda khusus.</p>
-<pre class="run"><code>total = (150000
-         + 25000
-         + 8000)
-print(total)</code></pre>
-<h3>Indentasi: bagian dari bahasa</h3>
-<p>Pada Python, blok kode (isi sebuah <code>if</code>, <code>for</code>, atau fungsi) ditandai oleh <b>indentasi</b>: baris yang menjorok masuk dengan jumlah spasi yang sama. Standar yang umum adalah <b>4 spasi</b>. Blok dibuka oleh baris yang berakhir tanda titik dua <code>:</code>.</p>
-<pre class="run"><code>jam = 9
-
-if jam &lt; 12:
-    print("Selamat pagi")        # menjorok 4 spasi: bagian dari if
-    print("Semangat belajar!")   # masih bagian dari if
-print("Program selesai")          # tidak menjorok: di luar if</code></pre>
-<p>Dua baris pertama dijalankan hanya bila syaratnya benar, sedangkan baris terakhir selalu dijalankan. Jika indentasi tidak konsisten, Python menampilkan <code>IndentationError</code>. Jangan mencampur tab dan spasi.</p>
-<h3>Komentar dan docstring</h3>
-<ul>
-<li><b>Komentar</b> diawali <code>#</code>, untuk penjelasan singkat.</li>
-<li><b>Docstring</b> adalah teks dalam tiga tanda kutip di awal fungsi, yang menjelaskan apa yang dilakukan fungsi. Ia bisa dibaca lewat <code>help()</code>.</li>
-</ul>
-<pre class="run"><code>def luas_persegi(sisi):
-    """Menghitung luas persegi dari panjang sisinya."""
-    return sisi * sisi
-
-print(luas_persegi(5))
-print(luas_persegi.__doc__)</code></pre>
-<h3>Hal yang peka huruf besar-kecil</h3>
-<p>Python membedakan huruf besar dan kecil: <code>Nama</code> dan <code>nama</code> adalah dua variabel berbeda, dan <code>True</code> tidak sama dengan <code>true</code>. Banyak kesalahan pemula berawal dari sini.</p>
-<h3>Studi kasus kecil: salah indentasi</h3>
-<p>Perhatikan dua kode berikut. Keduanya sama kecuali satu baris yang menjorok. Pada yang pertama, pesan "diskon" hanya tampil untuk belanja besar. Pada yang kedua (baris dijorokkan keluar), pesan selalu tampil dan jadi menyesatkan. Satu spasi bisa mengubah perilaku program, jadi biasakan memeriksa indentasi saat hasil tidak sesuai harapan.</p>
-<pre class="run"><code>belanja = 80000
-if belanja &gt;= 100000:
-    print("Dapat diskon")
-print("Terima kasih")</code></pre>`,
-    ringkasan: [
-      'Satu baris berisi satu pernyataan, tanpa titik koma, dan boleh dipecah di dalam kurung.',
-      'Indentasi (disarankan 4 spasi) menentukan blok kode, dan blok dibuka dengan titik dua.',
-      'Python peka huruf besar-kecil, dan docstring menjelaskan fungsi.',
-    ],
-    tugas: `<p>Tulis fungsi <code>ucapan(jam)</code>: bila <code>jam</code> kurang dari 12 kembalikan <code>"Selamat pagi"</code>, bila kurang dari 18 kembalikan <code>"Selamat siang"</code>, selain itu <code>"Selamat malam"</code>. Perhatikan indentasi tiap blok.</p>`,
-    starter: `def ucapan(jam):
-    # tulis if / elif / else dengan indentasi yang benar
-    return None
-
-print(ucapan(9), ucapan(14), ucapan(20))
-`,
-    solution: `def ucapan(jam):
-    if jam < 12:
-        return "Selamat pagi"
-    elif jam < 18:
-        return "Selamat siang"
-    else:
-        return "Selamat malam"
-
-print(ucapan(9), ucapan(14), ucapan(20))
-`,
-    test: `assert ucapan(9) == "Selamat pagi"
-assert ucapan(12) == "Selamat siang", "jam 12 sudah bukan pagi"
-assert ucapan(17) == "Selamat siang"
-assert ucapan(18) == "Selamat malam"`,
-  }),
-
-  'k3-m1-b3': MATERI_ART({
-    tujuan: 'Kamu bisa membuat dan memakai variabel dengan nama yang baik, serta memahami penugasan berganda dan penukaran nilai.',
-    isi: `
-<h3>Variabel: nama untuk sebuah nilai</h3>
-<p>Variabel adalah <b>nama</b> yang menunjuk ke sebuah nilai di memori. Gunakan tanda sama dengan <code>=</code> untuk membuatnya. Bacalah sebagai "simpan nilai di kanan ke nama di kiri", bukan "sama dengan" matematika.</p>
-<pre class="run"><code>harga = 15000
+  'k3-m1-b2': A({
+    judul: 'Variabel dan Aturan Penamaan',
+    tujuan: 'Kamu bisa membuat variabel, mengubah nilainya, dan menamainya sesuai aturan dan konvensi Python.',
+    isi: `<h3>Variabel adalah nama untuk nilai</h3>
+<p><code>harga = 25000</code> membuat nama <code>harga</code> yang menunjuk ke nilai 25000. Tanda <code>=</code> berarti <b>penugasan</b>, bukan "sama dengan" dalam matematika. Nilai variabel bisa diganti kapan saja, bahkan dengan tipe berbeda.</p>
+<h3>Aturan dan konvensi nama</h3>
+<ul><li>Boleh huruf, angka, dan garis bawah; tidak boleh diawali angka; tanpa spasi.</li>
+<li>Peka huruf besar-kecil: <code>Harga</code> dan <code>harga</code> berbeda.</li>
+<li>Tidak boleh memakai kata kunci seperti <code>if</code>, <code>for</code>, <code>class</code>.</li>
+<li>Konvensi PEP 8: <code>snake_case</code> untuk variabel dan fungsi (<code>total_belanja</code>), HURUF_BESAR untuk konstanta (<code>PAJAK = 0.11</code>).</li></ul>
+<pre class="run"><code>PAJAK = 0.11
+harga_satuan = 25000
 jumlah = 3
-total = harga * jumlah
-print("Total:", total)
-
-jumlah = jumlah + 1       # nilai lama dipakai, hasilnya disimpan kembali
-total = harga * jumlah
-print("Setelah tambah satu:", total)</code></pre>
-<h3>Aturan dan kebiasaan penamaan</h3>
-<ul>
-<li>Boleh berisi huruf, angka, dan underscore, tetapi <b>tidak boleh diawali angka</b> dan tidak boleh berisi spasi.</li>
-<li>Tidak boleh memakai kata kunci Python seperti <code>if</code>, <code>for</code>, <code>class</code>, atau <code>True</code>.</li>
-<li>Gaya yang lazim: <b>snake_case</b> (huruf kecil dengan underscore), misalnya <code>total_belanja</code>.</li>
-<li>Pilih nama yang menjelaskan isinya: <code>harga_satuan</code> lebih baik daripada <code>x</code> atau <code>hs</code>.</li>
-<li>Konstanta (nilai tetap) ditulis kapital: <code>PPN = 0.11</code>.</li>
-</ul>
-<h3>Penugasan berganda</h3>
-<p>Python membolehkan beberapa penugasan sekaligus.</p>
-<pre class="run"><code>panjang, lebar = 8, 5          # dua variabel sekaligus
-a = b = 0                       # keduanya diisi nol
-print(panjang * lebar, a, b)</code></pre>
-<h3>Menukar nilai tanpa variabel bantu</h3>
-<p>Di bahasa lain, menukar dua nilai butuh variabel sementara. Python cukup satu baris.</p>
-<pre class="run"><code>kiri, kanan = "A", "B"
-kiri, kanan = kanan, kiri
-print(kiri, kanan)</code></pre>
-<h3>Variabel menunjuk, bukan mengandung</h3>
-<p>Ketika kamu menulis <code>b = a</code> untuk list, kedua nama menunjuk ke objek yang sama. Perubahan lewat satu nama tampak di nama lain. Kita akan bertemu hal ini lagi saat membahas list.</p>
-<pre class="run"><code>a = [1, 2, 3]
-b = a
-b.append(4)
-print(a)             # a ikut berubah, karena a dan b menunjuk ke list yang sama</code></pre>`,
-    ringkasan: [
-      'Variabel adalah nama yang menunjuk ke sebuah nilai, dibuat dengan tanda = .',
-      'Gunakan snake_case dan nama yang menjelaskan isi, hindari kata kunci Python dan awalan angka.',
-      'Python mendukung penugasan berganda dan penukaran nilai a, b = b, a.',
-    ],
-    tugas: `<p>Variabel <code>pertama</code> berisi <code>"merah"</code> dan <code>kedua</code> berisi <code>"biru"</code>. Tukar isinya dalam satu baris tanpa variabel tambahan.</p>`,
-    starter: `pertama = "merah"
-kedua = "biru"
-# tukar isi keduanya
-
-print(pertama, kedua)
-`,
-    solution: `pertama = "merah"
-kedua = "biru"
-pertama, kedua = kedua, pertama
-
-print(pertama, kedua)
-`,
-    test: `assert pertama == "biru" and kedua == "merah", "isi keduanya harus bertukar"`,
+subtotal = harga_satuan * jumlah
+total = subtotal + subtotal * PAJAK
+print(subtotal, total)
+jumlah = jumlah + 1          # nilai lama dipakai untuk nilai baru
+print(jumlah)
+a, b = 1, 2                  # penugasan ganda
+a, b = b, a                  # menukar nilai
+print(a, b)</code></pre>`,
+    ringkasan: ['= menugaskan nilai ke nama variabel.', 'Nama: huruf, angka, garis bawah, tidak diawali angka, peka huruf besar-kecil.', 'Gunakan snake_case untuk variabel dan HURUF_BESAR untuk konstanta.'],
+    tugas: '<p>Tulis fungsi <code>tukar(a, b)</code> yang mengembalikan tuple <code>(b, a)</code> memakai penugasan ganda.</p>',
+    starter: 'def tukar(a, b):\n    return (a, b)\n\nprint(tukar(1, 2))\n',
+    solution: 'def tukar(a, b):\n    a, b = b, a\n    return (a, b)\n\nprint(tukar(1, 2))\n',
+    test: 'assert tukar(1, 2) == (2, 1)\nassert tukar("x", "y") == ("y", "x")',
   }),
 
-  'k3-m1-b4': MATERI_ART({
-    tujuan: 'Kamu mengenal tipe data dasar Python, bisa mengubah antar tipe, dan memahami jebakan pada bilangan desimal.',
-    isi: `
-<h3>Tipe data dasar</h3>
-<ul>
-<li><code>int</code>: bilangan bulat (<code>5</code>, <code>-12</code>). Ukurannya tak dibatasi.</li>
-<li><code>float</code>: bilangan desimal (<code>3.14</code>, <code>2.5e3</code>).</li>
-<li><code>str</code>: teks, dalam kutip tunggal atau ganda.</li>
-<li><code>bool</code>: <code>True</code> atau <code>False</code>.</li>
-<li><code>NoneType</code>: nilai khusus <code>None</code> yang berarti "tidak ada nilai".</li>
-</ul>
-<pre class="run"><code>for nilai in [42, 3.14, "Jakarta", True, None]:
-    print(repr(nilai), "->", type(nilai).__name__)</code></pre>
-<h3>Konversi tipe</h3>
-<p>Fungsi <code>int()</code>, <code>float()</code>, <code>str()</code>, dan <code>bool()</code> mengubah nilai antar tipe. Ini sering dibutuhkan, misalnya ketika data dibaca dari berkas selalu berupa teks.</p>
-<pre class="run"><code>teks = "15000"
-harga = int(teks)             # teks -> bilangan bulat
-print(harga + 5000)
+  'k3-m1-b3': A({
+    judul: 'Tipe Data Dasar: int, float, str, bool, dan None',
+    tujuan: 'Kamu mengenal tipe data dasar Python dan bisa memeriksa tipe sebuah nilai.',
+    isi: `<h3>Lima tipe dasar</h3>
+<table><thead><tr><th>Tipe</th><th>Contoh</th><th>Catatan</th></tr></thead><tbody>
+<tr><td><code>int</code></td><td>42, -7, 1_000_000</td><td>bilangan bulat tanpa batas ukuran</td></tr>
+<tr><td><code>float</code></td><td>3.14, 2.5e3</td><td>desimal; ada galat pembulatan kecil</td></tr>
+<tr><td><code>str</code></td><td>"Halo", 'A'</td><td>teks, kutip tunggal atau ganda</td></tr>
+<tr><td><code>bool</code></td><td>True, False</td><td>hasil perbandingan</td></tr>
+<tr><td><code>NoneType</code></td><td>None</td><td>"tidak ada nilai"</td></tr></tbody></table>
+<p><code>type(x)</code> memberi tipe, <code>isinstance(x, int)</code> memeriksa tipe. Hati-hati dengan float: <code>0.1 + 0.2</code> menghasilkan <code>0.30000000000000004</code>. Untuk membandingkan float, pakai <code>round</code> atau <code>math.isclose</code>.</p>
+<pre class="run"><code>for nilai in [42, 3.14, "Halo", True, None]:
+    print(repr(nilai), "->", type(nilai).__name__)
+print(0.1 + 0.2, round(0.1 + 0.2, 2) == 0.3)</code></pre>`,
+    ringkasan: ['Tipe dasar: int, float, str, bool, None.', 'type() dan isinstance() memeriksa tipe.', 'Float punya galat pembulatan; bandingkan dengan round atau math.isclose.'],
+    tugas: '<p>Tulis fungsi <code>nama_tipe(x)</code> yang mengembalikan nama tipe dalam bahasa Indonesia: <code>"bulat"</code> untuk int, <code>"desimal"</code> untuk float, <code>"teks"</code> untuk str, <code>"logika"</code> untuk bool, <code>"kosong"</code> untuk None. Ingat: bool adalah turunan int, jadi periksa bool lebih dulu.</p>',
+    starter: 'def nama_tipe(x):\n    return ""\n\nprint(nama_tipe(5))\n',
+    solution: 'def nama_tipe(x):\n    if x is None:\n        return "kosong"\n    if isinstance(x, bool):\n        return "logika"\n    if isinstance(x, int):\n        return "bulat"\n    if isinstance(x, float):\n        return "desimal"\n    if isinstance(x, str):\n        return "teks"\n    return "lain"\n\nprint(nama_tipe(5))\n',
+    test: 'assert nama_tipe(5) == "bulat" and nama_tipe(2.5) == "desimal" and nama_tipe("a") == "teks"\nassert nama_tipe(True) == "logika" and nama_tipe(None) == "kosong"',
+  }),
 
-print(float("3.5") * 2)
-print("Total: " + str(25000))    # angka -> teks agar bisa digabung
-print(int(7.9))                  # int memotong desimal, tidak membulatkan
-print(bool(0), bool(""), bool("a"), bool([]))</code></pre>
-<p>Nilai yang dianggap <b>falsy</b> (dibaca False) antara lain <code>0</code>, <code>0.0</code>, teks kosong <code>""</code>, list kosong <code>[]</code>, dan <code>None</code>. Selainnya <b>truthy</b>.</p>
-<h3>Jebakan: bilangan desimal tidak persis</h3>
-<p>Komputer menyimpan float dalam bentuk biner sehingga beberapa pecahan desimal hanya perkiraan.</p>
-<pre class="run"><code>print(0.1 + 0.2)
-print(0.1 + 0.2 == 0.3)
-print(round(0.1 + 0.2, 2) == 0.3)</code></pre>
-<p>Karena itu, membandingkan float dengan <code>==</code> sebaiknya dihindari. Gunakan pembulatan atau toleransi (<code>abs(a - b) &lt; 1e-9</code>). Untuk uang, pertimbangkan menyimpan dalam satuan terkecil (rupiah bulat) atau modul <code>decimal</code>.</p>
-<h3>Format angka sebagai rupiah</h3>
-<p>Spesifikasi format <code>:,</code> menyisipkan pemisah ribuan berupa koma. Orang Indonesia memakai titik, jadi kita tukar tanda tersebut.</p>
-<pre class="run"><code>angka = 1500000
-teks = f"{angka:,}"                    # '1,500,000'
-rupiah = "Rp " + teks.replace(",", ".")
+  'k3-m1-b4': A({
+    judul: 'Konversi Tipe Data dan Membaca Input',
+    tujuan: 'Kamu bisa mengubah tipe data dengan int, float, str, bool, dan memahami bahwa input selalu berupa teks.',
+    isi: `<h3>Fungsi konversi</h3>
+<ul><li><code>int("25")</code> menjadi 25; <code>int(3.9)</code> menjadi 3 (dipotong, bukan dibulatkan).</li>
+<li><code>float("2.5")</code> menjadi 2.5.</li><li><code>str(100)</code> menjadi "100".</li>
+<li><code>bool(0)</code>, <code>bool("")</code>, <code>bool([])</code> bernilai False; nilai lain umumnya True.</li></ul>
+<h3>input() selalu mengembalikan teks</h3>
+<p><code>umur = input("Umur: ")</code> menghasilkan str. Untuk berhitung, ubah dulu: <code>umur = int(input("Umur: "))</code>. Data dari file CSV atau form web juga datang sebagai teks, jadi konversi tipe adalah langkah wajib pembersihan data.</p>
+<pre class="run"><code>teks_umur = "25"            # anggap ini hasil input()
+print(teks_umur + "1")      # menyambung teks: "251"
+print(int(teks_umur) + 1)   # berhitung: 26
+print(int(3.9), round(3.9), float("1e3"))
+print(bool(0), bool(""), bool("0"))</code></pre>`,
+    ringkasan: ['int, float, str, bool mengubah tipe nilai.', 'int() memotong desimal; round() membulatkan.', 'input() dan data dari file selalu berupa teks, jadi perlu dikonversi.'],
+    tugas: '<p>Tulis fungsi <code>umur_tahun_depan(teks_umur)</code> yang menerima umur berupa teks (boleh dengan spasi di kiri-kanan) dan mengembalikan umur tahun depan sebagai int.</p>',
+    starter: 'def umur_tahun_depan(teks_umur):\n    return teks_umur + "1"\n\nprint(umur_tahun_depan(" 25 "))\n',
+    solution: 'def umur_tahun_depan(teks_umur):\n    return int(teks_umur.strip()) + 1\n\nprint(umur_tahun_depan(" 25 "))\n',
+    test: 'assert umur_tahun_depan(" 25 ") == 26\nassert umur_tahun_depan("0") == 1',
+  }),
+
+  'k3-m1-b5': A({
+    judul: 'Operator Aritmetika dan Penugasan Gabungan',
+    tujuan: 'Kamu bisa memakai operator + - * / // % ** dan penugasan gabungan seperti +=.',
+    isi: `<h3>Operator aritmetika</h3>
+<table><thead><tr><th>Operator</th><th>Arti</th><th>Contoh</th><th>Hasil</th></tr></thead><tbody>
+<tr><td>+ - *</td><td>tambah, kurang, kali</td><td>7 * 3</td><td>21</td></tr>
+<tr><td>/</td><td>bagi (selalu float)</td><td>7 / 2</td><td>3.5</td></tr>
+<tr><td>//</td><td>bagi bulat (floor)</td><td>7 // 2</td><td>3</td></tr>
+<tr><td>%</td><td>sisa bagi (modulo)</td><td>7 % 2</td><td>1</td></tr>
+<tr><td>**</td><td>pangkat</td><td>2 ** 10</td><td>1024</td></tr></tbody></table>
+<p>Penerapan sehari-hari: <code>//</code> dan <code>%</code> mengubah menit menjadi jam dan sisa menit, memeriksa bilangan genap (<code>x % 2 == 0</code>), atau membagi barang ke kardus.</p>
+<h3>Penugasan gabungan</h3>
+<p><code>total += 5</code> sama dengan <code>total = total + 5</code>. Ada juga <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, <code>%=</code>.</p>
+<pre class="run"><code>menit = 135
+print(menit // 60, "jam", menit % 60, "menit")
+saldo = 100000
+saldo -= 25000
+saldo *= 1.05
+print(round(saldo))</code></pre>`,
+    ringkasan: ['/ selalu menghasilkan float, // membagi bulat, % memberi sisa.', '** adalah pangkat.', 'Penugasan gabungan seperti += menyingkat pembaruan nilai.'],
+    tugas: '<p>Tulis fungsi <code>ke_jam_menit(menit)</code> yang mengembalikan tuple <code>(jam, sisa_menit)</code>, misalnya 135 menjadi <code>(2, 15)</code>.</p>',
+    starter: 'def ke_jam_menit(menit):\n    return (0, 0)\n\nprint(ke_jam_menit(135))\n',
+    solution: 'def ke_jam_menit(menit):\n    return (menit // 60, menit % 60)\n\nprint(ke_jam_menit(135))\n',
+    test: 'assert ke_jam_menit(135) == (2, 15)\nassert ke_jam_menit(59) == (0, 59)\nassert ke_jam_menit(120) == (2, 0)',
+  }),
+
+  'k3-m1-b6': A({
+    judul: 'String: Indeks, Slicing, dan Method Penting',
+    tujuan: 'Kamu bisa mengambil bagian string dengan indeks dan slicing, serta memakai method string yang sering dipakai.',
+    isi: `<h3>Indeks dan slicing</h3>
+<p>String adalah urutan karakter. Indeks dimulai dari 0; indeks negatif menghitung dari belakang. <code>s[awal:akhir]</code> mengambil potongan dari awal sampai sebelum akhir.</p>
+<pre><code>s = "Python"
+s[0]    -&gt; "P"      s[-1]  -&gt; "n"
+s[0:3]  -&gt; "Pyt"    s[2:]  -&gt; "thon"    s[::-1] -&gt; "nohtyP"</code></pre>
+<h3>Method yang sering dipakai</h3>
+<table><thead><tr><th>Method</th><th>Fungsi</th></tr></thead><tbody>
+<tr><td><code>.lower() .upper() .title()</code></td><td>ubah huruf</td></tr>
+<tr><td><code>.strip()</code></td><td>buang spasi di kiri-kanan</td></tr>
+<tr><td><code>.replace(a, b)</code></td><td>ganti teks</td></tr>
+<tr><td><code>.split(pemisah)</code> / <code>"-".join(list)</code></td><td>pecah dan gabung</td></tr>
+<tr><td><code>.startswith() .endswith() .find()</code></td><td>periksa dan cari</td></tr></tbody></table>
+<p>String <b>tidak bisa diubah</b> (immutable): method selalu menghasilkan string baru.</p>
+<pre class="run"><code>email = "  Ani.Putri@Mail.COM "
+bersih = email.strip().lower()
+nama, domain = bersih.split("@")
+print(bersih, nama, domain)
+print(nama.replace(".", " ").title())
+print(len(bersih), bersih.endswith(".com"))</code></pre>`,
+    ringkasan: ['Indeks dimulai dari 0; slicing s[awal:akhir] tidak menyertakan akhir.', 'strip, lower, replace, split, join adalah method string paling sering.', 'String immutable; method menghasilkan string baru.'],
+    tugas: '<p>Tulis fungsi <code>inisial(nama_lengkap)</code> yang mengembalikan huruf pertama setiap kata dalam huruf besar, misalnya <code>"ani putri wijaya"</code> menjadi <code>"APW"</code>.</p>',
+    starter: 'def inisial(nama_lengkap):\n    return ""\n\nprint(inisial("ani putri wijaya"))\n',
+    solution: 'def inisial(nama_lengkap):\n    return "".join(kata[0].upper() for kata in nama_lengkap.split())\n\nprint(inisial("ani putri wijaya"))\n',
+    test: 'assert inisial("ani putri wijaya") == "APW"\nassert inisial("  Budi  Santoso ") == "BS"',
+  }),
+
+  'k3-m1-b7': A({
+    judul: 'Menampilkan Output: print dan f-string',
+    tujuan: 'Kamu bisa menampilkan output dengan print, mengatur pemisah, dan memformat angka dengan f-string.',
+    isi: `<h3>print</h3>
+<p><code>print(a, b, c)</code> mencetak nilai dipisah spasi lalu pindah baris. Parameter <code>sep</code> mengganti pemisah, <code>end</code> mengganti akhiran.</p>
+<h3>f-string</h3>
+<p>Awali string dengan <code>f</code> dan tulis ekspresi di dalam <code>{}</code>: <code>f"Total: {total}"</code>. Format setelah titik dua:</p>
+<table><thead><tr><th>Format</th><th>Contoh</th><th>Hasil</th></tr></thead><tbody>
+<tr><td><code>:.2f</code></td><td>f"{3.14159:.2f}"</td><td>3.14</td></tr>
+<tr><td><code>:,</code></td><td>f"{1500000:,}"</td><td>1,500,000</td></tr>
+<tr><td><code>:.1%</code></td><td>f"{0.256:.1%}"</td><td>25.6%</td></tr>
+<tr><td><code>:&gt;8</code> / <code>:&lt;8</code></td><td>f"{'Kopi':&lt;8}|"</td><td>Kopi    |</td></tr></tbody></table>
+<pre class="run"><code>print("a", "b", "c", sep="-")
+print("tanpa pindah baris", end=" | ")
+print("lanjut")
+nama, total, diskon = "Ani", 1250000, 0.15
+print(f"{nama} belanja Rp{total:,} dengan diskon {diskon:.0%}")
+print(f"Rata-rata: {total / 3:.2f}")
+rupiah = f"Rp{total:,}".replace(",", ".")
 print(rupiah)</code></pre>`,
-    ringkasan: [
-      'Tipe dasar: int, float, str, bool, dan None, dan type() menunjukkan tipenya.',
-      'int(), float(), str(), dan bool() mengubah tipe, sedangkan int memotong desimal bukan membulatkan.',
-      'Float tidak persis (0.1 + 0.2 bukan tepat 0.3), jadi hindari membandingkannya dengan ==.',
-    ],
-    tugas: `<p>Tulis fungsi <code>format_rupiah(angka)</code> yang mengembalikan teks seperti <code>"Rp 1.500.000"</code> (pemisah ribuan titik) untuk bilangan bulat <code>angka</code>.</p>`,
-    starter: `def format_rupiah(angka):
-    return None
-
-print(format_rupiah(1500000))
-`,
-    solution: `def format_rupiah(angka):
-    return "Rp " + f"{angka:,}".replace(",", ".")
-
-print(format_rupiah(1500000))
-`,
-    test: `assert format_rupiah(1500000) == "Rp 1.500.000"
-assert format_rupiah(25000) == "Rp 25.000"
-assert format_rupiah(500) == "Rp 500"
-assert format_rupiah(0) == "Rp 0"`,
+    ringkasan: ['print menerima sep dan end untuk mengatur pemisah dan akhiran.', 'f-string menyisipkan ekspresi dalam {} dan memformatnya.', 'Format umum: .2f, pemisah ribuan, persen, dan perataan.'],
+    tugas: '<p>Tulis fungsi <code>format_rupiah(angka)</code> yang mengembalikan teks seperti <code>"Rp1.250.000"</code> (titik sebagai pemisah ribuan).</p>',
+    starter: 'def format_rupiah(angka):\n    return str(angka)\n\nprint(format_rupiah(1250000))\n',
+    solution: 'def format_rupiah(angka):\n    return f"Rp{angka:,}".replace(",", ".")\n\nprint(format_rupiah(1250000))\n',
+    test: 'assert format_rupiah(1250000) == "Rp1.250.000"\nassert format_rupiah(500) == "Rp500"',
   }),
 
-  'k3-m1-b5': MATERI_ART({
-    tujuan: 'Kamu menguasai operator aritmetika Python, urutan prioritasnya, dan bisa memakai divmod untuk memecah satuan.',
-    isi: `
-<h3>Operator aritmetika</h3>
-<table>
-<tr><th>Operator</th><th>Arti</th><th>Contoh</th><th>Hasil</th></tr>
-<tr><td><code>+</code></td><td>tambah</td><td><code>7 + 2</code></td><td>9</td></tr>
-<tr><td><code>-</code></td><td>kurang</td><td><code>7 - 2</code></td><td>5</td></tr>
-<tr><td><code>*</code></td><td>kali</td><td><code>7 * 2</code></td><td>14</td></tr>
-<tr><td><code>/</code></td><td>bagi (selalu float)</td><td><code>7 / 2</code></td><td>3.5</td></tr>
-<tr><td><code>//</code></td><td>bagi bulat (floor)</td><td><code>7 // 2</code></td><td>3</td></tr>
-<tr><td><code>%</code></td><td>sisa bagi (modulus)</td><td><code>7 % 2</code></td><td>1</td></tr>
-<tr><td><code>**</code></td><td>pangkat</td><td><code>7 ** 2</code></td><td>49</td></tr>
-</table>
-<pre class="run"><code>print(7 + 2, 7 - 2, 7 * 2)
-print(7 / 2, 7 // 2, 7 % 2, 7 ** 2)
-print(-7 // 2, -7 % 2)       # pembagian bulat membulatkan ke bawah</code></pre>
-<h3>Urutan prioritas</h3>
-<p>Seperti matematika: kurung lebih dulu, lalu pangkat, lalu kali/bagi, terakhir tambah/kurang. Operator dengan prioritas sama dievaluasi dari kiri ke kanan.</p>
-<pre class="run"><code>print(2 + 3 * 4)        # 14, bukan 20
-print((2 + 3) * 4)      # 20
-print(2 ** 3 ** 2)      # 512: pangkat dievaluasi dari kanan
-print(10 - 4 - 3)       # 3: dari kiri ke kanan</code></pre>
-<h3>Kegunaan // dan % dalam kehidupan nyata</h3>
-<p>Pasangan <code>//</code> dan <code>%</code> sangat berguna untuk memecah satuan. Misalnya mengubah 3725 detik menjadi jam, menit, dan detik:</p>
-<pre class="run"><code>total_detik = 3725
-jam = total_detik // 3600
-sisa = total_detik % 3600
-menit = sisa // 60
-detik = sisa % 60
-print(jam, menit, detik)</code></pre>
-<p>Python menyediakan <code>divmod(a, b)</code> yang mengembalikan hasil bagi dan sisanya sekaligus, sehingga kode di atas bisa lebih ringkas.</p>
-<pre class="run"><code>jam, sisa = divmod(3725, 3600)
-menit, detik = divmod(sisa, 60)
-print(jam, menit, detik)</code></pre>
-<h3>Operator penugasan gabungan</h3>
-<p><code>x += 5</code> artinya <code>x = x + 5</code>. Ada juga <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, <code>%=</code>, dan <code>**=</code>.</p>
-<pre class="run"><code>saldo = 100000
-saldo += 25000
-saldo -= 10000
-saldo *= 1.02       # bunga 2 persen
-print(saldo)</code></pre>
-<h3>Genap atau ganjil, kelipatan</h3>
-<p>Operator <code>%</code> juga dipakai untuk memeriksa pembagian: <code>n % 2 == 0</code> berarti genap, dan <code>n % 7 == 0</code> berarti kelipatan 7.</p>`,
-    ringkasan: [
-      'Operator: + - * / // % **, dengan / selalu menghasilkan float dan // membulatkan ke bawah.',
-      'Prioritas: kurung, pangkat, kali dan bagi, lalu tambah dan kurang.',
-      'divmod dan // dengan % memecah satuan (misalnya detik menjadi jam, menit, detik).',
-    ],
-    tugas: `<p>Tulis fungsi <code>pecah_waktu(detik)</code> yang mengembalikan tuple <code>(jam, menit, detik)</code>. Contoh: <code>pecah_waktu(3725)</code> menghasilkan <code>(1, 2, 5)</code>.</p>`,
-    starter: `def pecah_waktu(detik):
-    return None
-
-print(pecah_waktu(3725))
-`,
-    solution: `def pecah_waktu(detik):
-    jam, sisa = divmod(detik, 3600)
-    menit, dtk = divmod(sisa, 60)
-    return (jam, menit, dtk)
-
-print(pecah_waktu(3725))
-`,
-    test: `assert pecah_waktu(3725) == (1, 2, 5)
-assert pecah_waktu(59) == (0, 0, 59)
-assert pecah_waktu(3600) == (1, 0, 0)
-assert pecah_waktu(0) == (0, 0, 0)`,
+  'k3-m1-b8': K({
+    judul: 'Kuis Coding: Menghitung Struk Belanja',
+    ringkas: 'Gabungkan variabel, operator aritmetika, dan f-string untuk membuat struk belanja.',
+    tugas: '<p>Tulis fungsi <code>struk(harga, jumlah, pajak)</code>. Hitung <code>subtotal = harga * jumlah</code>, <code>nilai_pajak = round(subtotal * pajak)</code>, dan <code>total = subtotal + nilai_pajak</code>. Kembalikan string dengan format persis:</p><pre><code>Subtotal: Rp{subtotal}, Pajak: Rp{nilai_pajak}, Total: Rp{total}</code></pre><p>Angka ditulis dengan titik sebagai pemisah ribuan.</p>',
+    contoh: '<pre><code>struk(25000, 3, 0.11)\n# "Subtotal: Rp75.000, Pajak: Rp8.250, Total: Rp83.250"</code></pre>',
+    kriteria: ['Fungsi bernama struk dengan tiga parameter.', 'Pajak dibulatkan dengan round sebelum dijumlahkan.', 'Format teks dan pemisah ribuan persis seperti contoh.'],
+    penjelasan: '<p>Hitung tiga angka terpisah, lalu buat fungsi kecil <code>rp</code> yang memformat angka dengan <code>f"{x:,}"</code> dan mengganti koma dengan titik. Memecah masalah menjadi fungsi kecil membuat kode mudah diperiksa.</p>',
+    starter: 'def struk(harga, jumlah, pajak):\n    return ""\n\nprint(struk(25000, 3, 0.11))\n',
+    solution: 'def rp(x):\n    return f"Rp{x:,}".replace(",", ".")\n\ndef struk(harga, jumlah, pajak):\n    subtotal = harga * jumlah\n    nilai_pajak = round(subtotal * pajak)\n    total = subtotal + nilai_pajak\n    return f"Subtotal: {rp(subtotal)}, Pajak: {rp(nilai_pajak)}, Total: {rp(total)}"\n\nprint(struk(25000, 3, 0.11))\n',
+    test: 'assert struk(25000, 3, 0.11) == "Subtotal: Rp75.000, Pajak: Rp8.250, Total: Rp83.250"\nassert struk(1000, 1, 0) == "Subtotal: Rp1.000, Pajak: Rp0, Total: Rp1.000"',
   }),
 
-  'k3-m1-b6': MATERI_ART({
-    tujuan: 'Kamu bisa mengakses bagian teks dengan indeks dan slicing, memakai metode string yang umum, dan menyusun teks dengan f-string.',
-    isi: `
-<h3>String adalah urutan karakter</h3>
-<p>Teks di Python bertipe <code>str</code> dan <b>tidak bisa diubah (immutable)</b>: setiap operasi menghasilkan teks baru. Setiap karakter punya nomor urut (indeks) yang dimulai dari 0. Indeks negatif menghitung dari belakang.</p>
-<pre class="run"><code>kata = "Python"
-print(kata[0], kata[1], kata[-1])
-print(len(kata))</code></pre>
-<h3>Slicing: mengambil potongan</h3>
-<p>Bentuknya <code>teks[awal:akhir:langkah]</code>. Indeks <code>awal</code> ikut, <code>akhir</code> <b>tidak</b> ikut.</p>
-<pre class="run"><code>kata = "Python"
-print(kata[0:2])      # Py
-print(kata[2:])       # thon
-print(kata[:3])       # Pyt
-print(kata[::2])      # Pto : loncat 2
-print(kata[::-1])     # nohtyP : dibalik</code></pre>
-<h3>Metode string yang sering dipakai</h3>
-<pre class="run"><code>nama = "  budi santoso  "
-print(nama.strip())               # buang spasi di tepi
-print(nama.strip().title())       # Budi Santoso
-print(nama.upper(), "|", nama.lower())
-print("a,b,c".split(","))         # ['a', 'b', 'c']
-print("-".join(["2024", "05", "17"]))
-print("kopi susu".replace("susu", "hitam"))
-print("kopi".startswith("ko"), "kopi".endswith("pi"))
-print("banana".count("a"), "banana".find("n"))</code></pre>
-<p>Ingat: semua metode ini mengembalikan teks baru, teks asli tidak berubah. Jadi hasilnya perlu disimpan: <code>nama = nama.strip()</code>.</p>
-<h3>f-string: menyisipkan nilai ke teks</h3>
-<p>Awali teks dengan <code>f</code> dan taruh ekspresi di dalam kurung kurawal. Ini cara paling rapi menyusun teks.</p>
-<pre class="run"><code>produk = "Kopi Susu"
-harga = 18000
-jumlah = 3
-print(f"{produk} x {jumlah} = Rp {harga * jumlah:,}")
-print(f"Diskon: {0.15:.0%}")
-print(f"{'rata kiri':&lt;12}|{'tengah':^10}|{'kanan':&gt;8}")</code></pre>
-<h3>Mengecek isi teks</h3>
-<p>Operator <code>in</code> memeriksa apakah sepotong teks ada di dalam teks lain, dan metode <code>isdigit()</code>, <code>isalpha()</code> memeriksa jenis karakter.</p>
-<pre class="run"><code>email = "ani@mail.com"
-print("@" in email)
-print("2024".isdigit(), "20a4".isdigit())</code></pre>
-<h3>Studi kasus kecil: membuat inisial</h3>
-<p>Dari "Ani Wijaya Kusuma" kita ingin "AWK". Pecah nama dengan <code>split()</code>, ambil huruf pertama tiap kata, lalu gabungkan.</p>
-<pre class="run"><code>nama = "Ani Wijaya Kusuma"
-inisial = "".join(kata[0] for kata in nama.split())
-print(inisial)</code></pre>`,
-    ringkasan: [
-      'String berindeks mulai 0, mendukung indeks negatif dan slicing [awal:akhir:langkah], dan tidak bisa diubah.',
-      'Metode umum: strip, upper, lower, title, split, join, replace, startswith, endswith, count, find.',
-      'f-string menyisipkan ekspresi ke teks dengan spesifikasi format seperti :, dan :.0%.',
-    ],
-    tugas: `<p>Tulis fungsi <code>inisial(nama_lengkap)</code> yang mengembalikan huruf pertama tiap kata dalam huruf besar. Contoh: <code>inisial("ani wijaya kusuma")</code> menghasilkan <code>"AWK"</code>.</p>`,
-    starter: `def inisial(nama_lengkap):
-    return None
-
-print(inisial("ani wijaya kusuma"))
-`,
-    solution: `def inisial(nama_lengkap):
-    return "".join(kata[0].upper() for kata in nama_lengkap.split())
-
-print(inisial("ani wijaya kusuma"))
-`,
-    test: `assert inisial("ani wijaya kusuma") == "AWK"
-assert inisial("Budi") == "B"
-assert inisial("  siti   nur  ") == "SN", "spasi berlebih tidak boleh mengganggu"`,
-  }),
-
-  'k3-m1-b7': MATERI_ART({
-    tujuan: 'Kamu bisa mengatur keluaran program dengan print dan spesifikasi format, serta menyusun teks berformat rapi seperti struk.',
-    isi: `
-<h3>print dan pengaturannya</h3>
-<p>Kamu sudah memakai <code>print</code>. Dua pengaturan yang perlu diingat: <code>sep</code> (pemisah antar nilai, bawaan spasi) dan <code>end</code> (penutup baris, bawaan baris baru).</p>
-<pre class="run"><code>print("Senin", "Selasa", "Rabu", sep=" | ")
-print("Mengunduh", end="")
-print("...", end="")
-print(" selesai")
-print("Baris 1\\nBaris 2")        # \\n adalah baris baru
-print("Kolom A\\tKolom B")        # \\t adalah tab</code></pre>
-<h3>Spesifikasi format di dalam f-string</h3>
-<p>Setelah tanda titik dua di dalam kurung kurawal, kamu bisa mengatur lebar, perataan, dan jumlah desimal.</p>
-<ul>
-<li><code>:&gt;8</code> rata kanan dengan lebar 8, <code>:&lt;8</code> rata kiri, <code>:^8</code> di tengah.</li>
-<li><code>:.2f</code> dua angka di belakang koma.</li>
-<li><code>:,</code> pemisah ribuan.</li>
-<li><code>:05d</code> bilangan bulat selebar 5, dilengkapi nol di depan.</li>
-<li><code>:.1%</code> persentase satu desimal.</li>
-</ul>
-<pre class="run"><code>pi = 3.14159265
-print(f"{pi:.2f}")
-print(f"{42:05d}")
-print(f"{1234567:,}")
-print(f"{0.256:.1%}")
-print(f"[{'kiri':&lt;8}] [{'kanan':&gt;8}] [{'tengah':^8}]")</code></pre>
-<h3>Contoh: struk belanja sederhana</h3>
-<p>Dengan pengaturan lebar, kolom pada struk menjadi sejajar.</p>
-<pre class="run"><code>belanja = [("Kopi Susu", 2, 18000), ("Roti Bakar", 1, 20000), ("Es Jeruk", 3, 12000)]
-
-print(f"{'Item':&lt;12}{'Qty':&gt;4}{'Subtotal':&gt;12}")
-print("-" * 28)
-total = 0
-for nama, qty, harga in belanja:
-    subtotal = qty * harga
-    total += subtotal
-    print(f"{nama:&lt;12}{qty:&gt;4}{subtotal:&gt;12,}")
-print("-" * 28)
-print(f"{'TOTAL':&lt;16}{total:&gt;12,}")</code></pre>
-<h3>Metode format() dan operator %</h3>
-<p>Kamu akan menemukan dua cara lama di kode orang lain: <code>"{} x {}".format(a, b)</code> dan <code>"%s x %d" % (a, b)</code>. Keduanya masih bekerja, tetapi f-string lebih mudah dibaca dan lebih cepat, jadi gunakan f-string untuk kode baru.</p>
-<h3>Catatan: input dari pengguna</h3>
-<p>Fungsi <code>input()</code> membaca ketikan pengguna di terminal. Pada editor web ini kita memakai fungsi dan variabel sebagai pengganti masukan. Hasil <code>input()</code> selalu bertipe teks, sehingga perlu diubah dengan <code>int()</code> atau <code>float()</code> bila ingin dihitung.</p>`,
-    ringkasan: [
-      'print memiliki pengaturan sep dan end, dan escape \\n serta \\t mengatur baris baru dan tab.',
-      'Spesifikasi format f-string mengatur lebar, perataan, desimal, ribuan, dan persentase.',
-      'Dengan lebar kolom yang tetap, keluaran seperti struk menjadi rapi dan sejajar.',
-    ],
-    tugas: `<p>Tulis fungsi <code>baris_struk(nama, qty, harga)</code> yang mengembalikan teks dengan <code>nama</code> rata kiri selebar 12, <code>qty</code> rata kanan selebar 4, dan <code>qty * harga</code> rata kanan selebar 10 dengan pemisah ribuan koma. Contoh: <code>baris_struk("Kopi", 2, 18000)</code> menghasilkan <code>"Kopi           2    36,000"</code>.</p>`,
-    starter: `def baris_struk(nama, qty, harga):
-    return None
-
-print(baris_struk("Kopi", 2, 18000))
-`,
-    solution: `def baris_struk(nama, qty, harga):
-    return f"{nama:<12}{qty:>4}{qty * harga:>10,}"
-
-print(baris_struk("Kopi", 2, 18000))
-`,
-    test: `assert baris_struk("Kopi", 2, 18000) == "Kopi           2    36,000", "lebar kolom: 12, 4, dan 10"
-assert baris_struk("Roti Bakar", 1, 20000) == "Roti Bakar     1    20,000"
-assert len(baris_struk("A", 1, 1)) == 26`,
-  }),
-
-  'k3-m1-b8': MATERI_KUIS({
-    ringkas: 'Menghitung tagihan listrik berjenjang dengan operator, variabel, dan percabangan sederhana.',
-    tugas: `<p>PLN memakai tarif berjenjang. Tulis fungsi <code>hitung_tagihan(kwh)</code> yang mengembalikan total tagihan (bilangan bulat rupiah) untuk pemakaian <code>kwh</code> (bilangan bulat tidak negatif) dengan aturan berikut:</p>
-<ul>
-<li>100 kWh pertama: Rp 1.500 per kWh.</li>
-<li>Kelebihan dari 100 sampai 200 kWh: Rp 2.000 per kWh.</li>
-<li>Kelebihan di atas 200 kWh: Rp 2.500 per kWh.</li>
-<li>Biaya admin tetap Rp 3.000 untuk setiap tagihan (termasuk pemakaian 0 kWh).</li>
-</ul>`,
-    contoh: `<pre><code>hitung_tagihan(0)   -> 3000
-hitung_tagihan(50)  -> 78000      # 50 x 1500 + 3000
-hitung_tagihan(150) -> 253000     # 100 x 1500 + 50 x 2000 + 3000
-hitung_tagihan(250) -> 478000     # 150000 + 200000 + 50 x 2500 + 3000</code></pre>`,
-    kriteria: [
-      'Fungsi bernama hitung_tagihan menerima satu parameter kwh.',
-      'Mengembalikan bilangan bulat yang benar untuk lima kasus uji (0, 50, 100, 150, 250 kWh).',
-      'Biaya admin Rp 3.000 selalu ditambahkan.',
-    ],
-    penjelasan: `<p>Pecah pemakaian menjadi tiga jenjang. Jenjang 1 adalah <code>min(kwh, 100)</code>. Jenjang 2 adalah bagian yang melebihi 100 tetapi paling banyak 100 kWh lagi: <code>min(max(kwh - 100, 0), 100)</code>. Jenjang 3 adalah sisa di atas 200: <code>max(kwh - 200, 0)</code>. Kalikan tiap jenjang dengan tarifnya, jumlahkan, lalu tambah admin. Memakai <code>min</code> dan <code>max</code> menghindari <code>if</code> berlapis, dan hasilnya otomatis benar untuk batas 100 dan 200.</p>`,
-    starter: `def hitung_tagihan(kwh):
-    # jenjang 1: 100 kWh pertama @1500
-    # jenjang 2: 100 kWh berikutnya @2000
-    # jenjang 3: sisanya @2500
-    # tambah admin 3000
-    return 0
-
-print(hitung_tagihan(150))
-`,
-    solution: `def hitung_tagihan(kwh):
-    jenjang1 = min(kwh, 100)
-    jenjang2 = min(max(kwh - 100, 0), 100)
-    jenjang3 = max(kwh - 200, 0)
-    return jenjang1 * 1500 + jenjang2 * 2000 + jenjang3 * 2500 + 3000
-
-print(hitung_tagihan(150))
-`,
-    test: `assert hitung_tagihan(0) == 3000, "0 kWh: hanya admin"
-assert hitung_tagihan(50) == 78000
-assert hitung_tagihan(100) == 153000
-assert hitung_tagihan(150) == 253000
-assert hitung_tagihan(250) == 128000 + 350000, "250 kWh = 100x1500 + 100x2000 + 50x2500 + 3000"`,
-  }),
-
-  'k3-m1-b9': MATERI_UJIAN([
-    { q: 'Python disebut bahasa yang diinterpretasi. Artinya...',
-      options: ['Kode harus dikompilasi lebih dulu ke berkas terpisah', 'Interpreter membaca dan menjalankan kode baris demi baris', 'Python hanya jalan di browser', 'Python tidak butuh komputer'], answer: 1,
-      why: 'Interpreter menjalankan kode secara langsung tanpa langkah kompilasi manual, sehingga eksperimen cepat.' },
-    { q: 'Apa yang menandai sebuah blok kode di Python?',
-      options: ['Kurung kurawal', 'Titik koma', 'Indentasi setelah baris berakhiran titik dua', 'Kata kunci begin dan end'], answer: 2,
-      why: 'Python memakai indentasi (biasanya 4 spasi) setelah baris yang berakhir titik dua untuk menandai blok.' },
-    { q: 'Nama variabel yang TIDAK valid adalah...',
-      options: ['total_belanja', '_hasil', '2harga', 'hargaSatuan'], answer: 2,
-      why: 'Nama variabel tidak boleh diawali angka. Garis bawah di awal dan huruf kapital di tengah diperbolehkan.' },
-    { q: 'Setelah menjalankan a, b = 1, 2 lalu a, b = b, a, nilai a dan b adalah...',
-      options: ['1 dan 2', '2 dan 1', '2 dan 2', '1 dan 1'], answer: 1,
-      why: 'Penugasan berganda menukar kedua nilai tanpa variabel bantu, sehingga a menjadi 2 dan b menjadi 1.' },
-    { q: 'Hasil dari 7 // 2 dan 7 % 2 berturut-turut adalah...',
-      options: ['3.5 dan 1', '3 dan 1', '4 dan 1', '3 dan 0.5'], answer: 1,
-      why: '// adalah pembagian bulat (3) dan % adalah sisa bagi (1).' },
-    { q: 'Hasil dari int(7.9) adalah...',
-      options: ['8', '7', '7.9', 'Error'], answer: 1,
-      why: 'int() memotong bagian desimal tanpa membulatkan, sehingga hasilnya 7.' },
-    { q: 'Mengapa 0.1 + 0.2 == 0.3 bernilai False di Python?',
-      options: ['Python salah hitung', 'Float disimpan dalam biner sehingga hanya perkiraan', 'Operator == tidak untuk angka', 'Karena 0.1 adalah teks'], answer: 1,
-      why: 'Bilangan desimal tertentu tidak bisa dinyatakan tepat dalam biner, jadi hasil penjumlahannya sedikit berbeda dari 0.3.' },
-    { q: 'Jika kata = "Python", maka kata[::-1] menghasilkan...',
-      options: ['Python', 'nohtyP', 'P', 'Pytho'], answer: 1,
-      why: 'Langkah -1 membaca teks dari belakang ke depan sehingga hasilnya terbalik.' },
-    { q: 'Hasil dari f"{1234567:,}" adalah...',
-      options: ['1234567', '1,234,567', '1.234.567', '1 234 567'], answer: 1,
-      why: 'Spesifikasi :, menyisipkan koma sebagai pemisah ribuan.' },
-    { q: 'Kode s = "kopi"; s.upper(); print(s) menampilkan...',
-      options: ['KOPI', 'kopi', 'Kopi', 'Error'], answer: 1,
-      why: 'String bersifat immutable. upper() mengembalikan teks baru dan s sendiri tidak berubah, kecuali hasilnya disimpan.' },
-  ], 'Berkenalan dengan Python'),
+  'k3-m1-b9': UJI('Berkenalan dengan Python', [
+    ['Python menandai blok kode dengan...', ['Kurung kurawal', 'Indentasi', 'Titik koma', 'Kata END'], 1, 'Baris diakhiri titik dua membuka blok dan isinya menjorok.'],
+    ['Nama variabel yang sah dan sesuai konvensi adalah...', ['2total', 'total belanja', 'total_belanja', 'class'], 2, 'snake_case tanpa spasi, tidak diawali angka, dan bukan kata kunci.'],
+    ['type(3.0) menghasilkan...', ['int', 'float', 'str', 'bool'], 1, '3.0 adalah bilangan desimal.'],
+    ['Hasil "5" + "3" adalah...', ['8', '"53"', 'Error', '"8"'], 1, 'Dua string disambung, bukan dijumlahkan.'],
+    ['Hasil int(7.8) adalah...', ['8', '7', '7.8', 'Error'], 1, 'int memotong bagian desimal, tidak membulatkan.'],
+    ['Hasil 17 // 5 dan 17 % 5 adalah...', ['3 dan 2', '3.4 dan 2', '2 dan 3', '3 dan 3'], 0, '17 dibagi 5 adalah 3 sisa 2, karena 5 x 3 + 2 = 17.'],
+    ['Untuk s = "Python", s[1:4] menghasilkan...', ['"Pyt"', '"yth"', '"ytho"', '"thon"'], 1, 'Indeks 1 sampai sebelum 4: y, t, h.'],
+    ['f"{0.256:.1%}" menghasilkan...', ['0.3', '25.6%', '0.256%', '26%'], 1, 'Format persen mengalikan 100 dan menampilkan satu desimal.'],
+    ['Nilai yang dikembalikan input() bertipe...', ['int', 'float', 'str', 'Tergantung masukan'], 2, 'input selalu mengembalikan teks dan perlu dikonversi untuk berhitung.'],
+  ]),
 });
