@@ -44,6 +44,23 @@ ${o.contoh}
   solution: o.solution || '# Proyek dikerjakan mandiri. Lihat bagian "Contoh hasil yang diharapkan" dan kriteria penilaian.\n',
   test: 'assert True',
 });
+// Artikel dengan judul topik eksplisit: A({ judul, tujuan, isi, ringkasan, tugas, starter, solution, test }).
+// Judul disalin ke data/kelas.js oleh tests/judul_materi.js --tulis.
+window.A = (o) => ({ ...window.MATERI_ART(o), judul: o.judul });
+// Dataset latihan bersama (kode Python yang membuat DataFrame), dipakai di contoh dan latihan agar tiap blok tetap mandiri.
+window.DATA_PY = {
+  toko: `import pandas as pd
+toko = pd.DataFrame({
+    "tanggal": ["2024-01-03", "2024-01-03", "2024-01-05", "2024-01-08", "2024-01-09", "2024-01-12",
+                "2024-02-02", "2024-02-06", "2024-02-10", "2024-02-14", "2024-02-20", "2024-02-27"],
+    "kota": ["Bandung", "Jakarta", "Jakarta", "Surabaya", "Bandung", "Jakarta",
+             "Surabaya", "Jakarta", "Bandung", "Jakarta", "Surabaya", "Bandung"],
+    "produk": ["Kopi", "Teh", "Kopi", "Roti", "Teh", "Kopi", "Kopi", "Roti", "Kopi", "Teh", "Roti", "Kopi"],
+    "jumlah": [3, 5, 2, 4, 1, 6, 2, 3, 4, 2, 5, 1],
+    "harga": [25000, 15000, 25000, 18000, 15000, 25000, 25000, 18000, 25000, 15000, 18000, 25000],
+})
+toko["omzet"] = toko["jumlah"] * toko["harga"]`,
+};
 // Posisi jawaban benar diputar secara deterministik per soal supaya tidak menumpuk di satu pilihan (urutan opsi tetap, hanya diputar).
 const putarOpsi = (quiz) => quiz.map((s, i) => {
   const r = (i * 3 + 1) % 4;

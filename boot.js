@@ -1,8 +1,7 @@
 // Pemuat aplikasi: data belajar dibaca dari SQLite DULU, baru skrip aplikasi dimuat (urutan terjaga).
 // Skrip aplikasi membaca data saat dimuat, jadi data harus sudah siap sebelum skrip-skrip itu berjalan.
 window.APP_SCRIPTS = [
-  'lessons/01-python.js', 'lessons/02-numpy.js', 'lessons/03-pandas.js', 'lessons/04-visualisasi.js',
-  'lessons/05-statistik.js', 'lessons/06-ml.js', 'lessons/07-ujian.js', 'lessons/08-proyek.js',
+  'lessons/01-python.js',
   'data/kelas.js', 'materi/helper.js', 'materi/sql.js', 'materi/k1-m0.js', 'materi/k1-m1.js', 'materi/k1-m2.js', 'materi/k1-m3.js', 'materi/k1-m4.js', 'materi/k1-m5.js', 'materi/k1-m6.js', 'materi/k1-m7.js',
   'materi/k2-m0.js', 'materi/k2-m1.js', 'materi/k2-m2.js', 'materi/k2-m3.js', 'materi/k2-m4.js', 'materi/k2-m5.js',
   'materi/k3-m0.js', 'materi/k3-m1.js', 'materi/k3-m2.js', 'materi/k3-m3.js', 'materi/k3-m4.js', 'materi/k3-m5.js', 'materi/k3-m6.js', 'materi/k3-m7.js', 'materi/k3-m8.js', 'materi/k3-m9.js', 'materi/k3-m10.js', 'materi/k3-m11.js', 'materi/k3-m12.js', 'materi/k3-m13.js',

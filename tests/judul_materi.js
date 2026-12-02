@@ -18,6 +18,7 @@ for (const k of window.KELAS) for (const m of k.modul) for (const b of m.butir) 
   if (b.pelajaran) continue;
   const c = window.MATERI[b.id];
   if (!c) continue;
+  if (c.judul) { hasil[b.id] = c.judul; continue; }
   if (b.jenis === 'ujian') { hasil[b.id] = 'Ujian Modul ' + m.nomor; continue; }
   const isi = c.html.replace(/<div class="note">[\s\S]*?<\/div>/, '');
   if (b.jenis === 'artikel') {

@@ -1,287 +1,133 @@
-// Kelas 1, Modul 3: Menjelajahi Analisis Data (3 artikel + 1 ujian).
+// Kelas 1 Belajar Dasar Data Science, Modul 3: Menjelajahi Analisis Data.
+// Urutan: proses analisis & EDA -> pembersihan data -> visualisasi & komunikasi -> ujian.
 Object.assign(window.MATERI, {
-  'k1-m3-b1': MATERI_ART({
-    tujuan: 'Kamu memahami tujuan dan langkah-langkah exploratory data analysis (EDA) dan bisa melakukan pemeriksaan awal pada sebuah dataset kecil.',
-    isi: `
-<h3>Kenalan dulu sebelum menganalisis</h3>
-<p>Bayangkan kamu diberi file berisi data pesanan sebuah toko online. Apakah kamu langsung membuat model prediksi? Tentu tidak. Kamu perlu <b>berkenalan</b> dengan datanya: berapa baris, kolom apa saja, apakah ada yang kosong, dan seperti apa sebarannya. Proses itu disebut <b>exploratory data analysis (EDA)</b>, atau analisis data eksploratif.</p>
-<p>EDA punya tiga tujuan utama:</p>
-<ul>
-<li><b>Memahami</b> isi dan bentuk data.</li>
-<li><b>Menemukan masalah</b> seperti nilai kosong, duplikat, atau angka yang tidak masuk akal.</li>
-<li><b>Membentuk dugaan</b> yang bisa diuji, misalnya "pesanan di akhir pekan lebih besar".</li>
-</ul>
-<h3>Langkah umum EDA</h3>
-<ol>
-<li><b>Lihat bentuknya</b>: jumlah baris dan kolom, serta tipe tiap kolom.</li>
-<li><b>Intip beberapa baris</b> pertama untuk merasakan isinya.</li>
-<li><b>Hitung nilai kosong</b> di setiap kolom.</li>
-<li><b>Ringkas kolom numerik</b>: minimum, maksimum, rata-rata, median.</li>
-<li><b>Ringkas kolom kategori</b>: kategori apa saja dan berapa banyak masing-masing.</li>
-<li><b>Cari hubungan</b> antar kolom lewat grafik atau korelasi.</li>
-</ol>
-<h3>Contoh: EDA manual pada data pesanan</h3>
-<p>Tiap pesanan kita simpan sebagai dictionary, dan seluruh dataset adalah list berisi dictionary tersebut. Itu mirip tabel: satu dictionary = satu baris.</p>
-<pre class="run"><code>pesanan = [
-    {"kota": "Jakarta", "total": 150000, "metode": "transfer"},
-    {"kota": "Bandung", "total": 90000, "metode": "cod"},
-    {"kota": "Jakarta", "total": None, "metode": "transfer"},
-    {"kota": "Surabaya", "total": 240000, "metode": "cod"},
-    {"kota": "Jakarta", "total": 120000, "metode": "ewallet"},
-]
+  'k1-m3-b1': A({
+    judul: 'Proses Analisis Data dan Exploratory Data Analysis (EDA)',
+    tujuan: 'Kamu bisa menjalankan langkah analisis data dari pertanyaan sampai kesimpulan dan melakukan EDA dasar dengan pandas.',
+    isi: `<h3>Enam langkah analisis data</h3>
+<ol><li><b>Tanya</b>: rumuskan pertanyaan yang spesifik dan terukur.</li>
+<li><b>Siapkan</b>: kumpulkan data yang relevan dan pahami kamus datanya.</li>
+<li><b>Proses</b>: bersihkan dan rapikan data.</li>
+<li><b>Analisis</b>: hitung, kelompokkan, bandingkan, cari pola.</li>
+<li><b>Bagikan</b>: sampaikan temuan lewat tabel atau grafik.</li>
+<li><b>Bertindak</b>: rekomendasi dan keputusan.</li></ol>
+<h3>Exploratory Data Analysis</h3>
+<p>EDA adalah tahap mengenal data sebelum menyimpulkan apa pun. Pertanyaan yang dijawab EDA:</p>
+<ul><li>Berapa baris dan kolom, apa tipe tiap kolom? (<code>shape</code>, <code>dtypes</code>, <code>info()</code>)</li>
+<li>Bagaimana sebaran kolom angka? (<code>describe()</code>)</li>
+<li>Berapa frekuensi tiap kategori? (<code>value_counts()</code>)</li>
+<li>Bagaimana hubungan antar kolom? (<code>groupby</code>, <code>pivot_table</code>, korelasi)</li></ul>
+<pre class="run"><code>${DATA_PY.toko}
+print(toko.shape)
+print(toko.dtypes)
+print(toko.describe())
+print(toko["produk"].value_counts())
+print(toko.groupby("produk")[["jumlah", "omzet"]].sum().sort_values("omzet", ascending=False))</code></pre>
+<p>Dari EDA singkat ini kita tahu: 12 transaksi, kopi paling sering dibeli dan menyumbang omzet terbesar, dan jumlah per transaksi berkisar 1 sampai 6 barang.</p>`,
+    ringkasan: ['Analisis data: tanya, siapkan, proses, analisis, bagikan, bertindak.', 'EDA mengenal ukuran, tipe, sebaran, kategori, dan hubungan antar kolom.', 'describe, value_counts, dan groupby adalah alat EDA utama di pandas.'],
+    tugas: '<p>Tulis fungsi <code>produk_terlaris(df)</code> yang mengembalikan nama produk dengan total <b>jumlah</b> barang terjual terbanyak.</p>',
+    starter: `${DATA_PY.toko}
 
-print("Jumlah baris:", len(pesanan))
-print("Kolom:", list(pesanan[0].keys()))
-print("Baris pertama:", pesanan[0])
+def produk_terlaris(df):
+    return ""
 
-kosong = sum(1 for p in pesanan if p["total"] is None)
-print("Total kosong:", kosong)</code></pre>
-<p>Dua baris kode terakhir mencontohkan generator: <code>sum(1 for ... if ...)</code> menghitung berapa banyak baris yang memenuhi syarat.</p>
-<h3>Contoh: meringkas kolom numerik dan kategori</h3>
-<pre class="run"><code>import statistics
-
-pesanan = [
-    {"kota": "Jakarta", "total": 150000}, {"kota": "Bandung", "total": 90000},
-    {"kota": "Jakarta", "total": None}, {"kota": "Surabaya", "total": 240000},
-    {"kota": "Jakarta", "total": 120000},
-]
-total = [p["total"] for p in pesanan if p["total"] is not None]
-print("Min:", min(total), "| Maks:", max(total))
-print("Rata-rata:", statistics.mean(total), "| Median:", statistics.median(total))
-
-per_kota = {}
-for p in pesanan:
-    per_kota[p["kota"]] = per_kota.get(p["kota"], 0) + 1
-print("Pesanan per kota:", per_kota)</code></pre>
-<p>Dari ringkasan ini saja kita sudah menemukan satu masalah (satu total kosong) dan satu pola (Jakarta mendominasi). Itulah gunanya EDA: ia mengarahkan pertanyaan berikutnya.</p>
-<h3>Studi kasus kecil: apa yang akan kamu curigai?</h3>
-<p>Misalkan dari EDA kamu melihat total pesanan minimum bernilai -50000. Pesanan tidak mungkin bernilai negatif. Kemungkinannya: retur yang dicatat sebagai pesanan, salah ketik, atau kesalahan sistem. Menemukan hal seperti ini sebelum membuat model menyelamatkan kamu dari kesimpulan yang salah.</p>`,
-    ringkasan: [
-      'EDA adalah pemeriksaan awal untuk memahami data, menemukan masalah, dan membentuk dugaan.',
-      'Langkah dasarnya: lihat bentuk, intip baris, hitung nilai kosong, ringkas kolom numerik dan kategori.',
-      'Satu baris data bisa dibayangkan sebagai satu dictionary, dan seluruh tabel sebagai list berisi dictionary.',
-    ],
-    tugas: `<p>Tulis fungsi <code>hitung_kosong(data, kolom)</code> yang mengembalikan banyaknya baris di <code>data</code> (list of dictionary) yang nilai <code>kolom</code>-nya <code>None</code>. Setelah itu panggil untuk kolom <code>"umur"</code> dan simpan hasilnya di <code>kosong_umur</code>.</p>`,
-    starter: `siswa = [
-    {"nama": "Ani", "umur": 15},
-    {"nama": "Bima", "umur": None},
-    {"nama": "Citra", "umur": 16},
-    {"nama": "Dodi", "umur": None},
-]
-
-def hitung_kosong(data, kolom):
-    # tulis logikamu
-    return None
-
-kosong_umur = None
-print(kosong_umur)
+print(produk_terlaris(toko))
 `,
-    solution: `siswa = [
-    {"nama": "Ani", "umur": 15},
-    {"nama": "Bima", "umur": None},
-    {"nama": "Citra", "umur": 16},
-    {"nama": "Dodi", "umur": None},
-]
+    solution: `${DATA_PY.toko}
 
-def hitung_kosong(data, kolom):
-    return sum(1 for baris in data if baris[kolom] is None)
+def produk_terlaris(df):
+    return df.groupby("produk")["jumlah"].sum().idxmax()
 
-kosong_umur = hitung_kosong(siswa, "umur")
-print(kosong_umur)
+print(produk_terlaris(toko))
 `,
-    test: `assert hitung_kosong(siswa, "umur") == 2, "ada 2 umur kosong"
-assert hitung_kosong(siswa, "nama") == 0, "nama tidak ada yang kosong"
-assert kosong_umur == 2, "simpan hasil pemanggilan di kosong_umur"`,
+    test: 'assert produk_terlaris(toko) == "Kopi"\nimport pandas as pd\nassert produk_terlaris(pd.DataFrame({"produk": ["A", "B", "B"], "jumlah": [5, 2, 4]})) == "B"',
   }),
 
-  'k1-m3-b2': MATERI_ART({
-    tujuan: 'Kamu bisa menjalankan alur pembersihan data dasar: menyeragamkan teks, mengubah tipe, menangani nilai kosong, dan membuang duplikat.',
-    isi: `
-<h3>Kenapa data hampir selalu perlu dibersihkan</h3>
-<p>Data di dunia nyata datang dari manusia yang mengetik di formulir, sistem yang berbeda-beda, dan sensor yang sesekali salah baca. Karena itu data hampir tidak pernah langsung siap dianalisis. Para praktisi sering menyebut bahwa sebagian besar waktu proyek dihabiskan untuk menyiapkan data.</p>
-<p>Pembersihan bukan menebak-nebak. Ia mengikuti beberapa langkah yang bisa diulang:</p>
-<ol>
-<li><b>Menyeragamkan teks</b>: hapus spasi berlebih, samakan huruf besar kecil.</li>
-<li><b>Memperbaiki tipe data</b>: angka yang tersimpan sebagai teks ("15000") diubah menjadi bilangan.</li>
-<li><b>Menangani nilai kosong</b>: buang baris, atau isi dengan nilai wajar seperti median.</li>
-<li><b>Membuang duplikat</b>: baris yang sama persis tidak boleh dihitung dua kali.</li>
-<li><b>Memeriksa nilai mustahil</b>: harga negatif, tanggal di masa depan, dan sebagainya.</li>
-</ol>
-<h3>Contoh: membersihkan data katalog produk</h3>
-<pre class="run"><code>mentah = [
-    {"produk": "  kopi susu ", "harga": "18000"},
-    {"produk": "TEH TARIK", "harga": "15000"},
-    {"produk": "kopi susu", "harga": "18000"},     # duplikat setelah dirapikan
-    {"produk": "roti bakar", "harga": None},       # harga kosong
-]
-
-bersih = []
-sudah = set()
-for baris in mentah:
-    if baris["harga"] is None:
-        continue                                   # lewati yang kosong
-    produk = baris["produk"].strip().title()       # rapikan teks
-    harga = int(baris["harga"])                    # teks -> bilangan
-    kunci = (produk, harga)
-    if kunci in sudah:
-        continue                                   # lewati duplikat
-    sudah.add(kunci)
-    bersih.append({"produk": produk, "harga": harga})
-
-print(bersih)</code></pre>
-<p>Perhatikan urutannya. Duplikat baru ketahuan setelah teks dirapikan: "  kopi susu " dan "kopi susu" tampak berbeda sampai kita memanggil <code>strip()</code>. Kalau urutannya terbalik, duplikat lolos.</p>
-<h3>Mengisi nilai kosong dengan median</h3>
-<p>Kadang membuang baris terlalu boros, terutama bila data sedikit. Alternatifnya mengisi dengan nilai wajar. Median lebih aman daripada rata-rata karena tidak terpengaruh pencilan.</p>
-<pre class="run"><code>import statistics
-
-umur = [24, 31, None, 28, None, 35]
-terisi = [u for u in umur if u is not None]
-tengah = statistics.median(terisi)
-
-lengkap = [u if u is not None else tengah for u in umur]
-print("Median:", tengah)
-print(lengkap)</code></pre>
-<p>Ekspresi <code>u if u is not None else tengah</code> artinya: pakai <code>u</code> jika ada, kalau tidak pakai <code>tengah</code>. Mengisi nilai kosong mengubah data, jadi catat keputusan itu dalam laporan agar orang lain tahu.</p>
-<h3>Studi kasus kecil: dampak membersihkan</h3>
-<p>Sebuah toko menghitung rata-rata harga dari data mentah di atas dan mendapat hasil yang tidak masuk akal karena harga bertipe teks dan ada yang kosong. Setelah dibersihkan, ia memperoleh rata-rata dari tiga harga valid. Perbedaan kecil seperti ini bisa mengubah keputusan, misalnya menentukan harga jual yang baru.</p>`,
-    ringkasan: [
-      'Pembersihan data mengikuti langkah berulang: rapikan teks, perbaiki tipe, tangani kosong, buang duplikat, periksa nilai mustahil.',
-      'Urutan penting: rapikan teks dulu agar duplikat yang tersembunyi terlihat.',
-      'Mengisi nilai kosong dengan median adalah pilihan aman, dan keputusan ini harus dicatat.',
-    ],
-    tugas: `<p>Lengkapi fungsi <code>bersihkan(data)</code>. Untuk tiap baris: lewati bila <code>"harga"</code> adalah <code>None</code>, rapikan <code>"produk"</code> dengan <code>strip().title()</code>, ubah <code>"harga"</code> menjadi <code>int</code>, dan lewati baris yang sama persis dengan yang sudah ada. Kembalikan list baris bersih.</p>`,
-    starter: `def bersihkan(data):
-    hasil = []
-    # tulis logikamu
-    return hasil
-
-mentah = [
-    {"produk": " es teh ", "harga": "5000"},
-    {"produk": "Es Teh", "harga": "5000"},
-    {"produk": "nasi uduk", "harga": None},
-    {"produk": "bakso", "harga": "20000"},
-]
-print(bersihkan(mentah))
-`,
-    solution: `def bersihkan(data):
-    hasil = []
-    sudah = set()
-    for baris in data:
-        if baris["harga"] is None:
-            continue
-        produk = baris["produk"].strip().title()
-        harga = int(baris["harga"])
-        if (produk, harga) in sudah:
-            continue
-        sudah.add((produk, harga))
-        hasil.append({"produk": produk, "harga": harga})
-    return hasil
-
-mentah = [
-    {"produk": " es teh ", "harga": "5000"},
-    {"produk": "Es Teh", "harga": "5000"},
-    {"produk": "nasi uduk", "harga": None},
-    {"produk": "bakso", "harga": "20000"},
-]
-print(bersihkan(mentah))
-`,
-    test: `uji = [
-    {"produk": " es teh ", "harga": "5000"},
-    {"produk": "Es Teh", "harga": "5000"},
-    {"produk": "nasi uduk", "harga": None},
-    {"produk": "bakso", "harga": "20000"},
-]
-assert bersihkan(uji) == [{"produk": "Es Teh", "harga": 5000}, {"produk": "Bakso", "harga": 20000}], "hasil harus 2 baris bersih: Es Teh 5000 dan Bakso 20000"
-assert bersihkan([]) == [], "data kosong menghasilkan list kosong"`,
+  'k1-m3-b2': A({
+    judul: 'Membersihkan Data: Nilai Kosong, Duplikat, dan Format',
+    tujuan: 'Kamu bisa menangani nilai kosong, baris duplikat, penulisan tidak seragam, dan tipe data yang salah.',
+    isi: `<h3>Masalah yang paling sering</h3>
+<table><thead><tr><th>Masalah</th><th>Cara mendeteksi</th><th>Cara menangani</th></tr></thead><tbody>
+<tr><td>Nilai kosong</td><td><code>df.isna().sum()</code></td><td>hapus baris (<code>dropna</code>) atau isi (<code>fillna</code> dengan median/modus)</td></tr>
+<tr><td>Duplikat</td><td><code>df.duplicated().sum()</code></td><td><code>drop_duplicates()</code></td></tr>
+<tr><td>Penulisan tidak seragam</td><td><code>df["kota"].unique()</code></td><td><code>.str.strip().str.title()</code></td></tr>
+<tr><td>Tipe salah</td><td><code>df.dtypes</code></td><td><code>pd.to_numeric</code>, <code>pd.to_datetime</code></td></tr>
+<tr><td>Nilai tidak masuk akal</td><td>filter, misalnya jumlah &lt; 0</td><td>perbaiki dari sumber atau hapus</td></tr></tbody></table>
+<h3>Urutan yang aman</h3>
+<p>Rapikan teks dulu, baru hapus duplikat, karena " jakarta" dan "Jakarta" baru terdeteksi sama setelah dirapikan. Selalu kerjakan pada salinan dan catat setiap keputusan.</p>
+<pre class="run"><code>import pandas as pd
+kotor = pd.DataFrame({
+    "kota": [" jakarta", "Jakarta", "BANDUNG", None],
+    "jumlah": ["2", "2", "3", "1"],
+})
+bersih = kotor.copy()
+bersih["kota"] = bersih["kota"].str.strip().str.title().fillna("Tidak Diketahui")
+bersih["jumlah"] = pd.to_numeric(bersih["jumlah"])
+bersih = bersih.drop_duplicates().reset_index(drop=True)
+print(bersih)
+print(bersih.dtypes)</code></pre>`,
+    ringkasan: ['Masalah umum: nilai kosong, duplikat, penulisan tidak seragam, tipe salah, nilai tak masuk akal.', 'Rapikan teks sebelum menghapus duplikat.', 'Bersihkan pada salinan dan dokumentasikan keputusan.'],
+    tugas: '<p>Tulis fungsi <code>bersihkan(df)</code> dengan kolom <code>kota</code> (teks) dan <code>jumlah</code> (teks angka) yang: merapikan kota dengan <code>strip</code> dan <code>title</code>, mengubah jumlah menjadi angka, membuang baris yang kotanya kosong, menghapus duplikat, lalu <code>reset_index(drop=True)</code>.</p>',
+    starter: 'import pandas as pd\n\ndef bersihkan(df):\n    return df\n\nkotor = pd.DataFrame({"kota": [" jakarta", "Jakarta", "BANDUNG", None], "jumlah": ["2", "2", "3", "1"]})\nprint(bersihkan(kotor))\n',
+    solution: 'import pandas as pd\n\ndef bersihkan(df):\n    d = df.copy()\n    d["kota"] = d["kota"].str.strip().str.title()\n    d["jumlah"] = pd.to_numeric(d["jumlah"])\n    d = d.dropna(subset=["kota"]).drop_duplicates()\n    return d.reset_index(drop=True)\n\nkotor = pd.DataFrame({"kota": [" jakarta", "Jakarta", "BANDUNG", None], "jumlah": ["2", "2", "3", "1"]})\nprint(bersihkan(kotor))\n',
+    test: 'import pandas as pd\nkotor = pd.DataFrame({"kota": [" jakarta", "Jakarta", "BANDUNG", None], "jumlah": ["2", "2", "3", "1"]})\nh = bersihkan(kotor)\nassert h["kota"].tolist() == ["Jakarta", "Bandung"]\nassert h["jumlah"].tolist() == [2, 3]\nassert len(kotor) == 4',
   }),
 
-  'k1-m3-b3': MATERI_ART({
-    tujuan: 'Kamu bisa memilih jenis grafik yang sesuai dengan pertanyaan, membaca grafik dengan kritis, dan membuat grafik batang sederhana berbasis teks.',
-    isi: `
-<h3>Mata lebih cepat dari tabel</h3>
-<p>Otak manusia menangkap pola visual jauh lebih cepat daripada deretan angka. Dua puluh baris tabel sulit dibandingkan, sementara satu grafik batang langsung memperlihatkan siapa yang tertinggi. Itulah sebabnya visualisasi menjadi bagian inti EDA dan penyampaian hasil.</p>
-<h3>Memilih grafik berdasarkan pertanyaan</h3>
-<ul>
-<li><b>Membandingkan kategori</b> (omzet per cabang): grafik batang.</li>
-<li><b>Perubahan dari waktu ke waktu</b> (penjualan per bulan): grafik garis.</li>
-<li><b>Sebaran satu variabel</b> (distribusi umur pelanggan): histogram.</li>
-<li><b>Hubungan dua variabel numerik</b> (iklan vs penjualan): scatter plot (diagram pencar).</li>
-<li><b>Bagian dari keseluruhan</b> (porsi metode bayar): diagram lingkaran, tetapi hanya untuk sedikit kategori. Untuk banyak kategori batang lebih mudah dibaca.</li>
-</ul>
-<p>Di kelas-kelas berikutnya kamu akan membuat grafik sungguhan dengan pustaka matplotlib. Untuk sekarang, kita pahami prinsipnya memakai grafik batang yang digambar dari teks.</p>
-<h3>Contoh: grafik batang dari teks</h3>
-<pre class="run"><code>omzet = {"Jakarta": 80, "Bandung": 45, "Surabaya": 60, "Medan": 30}    # juta rupiah
+  'k1-m3-b3': A({
+    judul: 'Visualisasi Data dan Menyampaikan Temuan',
+    tujuan: 'Kamu bisa memilih jenis grafik yang tepat, membuatnya dengan matplotlib, dan menulis kesimpulan yang jelas.',
+    isi: `<h3>Pilih grafik sesuai pesan</h3>
+<table><thead><tr><th>Pesan</th><th>Grafik</th></tr></thead><tbody>
+<tr><td>Membandingkan kategori</td><td>batang (bar)</td></tr>
+<tr><td>Perubahan dari waktu ke waktu</td><td>garis (line)</td></tr>
+<tr><td>Sebaran satu variabel</td><td>histogram, boxplot</td></tr>
+<tr><td>Hubungan dua variabel angka</td><td>scatter</td></tr>
+<tr><td>Komposisi dengan sedikit bagian</td><td>batang bertumpuk (hindari pie dengan banyak irisan)</td></tr></tbody></table>
+<h3>Ciri grafik yang baik</h3>
+<ul><li>Judul menyatakan pesan, misalnya "Kopi menyumbang 57% omzet", bukan sekadar "Omzet".</li>
+<li>Sumbu diberi label dan satuan.</li><li>Batang diurutkan, sumbu y dimulai dari nol.</li><li>Satu grafik, satu pesan.</li></ul>
+<pre class="run"><code>import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+${DATA_PY.toko}
+per_produk = toko.groupby("produk")["omzet"].sum().sort_values(ascending=False)
+fig, ax = plt.subplots()
+ax.bar(per_produk.index, per_produk.values)
+ax.set_title("Kopi menyumbang omzet terbesar")
+ax.set_ylabel("Omzet (Rp)")
+print(per_produk)
+plt.close(fig)</code></pre>
+<h3>Menulis temuan</h3>
+<p>Gunakan pola: <b>kesimpulan, bukti, tindakan</b>. Contoh: "Kopi menyumbang 57% omzet Januari sampai Februari (Rp450.000 dari Rp786.000). Disarankan menjaga stok kopi dan menguji paket kopi dan roti."</p>`,
+    ringkasan: ['Pilih grafik sesuai pesan: batang untuk perbandingan, garis untuk tren, scatter untuk hubungan.', 'Grafik yang baik punya judul berisi pesan, label sumbu, dan urutan yang jelas.', 'Sampaikan temuan dengan pola kesimpulan, bukti, tindakan.'],
+    tugas: '<p>Tulis fungsi <code>pangsa_omzet(df, produk)</code> yang mengembalikan persentase omzet produk tertentu terhadap total omzet, dibulatkan 1 desimal.</p>',
+    starter: `${DATA_PY.toko}
 
-for kota, nilai in omzet.items():
-    batang = "#" * (nilai // 5)          # satu # mewakili 5 juta
-    print(f"{kota:10} {batang} {nilai}")</code></pre>
-<p><code>{kota:10}</code> melebarkan teks menjadi 10 karakter agar batangnya sejajar, dan <code>"#" * 16</code> mengulang karakter 16 kali. Hanya dengan beberapa baris kita sudah melihat Jakarta unggul dan Medan paling kecil.</p>
-<h3>Hati-hati dengan grafik yang menyesatkan</h3>
-<p>Grafik bisa dipakai untuk menjelaskan, tetapi juga bisa mengecoh, sengaja atau tidak.</p>
-<ul>
-<li><b>Sumbu tidak mulai dari nol</b> pada grafik batang membuat selisih kecil terlihat besar.</li>
-<li><b>Terlalu banyak warna atau kategori</b> membuat pesan hilang.</li>
-<li><b>Tanpa judul dan satuan</b> membuat pembaca menebak-nebak.</li>
-<li><b>Potongan waktu yang dipilih-pilih</b> bisa menyembunyikan tren sebenarnya.</li>
-</ul>
-<pre class="run"><code>a, b = 98, 100
-selisih_nyata = (b - a) / a * 100
-print("Selisih sebenarnya hanya", round(selisih_nyata, 1), "persen")
-# Bila sumbu grafik dimulai dari 97, batang b tampak 3 kali lebih tinggi dari a.
-print("Tinggi tampak (sumbu mulai 97):", a - 97, "vs", b - 97)</code></pre>
-<h3>Studi kasus kecil: dua grafik, satu data</h3>
-<p>Sebuah aplikasi memperlihatkan jumlah pengguna aktif 98 ribu bulan lalu dan 100 ribu bulan ini. Grafik pertama (sumbu mulai dari 0) menampilkan dua batang hampir setara. Grafik kedua (sumbu mulai dari 97 ribu) menampilkan batang kedua tiga kali lebih tinggi. Datanya sama, kesan yang diterima pembaca berbeda jauh. Pegang aturan sederhana: jujurlah pada skala, beri judul dan satuan, dan pilih jenis grafik sesuai pertanyaan.</p>`,
-    ringkasan: [
-      'Pilih grafik sesuai pertanyaan: batang untuk membandingkan, garis untuk tren, histogram untuk sebaran, scatter untuk hubungan.',
-      'Grafik batang sederhana bisa dibuat dari teks dengan mengulang karakter sebanyak nilainya.',
-      'Skala, judul, dan satuan yang jujur mencegah grafik menyesatkan pembaca.',
-    ],
-    tugas: `<p>Buat fungsi <code>baris_batang(nama, nilai)</code> yang mengembalikan teks <code>nama</code>, lalu spasi, lalu <code>"#"</code> sebanyak <code>nilai</code>, lalu spasi dan <code>nilai</code>. Contoh: <code>baris_batang("A", 3)</code> menghasilkan <code>"A ### 3"</code>.</p>`,
-    starter: `def baris_batang(nama, nilai):
-    # kembalikan teks batangnya
-    return None
+def pangsa_omzet(df, produk):
+    return 0.0
 
-for nama, nilai in [("Senin", 4), ("Selasa", 2)]:
-    print(baris_batang(nama, nilai))
+print(pangsa_omzet(toko, "Kopi"))
 `,
-    solution: `def baris_batang(nama, nilai):
-    return f"{nama} {'#' * nilai} {nilai}"
+    solution: `${DATA_PY.toko}
 
-for nama, nilai in [("Senin", 4), ("Selasa", 2)]:
-    print(baris_batang(nama, nilai))
+def pangsa_omzet(df, produk):
+    total = df["omzet"].sum()
+    bagian = df.loc[df["produk"] == produk, "omzet"].sum()
+    return round(100 * bagian / total, 1)
+
+print(pangsa_omzet(toko, "Kopi"))
 `,
-    test: `assert baris_batang("A", 3) == "A ### 3"
-assert baris_batang("Senin", 4) == "Senin #### 4"
-assert baris_batang("X", 0) == "X  0", "nilai 0 menghasilkan batang kosong"`,
+    test: 'assert pangsa_omzet(toko, "Kopi") == 57.3\nassert pangsa_omzet(toko, "Teh") == 15.3\nassert pangsa_omzet(toko, "Susu") == 0.0',
   }),
 
-  'k1-m3-b4': MATERI_UJIAN([
-    { q: 'Tujuan utama exploratory data analysis (EDA) adalah...',
-      options: ['Langsung membuat model prediksi', 'Memahami data, menemukan masalah, dan membentuk dugaan', 'Menghapus semua data yang aneh', 'Menyimpan data ke basis data'], answer: 1,
-      why: 'EDA adalah tahap berkenalan dengan data sebelum analisis lebih lanjut. Hasilnya adalah pemahaman, daftar masalah data, dan dugaan untuk diuji.' },
-    { q: 'Dalam Python, satu baris tabel yang disimpan sebagai dictionary biasanya terdiri dari...',
-      options: ['Nomor indeks saja', 'Hanya nilai tanpa nama', 'Pasangan nama kolom dan nilainya', 'Satu angka saja'], answer: 2,
-      why: 'Kunci dictionary mewakili nama kolom dan nilainya mewakili isi sel pada baris itu.' },
-    { q: 'Mengapa data sebaiknya dirapikan teksnya (misalnya strip dan title) sebelum membuang duplikat?',
-      options: ['Supaya kode lebih pendek', 'Karena duplikat tidak boleh dibuang', 'Agar data bertambah banyak', 'Karena duplikat yang tampak berbeda karena spasi atau huruf besar baru terdeteksi setelah dirapikan'], answer: 3,
-      why: '"  kopi susu " dan "Kopi Susu" sama secara makna tetapi berbeda sebagai teks. Setelah dirapikan barulah keduanya dikenali sebagai duplikat.' },
-    { q: 'Kolom umur berisi [24, 31, None, 28, None, 35]. Cara paling aman mengisi nilai kosong dengan satu angka adalah...',
-      options: ['Mengisi dengan median nilai yang ada', 'Mengisi dengan 0', 'Mengisi dengan angka terbesar', 'Mengisi dengan jumlah baris'], answer: 0,
-      why: 'Median mewakili nilai tengah dan tidak mudah terpengaruh pencilan. Mengisi 0 akan menurunkan rata-rata umur secara keliru.' },
-    { q: 'Untuk melihat perubahan penjualan dari bulan ke bulan, grafik yang paling tepat adalah...',
-      options: ['Diagram lingkaran', 'Histogram', 'Grafik garis', 'Tabel tanpa grafik'], answer: 2,
-      why: 'Grafik garis memperlihatkan tren dari waktu ke waktu dengan jelas.' },
-    { q: 'Untuk melihat hubungan antara biaya iklan dan jumlah penjualan, grafik yang cocok adalah...',
-      options: ['Scatter plot', 'Diagram lingkaran', 'Grafik batang kategori', 'Daftar bernomor'], answer: 0,
-      why: 'Scatter plot menampilkan pasangan dua variabel numerik sehingga pola hubungan terlihat.' },
-    { q: 'Grafik batang dengan sumbu vertikal dimulai dari 97, padahal datanya 98 dan 100, akan...',
-      options: ['Menampilkan selisih sesuai kenyataan', 'Membuat selisih kecil tampak sangat besar', 'Membuat data lebih akurat', 'Tidak berpengaruh sama sekali'], answer: 1,
-      why: 'Batang menampilkan panjang, dan memotong sumbu mengubah perbandingan tinggi batang sehingga selisih 2 persen tampak seperti 3 kali lipat.' },
-    { q: 'Hasil EDA menunjukkan total pesanan minimum bernilai -50000. Tindakan terbaik adalah...',
-      options: ['Mengabaikannya', 'Menyelidiki penyebabnya, mungkin retur atau salah catat, lalu memutuskan penanganannya', 'Langsung menghapus seluruh dataset', 'Menganggapnya sebagai hasil terbaik'], answer: 1,
-      why: 'Nilai yang tidak masuk akal adalah petunjuk adanya masalah data. Cari tahu sebabnya sebelum memilih cara menanganinya.' },
-    { q: 'Urutan langkah EDA yang paling masuk akal adalah...',
-      options: ['Buat model, lihat bentuk data, hitung nilai kosong', 'Lihat bentuk data, intip baris, hitung nilai kosong, ringkas kolom', 'Ringkas kolom, hapus data, lihat bentuk', 'Hitung nilai kosong, buat model, intip baris'], answer: 1,
-      why: 'Mulai dari gambaran umum (bentuk dan baris awal), lalu masalah (nilai kosong), kemudian ringkasan kolom dan hubungan antar kolom.' },
-  ], 'Menjelajahi Analisis Data'),
+  'k1-m3-b4': UJI('Menjelajahi Analisis Data', [
+    ['Langkah pertama analisis data adalah...', ['Membuat grafik', 'Merumuskan pertanyaan yang spesifik', 'Melatih model', 'Menghapus data'], 1, 'Pertanyaan menentukan data dan analisis yang dibutuhkan.'],
+    ['Tujuan utama EDA adalah...', ['Membuat model final', 'Mengenal isi, sebaran, dan pola data sebelum menyimpulkan', 'Mengenkripsi data', 'Menghapus kolom'], 1, 'EDA memberi pemahaman awal yang mencegah kesimpulan keliru.'],
+    ['Perintah pandas untuk melihat statistik ringkas kolom angka adalah...', ['df.describe()', 'df.drop()', 'df.merge()', 'df.to_csv()'], 0, 'describe menampilkan jumlah, rata-rata, simpangan baku, minimum, kuartil, dan maksimum.'],
+    ['Mengapa teks perlu dirapikan sebelum menghapus duplikat?', ['Agar file lebih kecil', 'Agar penulisan berbeda dari nilai yang sama terdeteksi sebagai duplikat', 'Agar grafik berwarna', 'Tidak ada alasan'], 1, '" jakarta" dan "Jakarta" baru sama setelah dirapikan.'],
+    ['Kolom jumlah tersimpan sebagai teks. Fungsi yang tepat untuk mengubahnya adalah...', ['pd.to_numeric', 'pd.to_datetime', 'str.upper', 'drop_duplicates'], 0, 'to_numeric mengubah teks angka menjadi tipe numerik.'],
+    ['Untuk menunjukkan tren omzet bulanan, grafik yang paling tepat adalah...', ['Pie', 'Garis', 'Scatter', 'Histogram'], 1, 'Grafik garis menonjolkan perubahan dari waktu ke waktu.'],
+    ['Judul grafik yang paling baik adalah...', ['Grafik 1', 'Omzet', 'Kopi menyumbang omzet terbesar', 'Data'], 2, 'Judul yang menyatakan pesan membuat pembaca langsung menangkap temuannya.'],
+    ['Pola penulisan temuan yang dianjurkan adalah...', ['Tindakan, bukti, kesimpulan', 'Kesimpulan, bukti, tindakan', 'Kode, grafik, kode', 'Hanya angka'], 1, 'Pembaca bisnis butuh inti pesan lebih dulu, lalu dasar dan langkah selanjutnya.'],
+  ]),
 });

@@ -31,21 +31,21 @@ const section = (t) => console.log('\n## ' + t);
   ok(cards.length === 7, '7 kartu kelas');
   ok(cards.every((c, i) => text(c.querySelector('h2')) === KELAS[i].nama), 'nama kelas sesuai dan berurutan');
   ok(cards.every((c, i) => text(c.querySelector('.pill.lv')) === KELAS[i].level), 'level tiap kelas tampil (Dasar/Pemula/Menengah/Mahir)');
-  ok(cards.every((c, i) => text(c.querySelector('.kc-meta')).startsWith(`${KELAS[i].modul.length} modul · ${KELAS[i].jam} jam · `)), 'kartu: jumlah modul dan durasi (jam)');
-  ok(/91 butir/.test(text(cards[2])) && /14 modul · 60 jam/.test(text(cards[2])), 'Kelas 3: 14 modul, 60 jam, 91 butir');
-  ok(/110 jam/.test(text(cards[6])), 'Kelas 7 menampilkan label 110 jam seperti di silabus');
+  ok(cards.every((c, i) => text(c.querySelector('.kc-meta')) === `${KELAS[i].modul.length} modul`), 'kartu: hanya jumlah modul (tanpa jam dan jumlah butir)');
+  ok(/14 modul/.test(text(cards[2])) && !/jam|butir/.test(text(cards[2].querySelector('.kc-meta'))), 'Kelas 3: 14 modul, tanpa label jam');
+  ok(!/\d+ jam/.test(text(d.querySelector('.kv-grid'))), 'tidak ada label jam di daftar kelas');
   ok(cards.every((c) => c.tagName === 'A' && /^#\/kelas\/k\d$/.test(c.getAttribute('href')) && !c.hasAttribute('aria-disabled') && !c.hasAttribute('disabled')), 'semua kelas terbuka (tautan biasa, tidak ada kunci)');
   ok(cards.every((c) => c.querySelector('.bar') && c.querySelector('.pill[class*=st-], .pill.st-belum, .pill')), 'tiap kartu punya progress bar dan status');
   const st = (i) => text(cards[i].querySelector('.kc-row .pill'));
   ok(st(2) === 'Sedang berjalan' && [0, 1, 3, 4, 5, 6].every((i) => st(i) === 'Belum mulai'), 'status: Kelas 3 sedang berjalan (py-1, py-3 selesai), lainnya belum mulai');
   ok(/2\/91 materi tersedia selesai/.test(text(cards[2])) && cards[2].querySelector('.bar i').style.width === '2%', 'Kelas 3: 2 dari 91 materi tersedia selesai, bar 2%');
   ok(/Belum ada materi interaktif/.test(text(cards[3])) && cards[3].querySelector('.bar i').style.width === '0%', 'kelas tanpa materi interaktif: bar kosong, bukan 100% atau palsu');
-  ok(/3\/213/.test(text(d.querySelector('#totalProgress .kv-total-n'))), 'progres total di daftar kelas: 3/213 (np-1 ikut terhitung; 50 butir Kelas 1 kini berisi)');
-  ok(/522 butir di 7 kelas/.test(text($('totalProgress'))) && /185 butir sudah berisi materi, 28 pelajaran/.test(text($('totalProgress'))), 'ringkasan silabus: 522 butir, 185 berisi materi, 28 lepas');
-  ok(/3\/213/.test(text($('progressText'))), 'progres di header: 3/213');
+  ok(/2\/185/.test(text(d.querySelector('#totalProgress .kv-total-n'))), 'progres total di daftar kelas: 2/185 (hanya materi kelas; np-1 lepas tidak terhitung)');
+  ok(/7 kelas, 185 materi tersedia/.test(text($('totalProgress'))) && !/lepas/i.test(text($('totalProgress'))), 'ringkasan: 7 kelas, 185 materi tersedia, tanpa Materi lepas');
+  ok(/2\/185/.test(text($('progressText'))), 'progres di header: 2/185');
   ok($('resumeBtn') && /#\/butir\/k3-m5-b5$/.test($('resumeBtn').getAttribute('href')) && /Perulangan/.test(text($('resumeBtn'))), '"Lanjutkan" membawa ke pelajaran terakhir (py-3 -> butir Kelas 3 Modul 5)');
   const lepasLink = d.querySelector('.kv-lepas');
-  ok(lepasLink && lepasLink.getAttribute('href') === '#/lepas' && /28 pelajaran/.test(text(lepasLink)), 'tautan "Materi lepas" (28 pelajaran)');
+  ok(!lepasLink, 'tautan "Materi lepas" sudah dihapus');
   ok(d.getElementById('chatFab').style.display === 'none', 'tombol tutor tersembunyi di daftar kelas');
 
   // =====================================================================
@@ -57,7 +57,7 @@ const section = (t) => console.log('\n## ' + t);
   const K3 = KELAS[2];
   ok(mods.length === 14 && mods.every((m, i) => text(m.querySelector('.mod-t b')) === K3.modul[i].judul), '14 modul, judul dan urutan sesuai silabus');
   ok(mods.every((m, i) => m.querySelectorAll('.mod-items > li').length === K3.modul[i].butir.length), 'jumlah butir per modul sesuai silabus');
-  ok(mods.every((m, i) => text(m.querySelector('.mod-t small')) === `${K3.modul[i].butir.length} butir · ${K3.modul[i].menit >= 60 ? Math.floor(K3.modul[i].menit / 60) + ' j' + (K3.modul[i].menit % 60 ? ' ' + (K3.modul[i].menit % 60) + ' mnt' : '') : K3.modul[i].menit + ' mnt'}`), 'durasi tiap modul tampil');
+  ok(mods.every((m) => !m.querySelector('.mod-t small')), 'judul modul tanpa jumlah butir dan durasi');
   const open0 = mods.filter((m) => m.classList.contains('open'));
   ok(open0.length === 1 && open0[0].dataset.m === '5', 'hanya modul butir terakhir dibuka (Modul 5) yang terbuka awalnya');
   const h5 = open0[0].querySelector('.mod-h');
@@ -69,7 +69,7 @@ const section = (t) => console.log('\n## ' + t);
   mods[2].querySelector('.mod-h').click();
   const rows2 = [...mods[2].querySelectorAll('a.it')];
   ok(rows2.length === 10 && rows2.slice(0, 6).every((r) => text(r.querySelector('.it-t')).length > 0 && /Artikel/.test(text(r.querySelector('.it-j')))), 'Modul 2: 6 butir artikel dahulu');
-  ok(rows2.every((r) => /^~(\d+ j( \d+ mnt)?|\d+ mnt)$/.test(text(r.querySelector('.it-m')))), 'tiap butir menampilkan durasi (~ = perkiraan)');
+  ok(rows2.every((r) => !r.querySelector('.it-m')), 'butir tidak lagi menampilkan durasi');
   const py1Row = mods[2].querySelector('a.it[data-id="k3-m2-b7"]');
   ok(py1Row && /Variabel & tipe data/.test(text(py1Row)) && /Interaktif/.test(text(py1Row)) && /Kuis coding/.test(text(py1Row)) && py1Row.classList.contains('done'), 'butir pelajaran lama: judul asli, jenis kuis coding, label Interaktif, bertanda selesai');
   ok(py1Row.querySelector('.it-i svg use').getAttribute('href') === '#i-check', 'butir selesai memakai ikon centang');
@@ -81,10 +81,10 @@ const section = (t) => console.log('\n## ' + t);
   ok(/Lanjutkan/.test(text(d.querySelector('.kd-prog .btn-check'))) && /#\/butir\/k3-m0-b1$/.test(d.querySelector('.kd-prog .btn-check').getAttribute('href')), '"Lanjutkan" menuju materi tersedia berikutnya yang belum selesai (butir pertama yang belum selesai)');
   ok(text(d.querySelector('.crumb')).includes('Semua kelas'), 'breadcrumb ke daftar kelas');
   await nav('#/kelas/k7');
-  ok(/110 jam/.test(text(d.querySelector('.kd-info'))) && /Jumlah durasi modul: 109 j 35 mnt/.test(text(d.querySelector('.kd-info'))), 'Kelas 7: label 110 jam + catatan jumlah modul 109 j 35 mnt');
+  ok(/11 modul/.test(text(d.querySelector('.kd-info'))) && !/jam|Jumlah durasi/.test(text(d.querySelector('.kd-info'))), 'Kelas 7: 11 modul, tanpa label jam');
   ok([...d.querySelectorAll('.mod')].length === 11 && d.querySelectorAll('.mod-p.soon').length === 11, 'Kelas 7: 11 modul, semuanya "Segera hadir"');
   await nav('#/kelas/k1');
-  ok(!/Jumlah durasi modul/.test(text(d.querySelector('.kd-info'))), 'catatan jumlah modul hanya muncul bila memang berbeda dari label');
+  ok(!/Jumlah durasi modul/.test(text(d.querySelector('.kd-info'))), 'tidak ada catatan durasi modul');
 
   // =====================================================================
   section('Fase 2: halaman butir, editor, dan tombol lama');
@@ -128,14 +128,14 @@ const section = (t) => console.log('\n## ' + t);
   await nav('#/butir/k4-m0-b1');
   ok(d.body.classList.contains('no-code'), 'panel kode disembunyikan (class no-code) di butir tanpa isi');
   ok(/Materi segera hadir/.test(text(lc)) && text(lc.querySelector('h2')) === w.KELAS[3].modul[0].butir[0].judul, 'placeholder: "Materi segera hadir" + judul butir');
-  ok(/Artikel, sekitar 8 mnt, Kelas 4 Modul 0/.test(text(lc.querySelector('.ph'))), 'placeholder menyebut jenis, durasi perkiraan, kelas dan modul');
+  ok(/Artikel, Kelas 4 Modul 0/.test(text(lc.querySelector('.ph'))) && !/mnt/.test(text(lc.querySelector('.ph'))), 'placeholder menyebut jenis, kelas, dan modul (tanpa durasi)');
   ok(!lc.dataset.lessonId && lc.dataset.itemId === 'k4-m0-b1', 'butir tanpa isi tidak punya lessonId (tutor tidak aktif)');
   ok($('chatFab').style.display === 'none', 'tombol tutor tersembunyi di butir tanpa isi');
   ok(!$('notesPanel').classList.contains('open'), 'panel catatan tertutup di butir tanpa isi');
   ok(d.querySelector('#sidebar .sb-item.active').dataset.id === 'k4-m0-b1' && d.querySelector('#sidebar .sb-item.active').classList.contains('soon'), 'sidebar: butir placeholder aktif');
   d.body.classList.contains('no-code');
   await nav('#/butir/k4-m1-b12');
-  ok(/Ujian Modul 1/.test(text(lc.querySelector('h2'))) && /Ujian, sekitar/.test(text(lc.querySelector('.ph'))), 'butir ujian placeholder');
+  ok(/Ujian Modul 1/.test(text(lc.querySelector('h2'))) && /Ujian, Kelas 4 Modul 1/.test(text(lc.querySelector('.ph'))), 'butir ujian placeholder');
 
   // =====================================================================
   section('Fase 3: progres');
@@ -161,12 +161,12 @@ const section = (t) => console.log('\n## ' + t);
   $('checkBtn').click(); await sleep(60);
   ok(/Benar! Tugas selesai\. \+10 XP/.test(text($('output'))), 'Periksa Jawaban (benar): pesan sukses + XP');
   { const dn = await SS('done'); ok(dn['py-2'] === true && ['py-1', 'py-3', 'np-1'].every((k) => dn[k] === true), 'py-2 tersimpan; py-1, py-3, np-1 tetap selesai'); } // { const dn = await SS('done'); return ['py-1', 'py-3', 'np-1'].every((k) => dn[k] === true); })(), 'py-2 tersimpan; py-1, py-3, np-1 tetap selesai');
-  ok(/4\/213/.test(text($('progressText'))) && $('xpNum').textContent === '40', 'header: 4/213 dan XP 40');
+  ok(/3\/185/.test(text($('progressText'))) && $('xpNum').textContent === '30', 'header: 3/185 dan XP 30 (pelajaran lepas tidak dihitung)');
   ok(d.querySelector('#sidebar .sb-item[data-id="k3-m6-b6"]').classList.contains('done'), 'sidebar: butir baru selesai bercentang');
   await nav('#/kelas');
   const c3b = d.querySelector('.kc[data-kelas="k3"]');
   ok(/3\/91 materi tersedia selesai/.test(text(c3b)) && c3b.querySelector('.bar i').style.width === '3%', 'kartu Kelas 3: 3/91, bar 3%');
-  ok(/4\/213/.test(text(d.querySelector('#totalProgress .kv-total-n'))), 'progres total di daftar kelas: 4/213');
+  ok(/3\/185/.test(text(d.querySelector('#totalProgress .kv-total-n'))), 'progres total di daftar kelas: 3/185');
   await nav('#/kelas/k3');
   ok(d.querySelector('a.it[data-id="k3-m6-b6"]').classList.contains('done'), 'detail Kelas 3: butir selesai bercentang');
   await nav('#/kelas/k4');
@@ -186,7 +186,7 @@ const section = (t) => console.log('\n## ' + t);
   ok(B.w.localStorage.getItem('ds-progress') === null && B.w.localStorage.getItem('ds-done') === null, 'muat ulang di jendela baru: tidak ada data belajar di localStorage, semua dari SQLite');
   const cardsB = [...B.d.querySelectorAll('.kc')];
   ok(B.view() === 'kelas' && cardsB.length === 7, 'muat ulang: daftar kelas tampil');
-  ok(/3\/91 materi tersedia selesai/.test(cardsB[2].textContent) && /4\/213/.test(B.d.querySelector('#totalProgress .kv-total-n').textContent), 'muat ulang: progres kelas dan total sama (3/91, 4/213)');
+  ok(/3\/91 materi tersedia selesai/.test(cardsB[2].textContent) && /3\/185/.test(B.d.querySelector('#totalProgress .kv-total-n').textContent), 'muat ulang: progres kelas dan total sama (3/91, 3/185)');
   await B.nav('#/kelas/k3');
   const sudah3 = B.d.querySelector('a.it[data-id="k3-m2-b7"]').classList.contains('done');
   await B.nav('#/kelas/k4');
@@ -194,22 +194,13 @@ const section = (t) => console.log('\n## ' + t);
   ok(JSON.stringify((await B.state()).done) === JSON.stringify((await SS('done'))), 'muat ulang: ds-done identik');
 
   // =====================================================================
-  section('Materi lepas dan kompatibilitas 32 pelajaran');
+  section('Materi lepas dihapus; tautan lama tetap aman');
   await nav('#/lepas');
-  ok(view() === 'lepas' && d.querySelectorAll('.mod-items a.it').length === 28, 'halaman Materi lepas: 28 pelajaran');
-  ok([...d.querySelectorAll('.mod')].length === 6 && /Interaktif/.test(text(d.querySelector('.mod-items a.it'))), 'dikelompokkan per modul lama (6 kelompok)');
-  ok(d.querySelector('a.it[data-id="np-1"]').classList.contains('done'), 'np-1 tetap bertanda selesai');
-  d.querySelector('a.it[data-id="np-2"]').click(); await sleep(60);
-  ok(view() === 'belajar' && w.location.hash === '#/pelajaran/np-2' && lc.dataset.lessonId === 'np-2', 'klik pelajaran lepas membuka pelajarannya');
-  ok(/Modul 2: NumPy/.test(text(lc.querySelector('.module-tag'))) && text(lc.querySelector('.crumb')).includes('Materi lepas'), 'penanda modul lama + breadcrumb Materi lepas');
-  ok($('sidebar').querySelectorAll('.lesson-link').length === 28 && $('sidebar').querySelector('.lesson-link.active').dataset.id === 'np-2', 'sidebar materi lepas: 28 pelajaran, np-2 aktif');
-  ok($('sidebar').querySelectorAll('.mod-card').length === 6, 'sidebar materi lepas: kartu modul lama dengan ring progres');
+  ok(view() === 'kelas', 'rute #/lepas kini kembali ke daftar kelas');
+  ok(!DS.LESSONS.some((l) => l.id === 'np-1' || l.id === 'ml-ujian'), 'pelajaran lepas lama tidak lagi dimuat');
+  ok(DS.LESSONS.every((l) => w.KELAS.some((k) => k.modul.some((m) => m.butir.some((bt) => bt.pelajaran === l.id)))), 'setiap pelajaran yang dimuat terhubung ke butir kelas');
   await nav('#/pelajaran/py-1');
   ok(w.location.hash === '#/butir/k3-m2-b7' && lc.dataset.lessonId === 'py-1', 'tautan lama #/pelajaran/py-1 dialihkan ke butir Kelas 3');
-  await nav('#/lepas'); await nav('#/pelajaran/py-5');
-  ok($('prevBtn').disabled && !$('nextBtn').disabled, 'materi lepas: pelajaran pertama, sebelumnya nonaktif');
-  await nav('#/pelajaran/ml-ujian');
-  ok(!$('prevBtn').disabled && $('nextBtn').disabled, 'materi lepas: pelajaran terakhir, berikutnya nonaktif');
   await nav('#/kelas/k99'); ok(view() === 'kelas', 'rute tidak dikenal kembali ke daftar kelas');
   await nav('#/butir/tidak-ada'); ok(view() === 'kelas', 'butir tidak dikenal kembali ke daftar kelas');
 
@@ -230,11 +221,11 @@ const section = (t) => console.log('\n## ' + t);
     if (!d.querySelector('#sidebar .active')) problems.push(l.id + ': tidak ada item aktif di sidebar');
     opened++;
   }
-  ok(opened === DS.LESSONS.length && opened === 213 && problems.length === 0, `semua ${opened} pelajaran (32 lama + 181 materi Kelas 1-3) terbuka lewat router, isi utuh, widget terpasang` + (problems.length ? ' :: ' + problems.slice(0, 5).join(' | ') : ''));
+  ok(opened === DS.LESSONS.length && opened === 185 && problems.length === 0, `semua ${opened} pelajaran (4 lama + 181 materi Kelas 1-3) terbuka lewat router, isi utuh, widget terpasang` + (problems.length ? ' :: ' + problems.slice(0, 5).join(' | ') : ''));
 
   // ujian masih berfungsi di dalam kelas
-  await nav('#/pelajaran/py-ujian');
-  ok(lc.querySelectorAll('.quiz-q').length === 7 && $('checkBtn').style.display === 'none', 'ujian lama: 7 soal, tombol Periksa disembunyikan');
+  await nav('#/butir/k1-m1-b8');
+  ok(lc.querySelectorAll('.quiz-q').length === 10 && $('checkBtn').style.display === 'none', 'ujian modul: 10 soal, tombol Periksa disembunyikan');
 
   // catatan dan tutor di dalam kelas
   await nav('#/butir/k3-m5-b5');
@@ -256,7 +247,7 @@ const section = (t) => console.log('\n## ' + t);
   await srv.stop();
   const srv2 = await startServer(dbPath);
   const C = await openApp(srv2.base);
-  ok(C.view() === 'kelas' && /4\/213/.test(C.d.querySelector('#totalProgress .kv-total-n').textContent), 'server dimulai ulang: progres 4/213 tetap ada');
+  ok(C.view() === 'kelas' && /3\/185/.test(C.d.querySelector('#totalProgress .kv-total-n').textContent), 'server dimulai ulang: progres 3/185 tetap ada');
   ok((await C.state()).done['py-2'] === true && (await C.state()).progress['k4-m0-b3'] === true, 'server dimulai ulang: py-2 dan tanda placeholder tetap di DB');
 
   section('Boot gagal bila penyimpanan tidak terhubung');

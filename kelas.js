@@ -57,7 +57,7 @@
     const [a, b] = parts;
     if (a === 'kelas' && KELAS.some((k) => k.id === b)) return { view: 'detail', id: b };
     if (a === 'butir' && INFO.has(b)) return { view: 'butir', id: b };
-    if (a === 'lepas') return { view: 'lepas' };
+    if (a === 'lepas') return { view: 'kelas' };
     if (a === 'pelajaran' && b && lessonOf(b)) return { view: 'pelajaran', id: b };
     return { view: 'kelas' };
   }
@@ -123,7 +123,7 @@
     return `<a class="kc" style="--kc:${k.warna[0]};--kc-ink:${k.warna[1]}" href="#/kelas/${k.id}" data-kelas="${k.id}">
       <div class="kc-top"><span class="kc-no">Kelas ${noKelas(k)}</span><span class="pill lv">${esc(k.level)}</span></div>
       <h2>${esc(k.nama)}</h2>
-      <p class="kc-meta">${k.modul.length} modul · ${k.jam} jam · ${t.total} butir</p>
+      <p class="kc-meta">${k.modul.length} modul</p>
       ${bar(pct)}
       <div class="kc-row"><small>${prog}</small><span class="pill st-${st}">${STATUS_LABEL[st]}</span></div>
       <span class="kc-cta">${st === 'belum' ? 'Buka kelas' : 'Lanjutkan'} ${ic('right')}</span></a>`;
@@ -140,12 +140,11 @@
         <div class="kv-total" id="totalProgress">
           <div class="kv-total-n"><b>${nDone}/${L.length}</b> materi interaktif selesai</div>
           ${bar(L.length ? Math.round((100 * nDone) / L.length) : 0)}
-          <small>Silabus: ${nItems} butir di ${KELAS.length} kelas. ${BY_LESSON.size} butir sudah berisi materi, ${LEPAS.length} pelajaran lain ada di Materi lepas.</small>
+          <small>${KELAS.length} kelas, ${BY_LESSON.size} materi tersedia.</small>
           ${last ? `<a class="btn-check small" id="resumeBtn" href="${esc(last.hash)}">${ic('play')} Lanjutkan: ${esc(last.title)}</a>` : ''}
         </div>
       </header>
       <div class="kv-grid">${KELAS.map(cardHtml).join('')}</div>
-      <a class="kv-lepas" href="#/lepas"><b>Materi lepas</b><span>${LEPAS.length} pelajaran interaktif (NumPy, Pandas, Visualisasi, Statistik, Machine Learning, dan lainnya) yang belum punya slot di silabus kelas mana pun.</span>${ic('right')}</a>
     </div>`;
     DS.refreshChrome();
   }
@@ -159,7 +158,7 @@
     return `<li><a class="it${done ? (real ? ' done' : ' marked') : ''}${cur ? ' current' : ''}" href="#/butir/${b.id}" data-id="${b.id}">
       <span class="it-i">${ic(done ? 'check' : JENIS_ICON[b.jenis])}</span>
       <span class="it-t">${esc(judul)}${real ? '<span class="tag live">Interaktif</span>' : ''}</span>
-      <span class="it-j">${JENIS_LABEL[b.jenis]}</span><span class="it-m">${mnt}</span><span class="it-s">${stat}</span></a></li>`;
+      <span class="it-j">${JENIS_LABEL[b.jenis]}</span><span class="it-s">${stat}</span></a></li>`;
   }
   function moduleHtml(k, m, open, curId) {
     const t = tally(m.butir);
@@ -167,7 +166,7 @@
     return `<section class="mod${open ? ' open' : ''}" data-k="${k.id}" data-m="${m.nomor}">
       <button class="mod-h" type="button" aria-expanded="${open}" aria-controls="mi-${k.id}-${m.nomor}">
         <span class="mod-n">${m.nomor}</span>
-        <span class="mod-t"><b>${esc(m.judul)}</b><small>${m.butir.length} butir · ${fmtM(m.menit)}</small></span>
+        <span class="mod-t"><b>${esc(m.judul)}</b></span>
         <span class="mod-p${t.nReal ? '' : ' soon'}">${prog}</span>${ic('right')}
       </button>
       <ol class="mod-items" id="mi-${k.id}-${m.nomor}"${open ? '' : ' hidden'}>${m.butir.map((b) => itemHtml(b, curId)).join('')}</ol>
@@ -185,7 +184,7 @@
         <div class="kd-info">
           <div class="kc-top"><span class="kc-no">Kelas ${noKelas(k)}</span><span class="pill lv">${esc(k.level)}</span><span class="pill st-${st}">${STATUS_LABEL[st]}</span></div>
           <h1>${esc(k.nama)}</h1>
-          <p class="kc-meta">${k.modul.length} modul · ${k.jam} jam · ${t.total} butir${sumNote}</p>
+          <p class="kc-meta">${k.modul.length} modul</p>
         </div>
         <div class="kd-prog">
           ${bar(pct)}
@@ -249,7 +248,7 @@
     lc.dataset.itemId = b.id;
     lc.innerHTML = `${tag}<h2>${esc(b.judul)}</h2>
       <div class="ph">${ic('note')}<b>Materi segera hadir</b>
-        <p>Butir ini sudah ada di silabus (${JENIS_LABEL[b.jenis]}, ${b.perkiraan ? 'sekitar ' : ''}${fmtM(b.menit)}, Kelas ${noKelas(k)} Modul ${m.nomor}), tetapi isinya belum ditulis.</p>
+        <p>Butir ini sudah ada di silabus (${JENIS_LABEL[b.jenis]}, Kelas ${noKelas(k)} Modul ${m.nomor}), tetapi isinya belum ditulis.</p>
         <button id="markDone" class="btn-check small" type="button"></button>
         <p class="ph-note">Tanda selesai tersimpan di butir ini, tetapi belum dihitung ke bar progres sampai butir ini punya isi.</p>
       </div>`;

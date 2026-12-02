@@ -27,7 +27,7 @@ const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
   ok(all.every((x) => x.b.judul === (x.b.jenis === 'ujian' ? x.b.judul : x.b.judul)) && w.DS.LESSONS.filter((l) => /^k[1-7]-/.test(l.id)).every((l) => l.title === all.find((x) => x.b.id === l.id).b.judul), 'judul butir tidak diubah');
   const card = d.querySelector('.kc[data-kelas="k1"]');
   ok(/0\/50 materi tersedia selesai/.test(text(card)) && card.querySelector('.bar i').style.width === '0%', 'kartu Kelas 1: 0/50 selesai, bar 0%');
-  ok(/522 butir sudah berisi materi/.test(text($('totalProgress'))), 'ringkasan: 522 butir berisi materi (518 baru + 4 lama)');
+  ok(/7 kelas, 522 materi tersedia/.test(text($('totalProgress'))), 'ringkasan: 7 kelas, 522 materi tersedia (518 baru + 4 lama)');
   const card2 = d.querySelector('.kc[data-kelas="k2"]');
   ok(/0\/44 materi tersedia selesai/.test(text(card2)), 'kartu Kelas 2: 0/44 selesai');
   ok(/0\/91 materi tersedia selesai/.test(text(d.querySelector('.kc[data-kelas="k3"]'))), 'kartu Kelas 3: 0/91 selesai');
@@ -72,7 +72,7 @@ const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
   await nav('#/kelas');
   const c2 = d.querySelector('.kc[data-kelas="k1"]');
   ok(/1\/50 materi tersedia selesai/.test(text(c2)) && c2.querySelector('.bar i').style.width === '2%' && text(c2.querySelector('.kc-row .pill')) === 'Sedang berjalan', 'kartu Kelas 1: 1/50, bar 2%, sedang berjalan');
-  ok(/1\/550/.test(text(d.querySelector('#totalProgress .kv-total-n'))), 'total 1/550');
+  ok(/1\/522/.test(text(d.querySelector('#totalProgress .kv-total-n'))), 'total 1/522 (hanya materi kelas)');
 
   section('Ujian');
   await nav('#/butir/k1-m1-b8');
