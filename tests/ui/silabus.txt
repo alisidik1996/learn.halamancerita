@@ -1,0 +1,76 @@
+Kelas 1 — Belajar Dasar Data Science (Dasar, 11 jam, 8 modul):
+Modul 0 Persiapan Belajar — 8 artikel, 40 menit
+Modul 1 The Power of Data — 7 artikel, 1 ujian, 110 menit
+Modul 2 Fundamental Data Science — 6 artikel, 1 ujian, 110 menit
+Modul 3 Menjelajahi Analisis Data — 3 artikel, 1 ujian, 85 menit
+Modul 4 Teknologi dan Perangkat Pendukung Data Science — 7 artikel, 1 ujian, 75 menit
+Modul 5 Machine Learning untuk Data Science — 6 artikel, 1 ujian, 85 menit
+Modul 6 Mulailah Mencari Peluang: Eksplorasi Hingga Membuat Portofolio — 5 artikel, 1 ujian, 95 menit
+Modul 7 Penutup — 1 artikel, 1 ujian, 60 menit
+Kelas 2 — Belajar Dasar Structured Query Language (SQL) (Dasar, 11 jam, 6 modul):
+Modul 0 Persiapan Belajar — 8 artikel, 35 menit
+Modul 1 Pengenalan Data dan Basis Data — 6 artikel, 1 ujian, 80 menit
+Modul 2 Database Management System — 4 artikel, 1 ujian, 90 menit
+Modul 3 Pengenalan Structured Query Language — 6 artikel, 1 ujian, 235 menit
+Modul 4 Basic Query — 14 artikel, 1 ujian, 170 menit
+Modul 5 Penutup — 1 artikel, 1 ujian, 50 menit
+Kelas 3 — Memulai Pemrograman dengan Python (Dasar, 60 jam, 14 modul):
+Modul 0 Persiapan Belajar — 8 artikel, 77 menit
+Modul 1 Berkenalan dengan Python — 7 artikel, 1 kuis coding, 1 ujian, 330 menit
+Modul 2 Berinteraksi dengan Data — 6 artikel, 3 kuis coding, 1 ujian, 690 menit
+Modul 3 Ekspresi — 4 artikel, 1 kuis coding, 1 ujian, 235 menit
+Modul 4 Aksi Sekuensial — 4 artikel, 1 ujian, 130 menit
+Modul 5 Control Flow — 4 artikel, 1 kuis coding, 1 ujian, 380 menit
+Modul 6 Array dan Pemrosesannya — 5 artikel, 1 kuis coding, 1 ujian, 255 menit
+Modul 7 Matriks — 4 artikel, 1 ujian, 155 menit
+Modul 8 Subprogram — 4 artikel, 1 kuis coding, 1 ujian, 365 menit
+Modul 9 Object-Oriented Programming (OOP) — 4 artikel, 1 kuis coding, 1 ujian, 325 menit
+Modul 10 Style Guide pada Python — 5 artikel, 1 ujian, 215 menit
+Modul 11 Unit Testing — 3 artikel, 1 ujian, 95 menit
+Modul 12 Library Populer pada Python — 10 artikel, 1 ujian, 200 menit
+Modul 13 Penutup — 1 artikel, 1 ujian, 148 menit
+Kelas 4 — Belajar Machine Learning untuk Pemula (Pemula, 90 jam, 11 modul):
+Modul 0 Persiapan Belajar — 7 artikel, 55 menit
+Modul 1 Hi, Machine Learning! — 11 artikel, 1 ujian, 260 menit
+Modul 2 Machine Learning Workflow — 18 artikel, 1 ujian, 650 menit
+Modul 3 Supervised Learning - Klasifikasi — 15 artikel, 1 ujian, 385 menit
+Modul 4 Supervised Learning - Regresi — 12 artikel, 1 ujian, 335 menit
+Modul 5 Unsupervised Learning - Clustering — 12 artikel, 1 ujian, 315 menit
+Modul 6 Teknik Feature Engineering — 12 artikel, 1 ujian, 355 menit
+Modul 7 Overfitting dan Underfitting — 9 artikel, 1 ujian, 335 menit
+Modul 8 Optimasi Model dengan Hyperparameter Tuning — 10 artikel, 1 ujian, 310 menit
+Modul 9 Penutup — 1 artikel, 1 ujian, 120 menit
+Modul 10 Proyek Akhir — 1 submission, 2.280 menit
+Kelas 5 — Belajar Fundamental Analisis Data (Menengah, 70 jam, 10 modul):
+Modul 0 Persiapan Belajar — 7 artikel, 67 menit
+Modul 1 Dasar-Dasar Analisis Data — 6 artikel, 1 ujian, 155 menit
+Modul 2 Penerapan Dasar-Dasar Descriptive Statistics — 6 artikel, 1 ujian, 190 menit
+Modul 3 Pertimbangan dalam Pengolahan Data — 6 artikel, 1 ujian, 135 menit
+Modul 4 Data Wrangling — 6 artikel, 1 ujian, 430 menit
+Modul 5 Exploratory Data Analysis — 6 artikel, 1 ujian, 325 menit
+Modul 6 Data Visualization — 7 artikel, 1 ujian, 433 menit
+Modul 7 Pengembangan Dashboard — 7 artikel, 1 ujian, 425 menit
+Modul 8 Penutup — 1 artikel, 1 ujian, 240 menit
+Modul 9 Proyek Akhir — 1 submission, 1.800 menit
+Kelas 6 — Belajar Matematika untuk Data Science (Menengah, 70 jam, 9 modul):
+Modul 0 Persiapan Belajar — 8 artikel, 60 menit
+Modul 1 Data Univariat dan Multivariat — 13 artikel, 1 ujian, 425 menit
+Modul 2 Dasar-Dasar Probabilitas — 9 artikel, 1 ujian, 355 menit
+Modul 3 Distribusi Statistik — 10 artikel, 1 ujian, 660 menit
+Modul 4 Statistik Inferensial — 13 artikel, 1 ujian, 505 menit
+Modul 5 Studi Kasus A/B Testing dengan Python — 6 artikel, 1 ujian, 175 menit
+Modul 6 Matematika pada Algoritma AI — 19 artikel, 1 ujian, 640 menit
+Modul 7 Penutup — 1 artikel, 1 ujian, 180 menit
+Modul 8 Proyek Akhir — 1 submission, 1.200 menit
+Kelas 7 — Belajar Penerapan Data Science (Mahir, 110 jam, 11 modul):
+Modul 0 Persiapan Belajar — 7 artikel, 60 menit
+Modul 1 Manajemen Proyek Data Science — 6 artikel, 1 ujian, 235 menit
+Modul 2 Keterampilan Teknis Data Scientist — 8 artikel, 1 ujian, 380 menit
+Modul 3 Studi Kasus Membuat Business Dashboard — 7 artikel, 1 ujian, 375 menit
+Modul 4 Studi Kasus Customer Segmentation Analysis — 7 artikel, 1 ujian, 365 menit
+Modul 5 Proyek Pertama — 1 submission, 1.800 menit
+Modul 6 Studi Kasus Credit Scoring Analytics — 8 artikel, 1 ujian, 460 menit
+Modul 7 Pengolahan Big Data dengan PySpark — 7 artikel, 1 ujian, 365 menit
+Modul 8 Implementasi Proyek Data Science dalam Environment Cloud — 11 artikel, 1 ujian, 605 menit
+Modul 9 Penutup — 1 artikel, 1 ujian, 130 menit
+Modul 10 Proyek Akhir — 1 submission, 1.800 menit

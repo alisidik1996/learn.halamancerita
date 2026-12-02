@@ -1,0 +1,11 @@
+{
+  "name": "jalur-belajar-ui-tests",
+  "private": true,
+  "description": "Tes antarmuka (jsdom). Hanya untuk pengembangan; bukan bagian dari aplikasi.",
+  "scripts": {
+    "test": "node data.test.js && node storage.test.js && node app.test.js && node materi.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}
