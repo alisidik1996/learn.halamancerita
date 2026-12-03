@@ -153,16 +153,52 @@
 import os, warnings
 os.environ["MPLBACKEND"] = "AGG"
 warnings.filterwarnings("ignore", message=".*non-interactive.*")
+__figs = []
+def __snap(fig):
+    # Simpan gambar figure (sekali saja) sebelum ditutup, agar plt.show() dan plt.close() tetap menampilkan grafik.
+    import io, base64
+    import matplotlib.pyplot as plt
+    num = getattr(fig, "number", None)
+    if num is None or not plt.fignum_exists(num) or not fig.axes:
+        return
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    __figs.append(base64.b64encode(b.getvalue()).decode())
+def __prep():
+    __figs.clear()
+    import matplotlib.pyplot as plt
+    if getattr(plt, "_ds_tangkap", False):
+        return
+    import matplotlib.figure as mfig
+    tutup = plt.close
+    def show(*a, **k):
+        for n in plt.get_fignums():
+            __snap(plt.figure(n))
+        tutup("all")
+    def close(fig=None):
+        if fig is None:
+            sasaran = [plt.gcf()] if plt.get_fignums() else []
+        elif fig == "all":
+            sasaran = [plt.figure(n) for n in plt.get_fignums()]
+        elif isinstance(fig, mfig.Figure):
+            sasaran = [fig]
+        elif isinstance(fig, int) and plt.fignum_exists(fig):
+            sasaran = [plt.figure(fig)]
+        else:
+            sasaran = []
+        for f in sasaran:
+            __snap(f)
+        return tutup() if fig is None else tutup(fig)
+    plt.show, plt.close, plt._ds_tutup, plt._ds_tangkap = show, close, tutup, True
 def __grab():
-    import sys, io, base64
-    res = []
+    import sys
     if "matplotlib.pyplot" in sys.modules:
         import matplotlib.pyplot as plt
         for n in plt.get_fignums():
-            b = io.BytesIO()
-            plt.figure(n).savefig(b, format="png", dpi=90, bbox_inches="tight")
-            res.append(base64.b64encode(b.getvalue()).decode())
-        plt.close("all")
+            __snap(plt.figure(n))
+        getattr(plt, "_ds_tutup", plt.close)("all")
+    res = list(__figs)
+    __figs.clear()
     return res
 `;
 
@@ -291,6 +327,8 @@ def __grab():
     try {
       out('Memuat paket & menjalankan…', 'info');
       await pyodide.loadPackagesFromImports(code + '\n' + (test || ''));
+      // Pasang penangkap grafik sebelum kode jalan, supaya plt.show()/plt.close() tidak membuang gambarnya.
+      if (/matplotlib|seaborn/.test(code)) pyodide.runPython('__prep()');
       $('output').innerHTML = '';
       await pyodide.runPythonAsync(code, { globals: ns });
     } catch (e) { ok = false; out(cleanError(e), 'err'); }
@@ -313,7 +351,7 @@ def __grab():
         img.src = 'data:image/png;base64,' + b64;
         $('output').appendChild(img);
       });
-    } catch (e) { /* abaikan */ }
+    } catch (e) { console.error('Gagal menampilkan grafik', e); }
     ns.destroy();
     busy = false;
     setButtons(true);
