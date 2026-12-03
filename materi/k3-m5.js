@@ -29,10 +29,22 @@ else:
 for s in [92, 70, 60, 30, 120]:
     print(s, nilai_huruf(s))</code></pre>`,
     ringkasan: ['if, elif, else menjalankan satu cabang pertama yang kondisinya benar.', 'Urutan kondisi menentukan hasil.', 'Guard clause menangani kasus khusus lebih dulu agar kode tidak bersarang dalam.'],
-    tugas: '<p>Tulis fungsi <code>tarif_parkir(jam)</code>: jam pertama 5000, setiap jam berikutnya 3000, maksimal 20000 per hari. Jam 0 atau negatif menghasilkan 0.</p>',
-    starter: 'def tarif_parkir(jam):\n    return 5000\n\nprint(tarif_parkir(3))\n',
-    solution: 'def tarif_parkir(jam):\n    if jam <= 0:\n        return 0\n    biaya = 5000 + (jam - 1) * 3000\n    if biaya > 20000:\n        return 20000\n    return biaya\n\nprint(tarif_parkir(3))\n',
-    test: 'assert tarif_parkir(0) == 0 and tarif_parkir(1) == 5000 and tarif_parkir(3) == 11000\nassert tarif_parkir(10) == 20000',
+    tugas: '<p>Tarif parkir: jam pertama 5000, setiap jam berikutnya 3000. Cabang <code>if</code> dan <code>elif</code> sudah ada. Lengkapi cabang <code>else</code>: ganti <code>0</code> dengan <code>5000 + (jam - 1) * 3000</code>.</p>',
+    ...EDIT({ awal: `jam = 4
+if jam <= 0:
+    tarif = 0
+elif jam == 1:
+    tarif = 5000
+else:
+    tarif = 0          # lebih dari 1 jam
+print("Tarif parkir", jam, "jam:", tarif)`, akhir: `jam = 4
+if jam <= 0:
+    tarif = 0
+elif jam == 1:
+    tarif = 5000
+else:
+    tarif = 5000 + (jam - 1) * 3000
+print("Tarif parkir", jam, "jam:", tarif)`, cek: 'assert jam == 4, "jangan ubah jam"\nassert tarif == 14000, "4 jam = 5000 + 3 x 3000 = 14000"' }),
   }),
 
   'k3-m5-b2': A({
@@ -57,10 +69,20 @@ print(genap)
 for huruf in "data":
     print(huruf.upper(), end=" ")</code></pre>`,
     ringkasan: ['for mengulang blok untuk setiap elemen wadah.', 'range(awal, akhir, langkah) membuat deret angka tanpa menyertakan akhir.', 'Pola akumulasi: siapkan penampung, perbarui di dalam loop.'],
-    tugas: '<p>Tulis fungsi <code>kumulatif(data)</code> yang mengembalikan list jumlah kumulatif, misalnya <code>[120, 95, 150]</code> menjadi <code>[120, 215, 365]</code>.</p>',
-    starter: 'def kumulatif(data):\n    return []\n\nprint(kumulatif([120, 95, 150]))\n',
-    solution: 'def kumulatif(data):\n    hasil, total = [], 0\n    for x in data:\n        total += x\n        hasil.append(total)\n    return hasil\n\nprint(kumulatif([120, 95, 150]))\n',
-    test: 'assert kumulatif([120, 95, 150]) == [120, 215, 365]\nassert kumulatif([]) == []\nassert kumulatif([1, -1, 2]) == [1, 0, 2]',
+    tugas: '<p>Buat list jumlah kumulatif penjualan. Perulangan sudah menambah <code>berjalan</code>; tambahkan baris <code>kumulatif.append(berjalan)</code> di dalam perulangan (menjorok sejajar baris di atasnya).</p>',
+    ...EDIT({ awal: `data = [120, 95, 150]
+kumulatif = []
+berjalan = 0
+for x in data:
+    berjalan = berjalan + x
+    # tambahkan berjalan ke list kumulatif di baris ini
+print(kumulatif)`, akhir: `data = [120, 95, 150]
+kumulatif = []
+berjalan = 0
+for x in data:
+    berjalan = berjalan + x
+    kumulatif.append(berjalan)
+print(kumulatif)`, cek: 'assert kumulatif == [120, 215, 365], "kumulatif harus [120, 215, 365]"' }),
   }),
 
   'k3-m5-b3': A({
@@ -81,10 +103,22 @@ antrean = ["Ani", "Budi", "Citra"]
 while antrean:
     print("melayani", antrean.pop(0))</code></pre>`,
     ringkasan: ['while mengulang selama kondisi benar.', 'Pastikan ada langkah yang akhirnya membuat kondisi salah.', 'for untuk jumlah ulangan pasti, while untuk berhenti berdasarkan keadaan.'],
-    tugas: '<p>Tulis fungsi <code>bulan_capai(awal, target, bunga)</code> yang mengembalikan jumlah bulan sampai saldo mencapai atau melewati target, dengan saldo dikali <code>(1 + bunga)</code> setiap bulan. Bila awal sudah mencapai target, kembalikan 0.</p>',
-    starter: 'def bulan_capai(awal, target, bunga):\n    return 0\n\nprint(bulan_capai(1000000, 1500000, 0.05))\n',
-    solution: 'def bulan_capai(awal, target, bunga):\n    bulan, saldo = 0, awal\n    while saldo < target:\n        saldo *= 1 + bunga\n        bulan += 1\n    return bulan\n\nprint(bulan_capai(1000000, 1500000, 0.05))\n',
-    test: 'assert bulan_capai(1000000, 1500000, 0.05) == 9\nassert bulan_capai(100, 100, 0.1) == 0\nassert bulan_capai(100, 121, 0.1) == 2',
+    tugas: '<p>Hitung berapa bulan sampai tabungan mencapai target dengan bunga 1% per bulan. Perulangan sudah menambah bunga; tambahkan <code>bulan = bulan + 1</code> di dalam perulangan.</p>',
+    ...EDIT({ awal: `saldo = 1_000_000
+target = 1_100_000
+bunga = 0.01
+bulan = 0
+while saldo < target:
+    saldo = saldo * (1 + bunga)
+    # hitung bulannya di baris ini
+print("Butuh", bulan, "bulan, saldo", round(saldo))`, akhir: `saldo = 1_000_000
+target = 1_100_000
+bunga = 0.01
+bulan = 0
+while saldo < target:
+    saldo = saldo * (1 + bunga)
+    bulan = bulan + 1
+print("Butuh", bulan, "bulan, saldo", round(saldo))`, cek: 'assert bulan == 10, "butuh 10 bulan untuk mencapai target"' }),
   }),
 
   'k3-m5-b4': A({
@@ -111,10 +145,26 @@ else:
 for baris in range(1, 4):
     print(" ".join(f"{baris * k:3}" for k in range(1, 4)))</code></pre>`,
     ringkasan: ['break menghentikan loop, continue melompat ke putaran berikutnya.', 'for ... else menjalankan else bila loop tidak di-break.', 'Pola umum: pencarian, penyaringan, maksimum, loop bersarang.'],
-    tugas: '<p>Tulis fungsi <code>indeks_pertama_lebih(data, batas)</code> yang mengabaikan nilai <code>None</code> dan mengembalikan indeks elemen pertama yang lebih besar dari batas, atau <code>-1</code> bila tidak ada.</p>',
-    starter: 'def indeks_pertama_lebih(data, batas):\n    return -1\n\nprint(indeks_pertama_lebih([45000, None, 120000], 100000))\n',
-    solution: 'def indeks_pertama_lebih(data, batas):\n    for i, x in enumerate(data):\n        if x is None:\n            continue\n        if x > batas:\n            return i\n    return -1\n\nprint(indeks_pertama_lebih([45000, None, 120000], 100000))\n',
-    test: 'assert indeks_pertama_lebih([45000, None, 120000], 100000) == 2\nassert indeks_pertama_lebih([None, 1], 5) == -1\nassert indeks_pertama_lebih([9, 10], 8) == 0',
+    tugas: '<p>Cari indeks <b>pertama</b> yang nilainya lebih dari <code>batas</code>, sambil melewati <code>None</code>. Tanpa <code>break</code>, perulangan terus berjalan dan menyimpan indeks terakhir. Tambahkan <code>break</code> tepat setelah <code>indeks = i</code>.</p>',
+    ...EDIT({ awal: `data = [3, None, 8, 12, None, 20]
+batas = 10
+indeks = -1
+for i, x in enumerate(data):
+    if x is None:
+        continue
+    if x > batas:
+        indeks = i
+        # hentikan perulangan di baris ini
+print("Indeks pertama di atas batas:", indeks)`, akhir: `data = [3, None, 8, 12, None, 20]
+batas = 10
+indeks = -1
+for i, x in enumerate(data):
+    if x is None:
+        continue
+    if x > batas:
+        indeks = i
+        break
+print("Indeks pertama di atas batas:", indeks)`, cek: 'assert indeks == 3, "nilai pertama di atas 10 adalah 12 pada indeks 3"' }),
   }),
 
   'k3-m5-b6': UJI('Control Flow', [

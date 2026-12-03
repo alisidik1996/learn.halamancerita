@@ -19,10 +19,14 @@ gabung = angka + [1, 2]       # menyambung list
 print(gabung, angka * 2)</code></pre>
 <p>Hati-hati: <code>b = a</code> tidak menyalin list; keduanya menunjuk list yang sama. Gunakan <code>b = a.copy()</code> atau <code>a[:]</code> untuk salinan.</p>`,
     ringkasan: ['List menyimpan banyak nilai berurutan dan bisa diubah.', 'Akses dengan indeks (mulai 0) dan slicing.', 'b = a berbagi list yang sama; pakai copy() untuk salinan.'],
-    tugas: '<p>Tulis fungsi <code>pertama_terakhir(data)</code> yang mengembalikan list baru berisi elemen pertama dan terakhir, atau list kosong bila data kosong.</p>',
-    starter: 'def pertama_terakhir(data):\n    return data\n\nprint(pertama_terakhir([5, 3, 8]))\n',
-    solution: 'def pertama_terakhir(data):\n    if not data:\n        return []\n    return [data[0], data[-1]]\n\nprint(pertama_terakhir([5, 3, 8]))\n',
-    test: 'assert pertama_terakhir([5, 3, 8]) == [5, 8]\nassert pertama_terakhir([7]) == [7, 7]\nassert pertama_terakhir([]) == []',
+    tugas: '<p>Ambil elemen pertama dan terakhir list. Ganti <code>None</code> pada <code>pertama</code> dengan <code>data[0]</code> dan pada <code>terakhir</code> dengan <code>data[-1]</code>.</p>',
+    ...EDIT({ awal: `data = [120, 95, 150, 80, 110]
+pertama = None       # ganti dengan data[0]
+terakhir = None      # ganti dengan data[-1]
+print(pertama, terakhir)`, akhir: `data = [120, 95, 150, 80, 110]
+pertama = data[0]
+terakhir = data[-1]
+print(pertama, terakhir)`, cek: 'assert (pertama, terakhir) == (120, 110), "elemen pertama 120 dan terakhir 110"' }),
   }),
 
   'k3-m2-b2': A({
@@ -46,10 +50,16 @@ print(sorted(nilai), nilai)        # sorted tidak mengubah
 nilai.sort(reverse=True)
 print(nilai, nilai.index(82))</code></pre>`,
     ringkasan: ['append, insert, extend menambah; remove, pop menghapus.', 'sort() mengubah list asli, sorted() membuat list baru.', 'Parameter key mengatur dasar pengurutan.'],
-    tugas: '<p>Tulis fungsi <code>tiga_tertinggi(nilai)</code> yang mengembalikan list tiga nilai tertinggi terurut dari besar ke kecil tanpa mengubah list aslinya.</p>',
-    starter: 'def tiga_tertinggi(nilai):\n    nilai.sort()\n    return nilai\n\nprint(tiga_tertinggi([70, 95, 82, 60, 88]))\n',
-    solution: 'def tiga_tertinggi(nilai):\n    return sorted(nilai, reverse=True)[:3]\n\nprint(tiga_tertinggi([70, 95, 82, 60, 88]))\n',
-    test: 'd = [70, 95, 82, 60, 88]\nassert tiga_tertinggi(d) == [95, 88, 82]\nassert d == [70, 95, 82, 60, 88]\nassert tiga_tertinggi([1, 2]) == [2, 1]',
+    tugas: '<p>Agar <code>tiga_tertinggi</code> benar, list harus diurutkan dari besar ke kecil dulu. Tulis <code>nilai.sort(reverse=True)</code> di tempat komentar.</p>',
+    ...EDIT({ awal: `nilai = [70, 85, 60, 90, 75]
+nilai.append(80)
+# urutkan nilai dari besar ke kecil di baris ini
+tiga_tertinggi = nilai[:3]
+print(tiga_tertinggi)`, akhir: `nilai = [70, 85, 60, 90, 75]
+nilai.append(80)
+nilai.sort(reverse=True)
+tiga_tertinggi = nilai[:3]
+print(tiga_tertinggi)`, cek: 'assert tiga_tertinggi == [90, 85, 80], "tiga nilai tertinggi adalah 90, 85, 80"' }),
   }),
 
   'k3-m2-b3': A({
@@ -76,10 +86,14 @@ print(kecil, besar, tengah)
 jarak = {(0, 0): "asal", (3, 4): "titik A"}   # tuple sebagai kunci
 print(jarak[(3, 4)])</code></pre>`,
     ringkasan: ['Tuple seperti list tetapi tidak bisa diubah.', 'Unpacking membongkar tuple atau list ke beberapa variabel; * menampung sisa.', 'Fungsi yang mengembalikan beberapa nilai sebenarnya mengembalikan tuple.'],
-    tugas: '<p>Tulis fungsi <code>statistik(data)</code> yang mengembalikan tuple <code>(minimum, maksimum, rata_rata)</code> dengan rata-rata dibulatkan 2 desimal.</p>',
-    starter: 'def statistik(data):\n    return ()\n\nprint(statistik([5, 2, 9]))\n',
-    solution: 'def statistik(data):\n    return (min(data), max(data), round(sum(data) / len(data), 2))\n\nprint(statistik([5, 2, 9]))\n',
-    test: 'assert statistik([5, 2, 9]) == (2, 9, 5.33)\nmn, mx, rt = statistik([10, 20])\nassert (mn, mx, rt) == (10, 20, 15.0)',
+    tugas: '<p>Tuple <code>statistik</code> berisi tiga nilai. Ganti baris yang diberi komentar dengan unpacking: <code>terkecil, terbesar, rata = statistik</code>.</p>',
+    ...EDIT({ awal: `data = [120, 95, 150, 85]
+statistik = (min(data), max(data), round(sum(data) / len(data), 1))
+terkecil = terbesar = rata = None     # ganti baris ini dengan unpacking
+print(terkecil, terbesar, rata)`, akhir: `data = [120, 95, 150, 85]
+statistik = (min(data), max(data), round(sum(data) / len(data), 1))
+terkecil, terbesar, rata = statistik
+print(terkecil, terbesar, rata)`, cek: 'assert (terkecil, terbesar, rata) == (85, 150, 112.5), "bongkar statistik ke tiga variabel"' }),
   }),
 
   'k3-m2-b4': A({
@@ -103,10 +117,14 @@ print("semua:", len(beli_jan | beli_feb))
 kota = ["Bandung", "Jakarta", "Bandung"]
 print(sorted(set(kota)))                # unik lalu urutkan</code></pre>`,
     ringkasan: ['Set menyimpan nilai unik tanpa urutan; set kosong dibuat dengan set().', 'Operasi |, &, -, ^ untuk gabungan, irisan, selisih, beda simetris.', 'set(list) cara cepat menghapus duplikat.'],
-    tugas: '<p>Tulis fungsi <code>pelanggan_hilang(bulan_lalu, bulan_ini)</code> yang menerima dua list nama dan mengembalikan list terurut berisi pelanggan yang membeli bulan lalu tetapi tidak bulan ini.</p>',
-    starter: 'def pelanggan_hilang(bulan_lalu, bulan_ini):\n    return []\n\nprint(pelanggan_hilang(["ani", "budi", "citra"], ["budi"]))\n',
-    solution: 'def pelanggan_hilang(bulan_lalu, bulan_ini):\n    return sorted(set(bulan_lalu) - set(bulan_ini))\n\nprint(pelanggan_hilang(["ani", "budi", "citra"], ["budi"]))\n',
-    test: 'assert pelanggan_hilang(["ani", "budi", "citra"], ["budi"]) == ["ani", "citra"]\nassert pelanggan_hilang(["a", "a"], []) == ["a"]\nassert pelanggan_hilang([], ["x"]) == []',
+    tugas: '<p>Cari pelanggan yang belanja bulan lalu tetapi tidak bulan ini. Ganti <code>None</code> dengan <code>sorted(set(bulan_lalu) - set(bulan_ini))</code>.</p>',
+    ...EDIT({ awal: `bulan_lalu = ["Ani", "Budi", "Citra", "Dodi", "Ani"]
+bulan_ini = ["Ani", "Citra", "Eka"]
+hilang = None        # selisih dua himpunan, lalu diurutkan
+print(hilang)`, akhir: `bulan_lalu = ["Ani", "Budi", "Citra", "Dodi", "Ani"]
+bulan_ini = ["Ani", "Citra", "Eka"]
+hilang = sorted(set(bulan_lalu) - set(bulan_ini))
+print(hilang)`, cek: 'assert hilang == ["Budi", "Dodi"], "pelanggan yang hilang adalah Budi dan Dodi"' }),
   }),
 
   'k3-m2-b5': A({
@@ -129,10 +147,14 @@ pelanggan = {"nama": "Ani", "kota": "Bandung", "poin": 120}
 pelanggan["poin"] += 30
 print(pelanggan, "email" in pelanggan)</code></pre>`,
     ringkasan: ['Dictionary menyimpan pasangan kunci dan nilai dengan kunci unik.', 'get() membaca dengan aman; items() menelusuri pasangan.', 'Pola d[k] = d.get(k, 0) + 1 menghitung frekuensi.'],
-    tugas: '<p>Tulis fungsi <code>total_per_produk(transaksi)</code> yang menerima list tuple <code>(produk, jumlah)</code> dan mengembalikan dictionary total jumlah per produk.</p>',
-    starter: 'def total_per_produk(transaksi):\n    return {}\n\nprint(total_per_produk([("Kopi", 2), ("Teh", 1), ("Kopi", 3)]))\n',
-    solution: 'def total_per_produk(transaksi):\n    hasil = {}\n    for produk, jumlah in transaksi:\n        hasil[produk] = hasil.get(produk, 0) + jumlah\n    return hasil\n\nprint(total_per_produk([("Kopi", 2), ("Teh", 1), ("Kopi", 3)]))\n',
-    test: 'assert total_per_produk([("Kopi", 2), ("Teh", 1), ("Kopi", 3)]) == {"Kopi": 5, "Teh": 1}\nassert total_per_produk([]) == {}',
+    tugas: '<p>Perbarui dictionary <code>stok</code> dengan dua baris: tambahkan produk baru <code>stok["Roti"] = 25</code>, lalu catat 2 Kopi terjual dengan <code>stok["Kopi"] = stok["Kopi"] - 2</code>.</p>',
+    ...EDIT({ awal: `stok = {"Kopi": 50, "Teh": 40}
+# 1) tambahkan Roti dengan stok 25
+# 2) kurangi stok Kopi sebanyak 2
+print(stok)`, akhir: `stok = {"Kopi": 50, "Teh": 40}
+stok["Roti"] = 25
+stok["Kopi"] = stok["Kopi"] - 2
+print(stok)`, cek: 'assert stok == {"Kopi": 48, "Teh": 40, "Roti": 25}, "stok akhir harus Kopi 48, Teh 40, Roti 25"' }),
   }),
 
   'k3-m2-b6': A({
@@ -156,34 +178,122 @@ with open("penjualan.csv", encoding="utf-8") as f:
         total += omzet
 print("Total:", total)</code></pre>`,
     ringkasan: ['with open(...) membuka berkas dan menutupnya otomatis.', 'Mode r membaca, w menimpa, a menambah; selalu pakai encoding utf-8.', 'csv.DictReader membaca baris sebagai dictionary berisi string.'],
-    tugas: '<p>Tulis fungsi <code>total_csv(path)</code> yang membaca berkas CSV berkolom <code>produk, jumlah, harga</code> dan mengembalikan total omzet (jumlah dikali harga) sebagai int.</p>',
-    starter: 'import csv\n\ndef total_csv(path):\n    return 0\n',
-    solution: 'import csv\n\ndef total_csv(path):\n    total = 0\n    with open(path, encoding="utf-8") as f:\n        for baris in csv.DictReader(f):\n            total += int(baris["jumlah"]) * int(baris["harga"])\n    return total\n',
-    test: 'import csv\nwith open("uji.csv", "w", newline="", encoding="utf-8") as f:\n    w = csv.writer(f)\n    w.writerow(["produk", "jumlah", "harga"])\n    w.writerows([["Kopi", 3, 18000], ["Teh", 5, 15000]])\nassert total_csv("uji.csv") == 129000',
+    tugas: '<p>Kode menulis berkas <code>penjualan.csv</code>, lalu membacanya per baris. Hitung banyaknya transaksi: ganti <code>0</code> dengan <code>len(baris) - 1</code> (baris pertama adalah judul kolom).</p>',
+    ...EDIT({ awal: `with open("penjualan.csv", "w", encoding="utf-8") as f:
+    print("produk,jumlah,harga", file=f)
+    print("Kopi,2,18000", file=f)
+    print("Teh,1,15000", file=f)
+    print("Roti,3,20000", file=f)
+
+with open("penjualan.csv", encoding="utf-8") as f:
+    baris = f.read().splitlines()
+print(baris)
+
+jumlah_transaksi = 0      # ganti 0 dengan len(baris) - 1
+print("Transaksi:", jumlah_transaksi)`, akhir: `with open("penjualan.csv", "w", encoding="utf-8") as f:
+    print("produk,jumlah,harga", file=f)
+    print("Kopi,2,18000", file=f)
+    print("Teh,1,15000", file=f)
+    print("Roti,3,20000", file=f)
+
+with open("penjualan.csv", encoding="utf-8") as f:
+    baris = f.read().splitlines()
+print(baris)
+
+jumlah_transaksi = len(baris) - 1
+print("Transaksi:", jumlah_transaksi)`, cek: 'assert jumlah_transaksi == 3, "ada 3 transaksi; baris judul tidak dihitung"' }),
   }),
 
   'k3-m2-b8': K({
     judul: 'Kuis Coding: Rekap Nilai Siswa',
     ringkas: 'Olah list dan dictionary untuk membuat rekap nilai per siswa.',
-    tugas: '<p>Tulis fungsi <code>rekap(nilai)</code> yang menerima list tuple <code>(nama, nilai)</code> (satu siswa bisa muncul beberapa kali) dan mengembalikan dictionary <code>{nama: rata_rata}</code> dengan rata-rata dibulatkan 1 desimal.</p>',
-    contoh: '<pre><code>rekap([("Ani", 80), ("Budi", 70), ("Ani", 90)])\n# {"Ani": 85.0, "Budi": 70.0}</code></pre>',
-    kriteria: ['Mengembalikan dictionary, bukan mencetak.', 'Rata-rata dihitung per siswa dan dibulatkan 1 desimal.', 'List kosong menghasilkan dictionary kosong.'],
-    penjelasan: '<p>Kumpulkan dulu semua nilai per siswa dalam dictionary berisi list (<code>kumpul.setdefault(nama, []).append(n)</code>), lalu hitung rata-rata tiap list dengan dictionary comprehension.</p>',
-    starter: 'def rekap(nilai):\n    return {}\n\nprint(rekap([("Ani", 80), ("Budi", 70), ("Ani", 90)]))\n',
-    solution: 'def rekap(nilai):\n    kumpul = {}\n    for nama, n in nilai:\n        kumpul.setdefault(nama, []).append(n)\n    return {nama: round(sum(d) / len(d), 1) for nama, d in kumpul.items()}\n\nprint(rekap([("Ani", 80), ("Budi", 70), ("Ani", 90)]))\n',
-    test: 'assert rekap([("Ani", 80), ("Budi", 70), ("Ani", 90)]) == {"Ani": 85.0, "Budi": 70.0}\nassert rekap([("C", 1), ("C", 2), ("C", 2)]) == {"C": 1.7}\nassert rekap([]) == {}',
+    tugas: '<p>Buat rekap rata-rata nilai per siswa dari list <code>nilai</code> (satu siswa bisa muncul beberapa kali). Kerangka dua perulangan sudah ada; ganti setiap <code>pass</code> sesuai komentarnya.</p>',
+    contoh: '<pre><code>nilai = [("Ani", 80), ("Budi", 70), ("Ani", 90), ("Budi", 75)]\n# kumpul: {"Ani": [80, 90], "Budi": [70, 75]}\n# rekap:  {"Ani": 85.0, "Budi": 72.5}</code></pre>',
+    kriteria: ['Nilai setiap siswa terkumpul dalam list di dictionary kumpul.', 'Rata-rata dihitung per siswa dan dibulatkan 1 desimal.', 'Hasil akhir tersimpan di dictionary rekap.'],
+    penjelasan: '<p><code>kumpul.setdefault(nama, [])</code> membuat list kosong bila nama belum ada, lalu <code>.append(n)</code> menambahkan nilainya. Setelah semua nilai terkumpul, rata-rata tiap siswa adalah <code>sum(list) / len(list)</code>.</p>',
+    ...EDIT({ awal: `nilai = [("Ani", 80), ("Budi", 70), ("Ani", 90), ("Budi", 75)]
+
+# Langkah 1: kumpulkan nilai per siswa
+kumpul = {}
+for nama, n in nilai:
+    pass      # ganti dengan kumpul.setdefault(nama, []).append(n)
+
+# Langkah 2: rata-rata per siswa, dibulatkan 1 desimal
+rekap = {}
+for nama in kumpul:
+    pass      # ganti dengan rekap[nama] = round(sum(kumpul[nama]) / len(kumpul[nama]), 1)
+
+print(kumpul)
+print(rekap)`, akhir: `nilai = [("Ani", 80), ("Budi", 70), ("Ani", 90), ("Budi", 75)]
+
+# Langkah 1: kumpulkan nilai per siswa
+kumpul = {}
+for nama, n in nilai:
+    kumpul.setdefault(nama, []).append(n)
+
+# Langkah 2: rata-rata per siswa, dibulatkan 1 desimal
+rekap = {}
+for nama in kumpul:
+    rekap[nama] = round(sum(kumpul[nama]) / len(kumpul[nama]), 1)
+
+print(kumpul)
+print(rekap)`, cek: `assert kumpul == {"Ani": [80, 90], "Budi": [70, 75]}, "langkah 1 belum benar"
+assert rekap == {"Ani": 85.0, "Budi": 72.5}, "langkah 2 belum benar"` }),
   }),
 
   'k3-m2-b9': K({
     judul: 'Kuis Coding: Laporan Penjualan dari Berkas CSV',
     ringkas: 'Baca berkas CSV, kelompokkan data, dan tulis laporan ke berkas baru.',
-    tugas: '<p>Tulis fungsi <code>laporan(path_masuk, path_keluar)</code>. Berkas masukan berkolom <code>kota,produk,omzet</code>. Hitung total omzet per kota, lalu tulis berkas keluaran CSV berkolom <code>kota,total</code> diurutkan dari total terbesar. Fungsi juga mengembalikan list tuple <code>(kota, total)</code> dengan urutan yang sama.</p>',
-    contoh: '<pre><code>kota,produk,omzet\nBandung,Kopi,54000\nJakarta,Teh,75000\nBandung,Roti,40000\n\n# laporan(...) -&gt; [("Bandung", 94000), ("Jakarta", 75000)]</code></pre>',
-    kriteria: ['Membaca dengan csv.DictReader dan mengubah omzet menjadi int.', 'Total per kota benar dan diurutkan dari terbesar.', 'Berkas keluaran punya header kota,total dan baris yang sama dengan nilai kembalian.'],
-    penjelasan: '<p>Gunakan dictionary untuk menjumlahkan per kota, urutkan <code>items()</code> dengan <code>key=lambda kv: kv[1], reverse=True</code>, lalu tulis dengan <code>csv.writer</code>. Pisahkan langkah baca, olah, dan tulis agar mudah diuji.</p>',
-    starter: 'import csv\n\ndef laporan(path_masuk, path_keluar):\n    return []\n',
-    solution: 'import csv\n\ndef laporan(path_masuk, path_keluar):\n    total = {}\n    with open(path_masuk, encoding="utf-8") as f:\n        for b in csv.DictReader(f):\n            total[b["kota"]] = total.get(b["kota"], 0) + int(b["omzet"])\n    urut = sorted(total.items(), key=lambda kv: kv[1], reverse=True)\n    with open(path_keluar, "w", newline="", encoding="utf-8") as f:\n        w = csv.writer(f)\n        w.writerow(["kota", "total"])\n        w.writerows(urut)\n    return urut\n',
-    test: 'import csv\nwith open("masuk.csv", "w", encoding="utf-8") as f:\n    f.write("kota,produk,omzet\\nBandung,Kopi,54000\\nJakarta,Teh,75000\\nBandung,Roti,40000\\n")\nassert laporan("masuk.csv", "keluar.csv") == [("Bandung", 94000), ("Jakarta", 75000)]\nwith open("keluar.csv", encoding="utf-8") as f:\n    isi = list(csv.reader(f))\nassert isi == [["kota", "total"], ["Bandung", "94000"], ["Jakarta", "75000"]]',
+    tugas: '<p>Kode menulis berkas <code>masuk.csv</code> berkolom <code>kota,produk,omzet</code>. Lengkapi dua bagian: jumlahkan omzet per kota ke dictionary <code>total</code>, lalu tulis isi <code>urut</code> ke berkas <code>keluar.csv</code>.</p>',
+    contoh: '<pre><code>total: {"Bandung": 94000, "Jakarta": 75000, "Surabaya": 36000}\nkeluar.csv:\nkota,total\nBandung,94000\nJakarta,75000\nSurabaya,36000</code></pre>',
+    kriteria: ['Omzet diubah menjadi int sebelum dijumlahkan.', 'Total per kota benar dan urut dari terbesar.', 'Berkas keluar.csv berisi judul kolom dan baris yang sama dengan urut.'],
+    penjelasan: '<p><code>total.get(kota, 0)</code> memberi 0 bila kota belum ada, sehingga penjumlahan aman untuk kota baru. Nilai dari CSV selalu teks, jadi ubah dengan <code>int()</code>. <code>w.writerows(urut)</code> menulis semua tuple sekaligus.</p>',
+    ...EDIT({ awal: `import csv
+with open("masuk.csv", "w", encoding="utf-8") as f:
+    print("kota,produk,omzet", file=f)
+    print("Bandung,Kopi,54000", file=f)
+    print("Jakarta,Teh,75000", file=f)
+    print("Bandung,Roti,40000", file=f)
+    print("Surabaya,Kopi,36000", file=f)
+
+total = {}
+with open("masuk.csv", encoding="utf-8") as f:
+    for baris in csv.DictReader(f):
+        kota = baris["kota"]
+        pass   # ganti dengan total[kota] = total.get(kota, 0) + int(baris["omzet"])
+
+urut = sorted(total.items(), key=lambda kv: kv[1], reverse=True)
+
+with open("keluar.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["kota", "total"])
+    # tulis isi urut ke berkas dengan w.writerows(urut)
+
+print(urut)`, akhir: `import csv
+with open("masuk.csv", "w", encoding="utf-8") as f:
+    print("kota,produk,omzet", file=f)
+    print("Bandung,Kopi,54000", file=f)
+    print("Jakarta,Teh,75000", file=f)
+    print("Bandung,Roti,40000", file=f)
+    print("Surabaya,Kopi,36000", file=f)
+
+total = {}
+with open("masuk.csv", encoding="utf-8") as f:
+    for baris in csv.DictReader(f):
+        kota = baris["kota"]
+        total[kota] = total.get(kota, 0) + int(baris["omzet"])
+
+urut = sorted(total.items(), key=lambda kv: kv[1], reverse=True)
+
+with open("keluar.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["kota", "total"])
+    w.writerows(urut)
+
+print(urut)`, cek: `assert urut == [("Bandung", 94000), ("Jakarta", 75000), ("Surabaya", 36000)], "total per kota belum benar"
+with open("keluar.csv", encoding="utf-8") as f:
+    isi = list(csv.reader(f))
+assert isi == [["kota", "total"], ["Bandung", "94000"], ["Jakarta", "75000"], ["Surabaya", "36000"]], "isi keluar.csv belum lengkap"` }),
   }),
 
   'k3-m2-b10': UJI('Berinteraksi dengan Data', [

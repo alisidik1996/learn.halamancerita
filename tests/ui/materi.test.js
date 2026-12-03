@@ -60,6 +60,21 @@ const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
   }
   ok(problems.length === 0, 'ke-518 butir terbuka: judul, format, tombol contoh kode, dan soal ujian benar' + (problems.length ? ' :: ' + problems.slice(0, 4).join(' | ') : ''));
 
+  section('Kode tersimpan dari versi materi lama tidak dimuat');
+  {
+    const Lb = w.DS.LESSONS.find((l) => l.id === 'k1-m0-b2');
+    await fetch(srv.base + '/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops: [
+      { ns: 'code', k: 'k1-m0-b1', v: 'print("kode versi lama")' },
+      { ns: 'code', k: 'k1-m0-b2', v: { s: 'sidik-lama', c: 'print("starter lama")' } },
+    ] }) });
+    const B = await openApp(srv.base);
+    await B.nav('#/butir/k1-m0-b1');
+    ok(B.t.cm === B.w.DS.LESSONS.find((l) => l.id === 'k1-m0-b1').starter, 'kode lama tanpa sidik diganti kode awal materi terbaru');
+    await B.nav('#/butir/k1-m0-b2');
+    ok(B.t.cm === Lb.starter, 'kode dengan sidik starter lama diganti kode awal materi terbaru');
+    ok(B.w.DS.kodeTersimpan('k1-m0-b2') === Lb.starter, 'DS.kodeTersimpan mengembalikan starter terbaru');
+    B.dom.window.close();
+  }
   section('Latihan dan penyimpanan');
   await nav('#/butir/k1-m0-b1');
   const L = w.DS.LESSONS.find((l) => l.id === 'k1-m0-b1');

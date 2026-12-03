@@ -20,10 +20,8 @@ model = LinearRegression().fit(X, y)
 print("Perkiraan omzet 7 cangkir:", round(model.predict([[7]])[0]))</code></pre>
 <p>Kita tidak menulis rumus "omzet = 25.000 × jumlah"; model menemukannya sendiri dari contoh.</p>`,
     ringkasan: ['Machine learning menemukan pola dari data beserta jawabannya.', 'Pola itu disebut model dan dipakai untuk menebak data baru.', 'ML cocok untuk pola rumit yang sulit ditulis sebagai aturan.'],
-    tugas: '<p>Tulis fungsi <code>latih_dan_tebak(X, y, x_baru)</code> yang melatih <code>LinearRegression</code> pada X dan y lalu mengembalikan tebakan untuk <code>x_baru</code> (satu angka), dibulatkan ke bilangan bulat.</p>',
-    starter: 'from sklearn.linear_model import LinearRegression\n\ndef latih_dan_tebak(X, y, x_baru):\n    return 0\n\nprint(latih_dan_tebak([[1], [2], [3]], [10, 20, 30], 5))\n',
-    solution: 'from sklearn.linear_model import LinearRegression\n\ndef latih_dan_tebak(X, y, x_baru):\n    model = LinearRegression().fit(X, y)\n    return round(float(model.predict([[x_baru]])[0]))\n\nprint(latih_dan_tebak([[1], [2], [3]], [10, 20, 30], 5))\n',
-    test: 'assert latih_dan_tebak([[1], [2], [3]], [10, 20, 30], 5) == 50\nassert latih_dan_tebak([[1], [2], [3], [4], [5]], [25000, 50000, 75000, 100000, 125000], 7) == 175000',
+    tugas: '<p>Model sudah belajar dari contoh. Ubah <code>cangkir</code> menjadi <code>10</code>, jalankan, lalu isi <code>jawaban</code> dengan perkiraan omzet yang tercetak.</p>',
+    ...JAWAB({ kode: 'from sklearn.linear_model import LinearRegression\nX = [[1], [2], [3], [4], [5]]\ny = [25000, 50000, 75000, 100000, 125000]\nmodel = LinearRegression().fit(X, y)\ncangkir = 7      # ubah menjadi 10\nperkiraan = round(model.predict([[cangkir]])[0])\nprint("Perkiraan omzet", cangkir, "cangkir:", perkiraan)', isian: '250000', ubah: ['cangkir = 7', 'cangkir = 10'], cek: 'assert cangkir == 10, "ubah cangkir menjadi 10"\nassert jawaban == perkiraan, "salin angka perkiraan"' }),
   }),
 
   'k1-m5-b2': A({
@@ -43,10 +41,8 @@ kelompok = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(pelanggan
 print(kelompok)</code></pre>
 <p>Tanpa label apa pun, algoritma memisahkan pelanggan jarang-berbelanja-sedikit dan pelanggan rutin-berbelanja-banyak.</p>`,
     ringkasan: ['Supervised belajar dari data berlabel untuk menebak label.', 'Unsupervised menemukan kelompok atau pola tanpa label.', 'Reinforcement belajar strategi dari imbalan atas tindakan.'],
-    tugas: '<p>Tulis fungsi <code>jenis_ml(punya_label, ada_imbalan)</code> yang mengembalikan <code>"reinforcement"</code> bila <code>ada_imbalan</code> True, <code>"supervised"</code> bila punya label, selain itu <code>"unsupervised"</code>.</p>',
-    starter: 'def jenis_ml(punya_label, ada_imbalan):\n    return ""\n\nprint(jenis_ml(True, False))\n',
-    solution: 'def jenis_ml(punya_label, ada_imbalan):\n    if ada_imbalan:\n        return "reinforcement"\n    if punya_label:\n        return "supervised"\n    return "unsupervised"\n\nprint(jenis_ml(True, False))\n',
-    test: 'assert jenis_ml(True, False) == "supervised"\nassert jenis_ml(False, False) == "unsupervised"\nassert jenis_ml(False, True) == "reinforcement"',
+    tugas: '<p>Mengelompokkan pelanggan tanpa label apa pun termasuk jenis machine learning apa: supervised, unsupervised, atau reinforcement?</p>',
+    ...JAWAB({ isian: '"unsupervised"', cek: 'assert str(jawaban).strip().lower() == "unsupervised", "tidak ada jawaban benar yang diberikan"' }),
   }),
 
   'k1-m5-b3': A({
@@ -68,10 +64,8 @@ y_angka = [22, 27, 155, 170]
 reg = LinearRegression().fit(X, y_angka)
 print("Regresi:", round(reg.predict([[11, 140]])[0], 1))</code></pre>`,
     ringkasan: ['Klasifikasi menebak kategori, regresi menebak angka.', 'Jenis target menentukan jenis masalah dan algoritmanya.', 'scikit-learn memakai pola fit lalu predict untuk keduanya.'],
-    tugas: '<p>Tulis fungsi <code>jenis_masalah(target)</code> yang menerima list nilai target dan mengembalikan <code>"klasifikasi"</code> bila semua nilainya teks atau boolean, dan <code>"regresi"</code> bila semua nilainya angka (int atau float, bukan bool).</p>',
-    starter: 'def jenis_masalah(target):\n    return ""\n\nprint(jenis_masalah(["ya", "tidak"]))\n',
-    solution: 'def jenis_masalah(target):\n    if all(isinstance(v, (str, bool)) for v in target):\n        return "klasifikasi"\n    return "regresi"\n\nprint(jenis_masalah(["ya", "tidak"]))\n',
-    test: 'assert jenis_masalah(["ya", "tidak"]) == "klasifikasi"\nassert jenis_masalah([True, False]) == "klasifikasi"\nassert jenis_masalah([12.5, 30, 41.2]) == "regresi"',
+    tugas: '<p>Memprediksi harga rumah dalam rupiah termasuk masalah <code>"klasifikasi"</code> atau <code>"regresi"</code>?</p>',
+    ...JAWAB({ isian: '"regresi"', cek: 'assert str(jawaban).strip().lower() == "regresi", "targetnya berupa angka"' }),
   }),
 
   'k1-m5-b4': A({
@@ -95,10 +89,8 @@ y = df["loyal"]
 X_latih, X_uji, y_latih, y_uji = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 print(len(X_latih), "baris latih,", len(X_uji), "baris uji")</code></pre>`,
     ringkasan: ['Fitur adalah masukan model, label adalah yang ditebak.', 'Data uji tidak boleh dilihat model saat belajar.', 'train_test_split dengan random_state dan stratify membuat pembagian bisa diulang dan seimbang.'],
-    tugas: '<p>Tulis fungsi <code>pisah(df, label, uji)</code> yang memisahkan fitur (semua kolom selain label) dan label, lalu membagi dengan <code>train_test_split(test_size=uji, random_state=0)</code>. Kembalikan tuple <code>(jumlah_baris_latih, jumlah_baris_uji, daftar_nama_fitur)</code>.</p>',
-    starter: 'import pandas as pd\nfrom sklearn.model_selection import train_test_split\n\ndef pisah(df, label, uji):\n    return (0, 0, [])\n\ndf = pd.DataFrame({"a": range(10), "b": range(10), "y": [0, 1] * 5})\nprint(pisah(df, "y", 0.2))\n',
-    solution: 'import pandas as pd\nfrom sklearn.model_selection import train_test_split\n\ndef pisah(df, label, uji):\n    X = df.drop(columns=[label])\n    y = df[label]\n    X_latih, X_uji, y_latih, y_uji = train_test_split(X, y, test_size=uji, random_state=0)\n    return (len(X_latih), len(X_uji), list(X.columns))\n\ndf = pd.DataFrame({"a": range(10), "b": range(10), "y": [0, 1] * 5})\nprint(pisah(df, "y", 0.2))\n',
-    test: 'import pandas as pd\ndf = pd.DataFrame({"a": range(10), "b": range(10), "y": [0, 1] * 5})\nassert pisah(df, "y", 0.2) == (8, 2, ["a", "b"])\nassert pisah(df, "y", 0.3) == (7, 3, ["a", "b"])',
+    tugas: '<p>Ubah <code>test_size</code> dari <code>0.2</code> menjadi <code>0.3</code>, jalankan, lalu isi <code>jawaban</code> dengan banyaknya baris data uji yang tercetak.</p>',
+    ...JAWAB({ kode: 'import pandas as pd\nfrom sklearn.model_selection import train_test_split\ndf = pd.DataFrame({"kunjungan": [1, 2, 1, 10, 12, 11, 3, 9, 2, 13], "loyal": [0, 0, 0, 1, 1, 1, 0, 1, 0, 1]})\ntest_size = 0.2      # ubah menjadi 0.3\nX_latih, X_uji = train_test_split(df, test_size=test_size, random_state=42)\nprint(len(X_latih), "baris latih,", len(X_uji), "baris uji")', isian: '3', ubah: ['test_size = 0.2', 'test_size = 0.3'], cek: 'assert test_size == 0.3, "ubah test_size menjadi 0.3"\nassert jawaban == len(X_uji), "salin jumlah baris uji"' }),
   }),
 
   'k1-m5-b5': A({
@@ -122,10 +114,8 @@ for kedalaman in [1, 3, None]:
     print(f"max_depth={kedalaman}: latih {m.score(X_l, y_l):.2f}, uji {m.score(X_u, y_u):.2f}")</code></pre>
 <p>Pohon tanpa batas kedalaman mencapai skor latih 1.00 tetapi skor ujinya lebih rendah: tanda overfitting.</p>`,
     ringkasan: ['Underfitting: skor latih dan uji sama-sama rendah.', 'Overfitting: skor latih tinggi, skor uji jauh lebih rendah.', 'Atasi overfitting dengan data lebih banyak, model lebih sederhana, atau regularisasi.'],
-    tugas: '<p>Tulis fungsi <code>diagnosis(skor_latih, skor_uji)</code> yang mengembalikan <code>"underfitting"</code> bila kedua skor di bawah 0.7, <code>"overfitting"</code> bila skor latih dikurangi skor uji lebih dari 0.1, selain itu <code>"pas"</code>.</p>',
-    starter: 'def diagnosis(skor_latih, skor_uji):\n    return ""\n\nprint(diagnosis(1.0, 0.75))\n',
-    solution: 'def diagnosis(skor_latih, skor_uji):\n    if skor_latih < 0.7 and skor_uji < 0.7:\n        return "underfitting"\n    if skor_latih - skor_uji > 0.1:\n        return "overfitting"\n    return "pas"\n\nprint(diagnosis(1.0, 0.75))\n',
-    test: 'assert diagnosis(1.0, 0.75) == "overfitting"\nassert diagnosis(0.6, 0.58) == "underfitting"\nassert diagnosis(0.88, 0.85) == "pas"',
+    tugas: '<p>Jalankan kode. Pohon tanpa batas kedalaman (<code>max_depth=None</code>) mendapat skor latih 1.00 tetapi skor ujinya lebih rendah. Itu tanda <code>"overfitting"</code> atau <code>"underfitting"</code>?</p>',
+    ...JAWAB({ kode: 'from sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nX, y = make_classification(n_samples=300, n_features=8, flip_y=0.2, random_state=0)\nX_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.3, random_state=0)\nfor kedalaman in [1, 3, None]:\n    m = DecisionTreeClassifier(max_depth=kedalaman, random_state=0).fit(X_l, y_l)\n    print(f"max_depth={kedalaman}: latih {m.score(X_l, y_l):.2f}, uji {m.score(X_u, y_u):.2f}")', isian: '"overfitting"', cek: 'assert str(jawaban).strip().lower() == "overfitting", "model menghafal data latih"' }),
   }),
 
   'k1-m5-b6': A({
@@ -146,10 +136,8 @@ X_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.3, random_state=1, strat
 model = KNeighborsClassifier(n_neighbors=5).fit(X_l, y_l)
 print("Akurasi uji:", round(accuracy_score(y_u, model.predict(X_u)), 3))</code></pre>`,
     ringkasan: ['Alur ML: masalah, data, pembagian, latih, evaluasi, perbaiki, pasang.', 'Akurasi untuk klasifikasi, MAE untuk regresi.', 'Bandingkan dengan baseline sederhana agar tahu model benar-benar berguna.'],
-    tugas: '<p>Tulis fungsi <code>mae(asli, tebakan)</code> yang mengembalikan rata-rata selisih absolut dua list, dibulatkan 2 desimal, dan <code>akurasi(asli, tebakan)</code> yang mengembalikan proporsi tebakan benar dibulatkan 2 desimal.</p>',
-    starter: 'def mae(asli, tebakan):\n    return 0.0\n\ndef akurasi(asli, tebakan):\n    return 0.0\n\nprint(mae([10, 20], [12, 17]), akurasi([1, 0, 1], [1, 1, 1]))\n',
-    solution: 'def mae(asli, tebakan):\n    return round(sum(abs(a - b) for a, b in zip(asli, tebakan)) / len(asli), 2)\n\ndef akurasi(asli, tebakan):\n    return round(sum(a == b for a, b in zip(asli, tebakan)) / len(asli), 2)\n\nprint(mae([10, 20], [12, 17]), akurasi([1, 0, 1], [1, 1, 1]))\n',
-    test: 'assert mae([10, 20], [12, 17]) == 2.5\nassert mae([5, 5, 5], [5, 5, 5]) == 0.0\nassert akurasi([1, 0, 1], [1, 1, 1]) == 0.67\nassert akurasi(["a", "b"], ["a", "b"]) == 1.0',
+    tugas: '<p>Jalankan kode yang melatih dan menilai model. Isi <code>jawaban</code> dengan akurasi uji yang tercetak (angka desimal, misalnya <code>0.9</code>).</p>',
+    ...JAWAB({ kode: 'from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nX, y = load_iris(return_X_y=True)\nX_l, X_u, y_l, y_u = train_test_split(X, y, test_size=0.3, random_state=1, stratify=y)\nakurasi = KNeighborsClassifier(n_neighbors=5).fit(X_l, y_l).score(X_u, y_u)\nprint("Akurasi uji:", round(akurasi, 3))', isian: 'round(akurasi, 3)', cek: 'assert abs(jawaban - akurasi) < 0.01, "salin angka akurasi yang tercetak"' }),
   }),
 
   'k1-m5-b7': UJI('Machine Learning untuk Data Science', [

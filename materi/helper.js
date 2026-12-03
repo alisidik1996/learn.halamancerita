@@ -49,6 +49,16 @@ ${o.contoh}
 window.A = (o) => ({ ...window.MATERI_ART(o), judul: o.judul });
 // Kuis coding dengan judul topik: K({ judul, ringkas, tugas, contoh, kriteria, penjelasan, starter, solution, test }).
 window.K = (o) => ({ ...window.MATERI_KUIS(o), judul: o.judul });
+// Latihan pemula tanpa menulis fungsi: kode sudah lengkap, pelajar menjalankannya lalu mengisi variabel jawaban.
+// JAWAB({ kode, isian, cek }): isian = jawaban benar (teks Python), cek = assert yang memeriksa jawaban.
+// Opsi ubah: [teksLama, teksBaru] bila latihan juga meminta mengubah satu baris kode sebelum menjawab.
+window.JAWAB = ({ kode = '', isian, cek, ubah }) => {
+  const susun = (k) => (k ? k.trimEnd() + '\n\n' : '') + '# Tulis jawabanmu di bawah ini, lalu tekan Periksa Jawaban\njawaban = ';
+  const kodeSolusi = ubah ? kode.replace(ubah[0], ubah[1]) : kode;
+  return { starter: susun(kode) + 'None\n', solution: susun(kodeSolusi) + isian + '\n', test: 'assert jawaban is not None, "isi dulu variabel jawaban"\n' + cek };
+};
+// Latihan mengubah kode yang sudah ada (bukan menulis dari nol): EDIT({ awal, akhir, cek }).
+window.EDIT = ({ awal, akhir, cek }) => ({ starter: awal.trimEnd() + '\n', solution: akhir.trimEnd() + '\n', test: cek });
 // Proyek dengan judul: P({ judul, ...opsi PROYEK }).
 window.P = (o) => ({ ...window.PROYEK(o), judul: o.judul });
 // Dataset latihan bersama (kode Python yang membuat DataFrame), dipakai di contoh dan latihan agar tiap blok tetap mandiri.

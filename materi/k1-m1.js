@@ -19,23 +19,9 @@ print(toko.groupby("produk")["omzet"].sum())
 # Pengetahuan: produk dengan omzet terbesar
 print("Terlaris:", toko.groupby("produk")["omzet"].sum().idxmax())</code></pre>`,
     ringkasan: ['Data adalah fakta mentah, informasi adalah data yang diolah dan diberi konteks.', 'Pengetahuan adalah pola dari banyak informasi, kebijaksanaan adalah keputusan berdasarkan pengetahuan.', 'Data science mengubah data mentah menjadi keputusan.'],
-    tugas: '<p>Tulis fungsi <code>omzet_per_kota(df)</code> yang mengembalikan dictionary <code>{kota: total_omzet}</code> dari dataset toko. Inilah langkah dari data menjadi informasi.</p>',
-    starter: `${DATA_PY.toko}
-
-def omzet_per_kota(df):
-    # gunakan groupby("kota")["omzet"].sum() lalu .to_dict()
-    return {}
-
-print(omzet_per_kota(toko))
-`,
-    solution: `${DATA_PY.toko}
-
-def omzet_per_kota(df):
-    return {k: int(v) for k, v in df.groupby("kota")["omzet"].sum().items()}
-
-print(omzet_per_kota(toko))
-`,
-    test: 'assert omzet_per_kota(toko) == {"Bandung": 215000, "Jakarta": 359000, "Surabaya": 212000}',
+    tugas: '<p>Kode mengubah data transaksi menjadi informasi omzet per kota. Jalankan, lalu isi <code>jawaban</code> dengan nama kota yang omzetnya terbesar.</p>',
+    ...JAWAB({ kode: `${DATA_PY.toko}
+print(toko.groupby("kota")["omzet"].sum())`, isian: '"Jakarta"', cek: 'assert str(jawaban).strip().lower() == "jakarta", "bandingkan angka omzet tiap kota"' }),
   }),
 
   'k1-m1-b2': A({
@@ -56,10 +42,8 @@ print(toko.dtypes)
 print("Modus kota:", toko["kota"].mode()[0])     # nominal: modus
 print("Rata-rata jumlah:", toko["jumlah"].mean())   # rasio: rata-rata bermakna</code></pre>`,
     ringkasan: ['Data kuantitatif bisa diukur (diskrit atau kontinu), kualitatif berupa kategori.', 'Skala nominal, ordinal, interval, dan rasio menentukan operasi yang bermakna.', 'Angka belum tentu kuantitatif; kode pos dan nomor HP adalah nominal.'],
-    tugas: '<p>Tulis fungsi <code>skala(kolom)</code> yang mengembalikan skala untuk nama kolom berikut: <code>"kota"</code> dan <code>"produk"</code> menjadi <code>"nominal"</code>, <code>"kepuasan"</code> menjadi <code>"ordinal"</code>, <code>"suhu"</code> menjadi <code>"interval"</code>, <code>"jumlah"</code>, <code>"harga"</code>, <code>"omzet"</code> menjadi <code>"rasio"</code>. Kolom lain menjadi <code>"tidak diketahui"</code>.</p>',
-    starter: 'def skala(kolom):\n    return "tidak diketahui"\n\nprint(skala("kota"))\n',
-    solution: 'def skala(kolom):\n    peta = {"kota": "nominal", "produk": "nominal", "kepuasan": "ordinal", "suhu": "interval",\n            "jumlah": "rasio", "harga": "rasio", "omzet": "rasio"}\n    return peta.get(kolom, "tidak diketahui")\n\nprint(skala("kota"))\n',
-    test: 'assert skala("kota") == "nominal" and skala("kepuasan") == "ordinal"\nassert skala("suhu") == "interval" and skala("omzet") == "rasio"\nassert skala("alamat") == "tidak diketahui"',
+    tugas: '<p>Kolom <code>kepuasan</code> berisi nilai rendah, sedang, dan tinggi. Termasuk skala pengukuran apa: nominal, ordinal, interval, atau rasio? Isi <code>jawaban</code> dengan teks.</p>',
+    ...JAWAB({ kode: 'kepuasan = ["rendah", "tinggi", "sedang", "tinggi"]\nprint(sorted(set(kepuasan)))', isian: '"ordinal"', cek: 'assert str(jawaban).strip().lower() == "ordinal", "kategorinya berurutan tetapi jaraknya tidak pasti"' }),
   }),
 
   'k1-m1-b3': A({
@@ -80,10 +64,8 @@ data = json.loads(teks)            # semi-terstruktur
 tabel = pd.json_normalize(data)    # menjadi terstruktur
 print(tabel)</code></pre>`,
     ringkasan: ['Data terstruktur berupa tabel dengan skema tetap.', 'Data semi-terstruktur seperti JSON punya kunci tetapi skemanya lentur.', 'Data tidak terstruktur (teks, gambar, suara) perlu diolah menjadi fitur sebelum dianalisis.'],
-    tugas: '<p>Tulis fungsi <code>ke_tabel(teks_json)</code> yang mengubah teks JSON berisi list pesanan (seperti contoh) menjadi DataFrame dengan <code>pd.json_normalize</code>, lalu mengembalikan total kolom <code>total</code>.</p>',
-    starter: 'import json\nimport pandas as pd\n\ndef ke_tabel(teks_json):\n    return 0\n\nprint(ke_tabel(\'[{"id": 1, "total": 75000}, {"id": 2, "total": 50000}]\'))\n',
-    solution: 'import json\nimport pandas as pd\n\ndef ke_tabel(teks_json):\n    tabel = pd.json_normalize(json.loads(teks_json))\n    return int(tabel["total"].sum())\n\nprint(ke_tabel(\'[{"id": 1, "total": 75000}, {"id": 2, "total": 50000}]\'))\n',
-    test: 'assert ke_tabel(\'[{"id": 1, "total": 75000}, {"id": 2, "total": 50000}]\') == 125000\nassert ke_tabel(\'[{"id": 1, "pelanggan": {"kota": "A"}, "total": 10}]\') == 10',
+    tugas: '<p>Jalankan kode yang mengubah data JSON dari aplikasi menjadi tabel. Data JSON seperti ini termasuk bentuk data apa: terstruktur, semi-terstruktur, atau tidak terstruktur?</p>',
+    ...JAWAB({ kode: 'import json\nimport pandas as pd\nteks = \'[{"id": 1, "pelanggan": {"nama": "Ani", "kota": "Bandung"}, "total": 75000}]\'\nprint(pd.json_normalize(json.loads(teks)))', isian: '"semi-terstruktur"', cek: 'assert str(jawaban).strip().lower().replace(" ", "-") == "semi-terstruktur", "JSON punya kunci tetapi skemanya lentur"' }),
   }),
 
   'k1-m1-b4': A({
@@ -109,10 +91,8 @@ gabung["omzet_per_juta_penduduk"] = gabung["omzet"] / gabung["penduduk_juta"]
 print(gabung)</code></pre>
 <p>Data internal saja menunjukkan Jakarta terbesar. Setelah digabung dengan jumlah penduduk (data sekunder), kita melihat gambaran yang berbeda per kapita.</p>`,
     ringkasan: ['Data primer dikumpulkan sendiri, data sekunder berasal dari pihak lain.', 'Setiap metode pengumpulan punya kelebihan dan risiko bias tersendiri.', 'Menggabungkan sumber internal dan eksternal sering memberi wawasan baru.'],
-    tugas: '<p>Tulis fungsi <code>jenis_sumber(sumber)</code> yang mengembalikan <code>"primer"</code> untuk <code>"survei"</code>, <code>"eksperimen"</code>, <code>"wawancara"</code>, dan <code>"sekunder"</code> untuk <code>"bps"</code>, <code>"kaggle"</code>, <code>"laporan industri"</code>. Abaikan huruf besar-kecil; selain itu kembalikan <code>"tidak diketahui"</code>.</p>',
-    starter: 'def jenis_sumber(sumber):\n    return ""\n\nprint(jenis_sumber("Survei"))\n',
-    solution: 'def jenis_sumber(sumber):\n    s = sumber.lower()\n    if s in ("survei", "eksperimen", "wawancara"):\n        return "primer"\n    if s in ("bps", "kaggle", "laporan industri"):\n        return "sekunder"\n    return "tidak diketahui"\n\nprint(jenis_sumber("Survei"))\n',
-    test: 'assert jenis_sumber("Survei") == "primer" and jenis_sumber("BPS") == "sekunder"\nassert jenis_sumber("kaggle") == "sekunder" and jenis_sumber("tebakan") == "tidak diketahui"',
+    tugas: '<p>Sebuah toko membuat survei kepuasan sendiri lewat Google Form. Data hasil survei itu termasuk data <b>primer</b> atau <b>sekunder</b>?</p>',
+    ...JAWAB({ isian: '"primer"', cek: 'assert str(jawaban).strip().lower() == "primer", "data dikumpulkan sendiri untuk tujuan tertentu"' }),
   }),
 
   'k1-m1-b5': A({
@@ -133,10 +113,8 @@ hari = 365
 total_gb = transaksi_per_hari * byte_per_transaksi * hari / 1024**3
 print(f"Sekitar {total_gb:.0f} GB per tahun")</code></pre>`,
     ringkasan: ['Big data dicirikan oleh volume, velocity, variety, veracity, dan value.', 'Data disebut big data bila alat biasa tidak sanggup mengolahnya tepat waktu.', 'Big data diolah dengan sistem terdistribusi seperti Spark atau gudang data cloud.'],
-    tugas: '<p>Tulis fungsi <code>volume_gb(per_hari, byte_per_baris, hari)</code> yang mengembalikan perkiraan ukuran data dalam GB (dibagi 1024 pangkat 3), dibulatkan 2 desimal.</p>',
-    starter: 'def volume_gb(per_hari, byte_per_baris, hari):\n    return 0.0\n\nprint(volume_gb(2_000_000, 500, 365))\n',
-    solution: 'def volume_gb(per_hari, byte_per_baris, hari):\n    return round(per_hari * byte_per_baris * hari / 1024 ** 3, 2)\n\nprint(volume_gb(2_000_000, 500, 365))\n',
-    test: 'assert volume_gb(2_000_000, 500, 365) == 339.93\nassert volume_gb(1024, 1024, 1024) == 1.0',
+    tugas: '<p>Ubah <code>transaksi_per_hari</code> menjadi <code>5_000_000</code>, jalankan, lalu isi <code>jawaban</code> dengan perkiraan ukuran data per tahun dalam GB yang tercetak (angka bulat).</p>',
+    ...JAWAB({ kode: 'transaksi_per_hari = 2_000_000     # ubah menjadi 5_000_000\nbyte_per_transaksi = 500\ntotal_gb = transaksi_per_hari * byte_per_transaksi * 365 / 1024 ** 3\nprint(f"Sekitar {total_gb:.0f} GB per tahun")', isian: '850', ubah: ['transaksi_per_hari = 2_000_000', 'transaksi_per_hari = 5_000_000'], cek: 'assert transaksi_per_hari == 5_000_000, "ubah dulu transaksi_per_hari"\nassert jawaban == round(total_gb), "salin angka GB yang tercetak"' }),
   }),
 
   'k1-m1-b6': A({
@@ -160,10 +138,8 @@ print("Jumlah negatif:", (df["jumlah"] < 0).sum())
 print("Variasi penulisan kota:", df["kota"].dropna().unique())
 print("Setelah dinormalkan:", df["kota"].str.lower().dropna().unique())</code></pre>`,
     ringkasan: ['Data buruk menghasilkan kesimpulan buruk (garbage in, garbage out).', 'Dimensi kualitas: akurasi, kelengkapan, konsistensi, keunikan, ketepatan waktu.', 'isna, unique, dan filter kondisi membantu menemukan masalah kualitas.'],
-    tugas: '<p>Tulis fungsi <code>laporan_kualitas(df)</code> yang mengembalikan dictionary <code>{"kosong": total sel kosong, "duplikat": jumlah baris duplikat, "negatif": jumlah nilai negatif di kolom jumlah}</code>. Semua nilai bertipe int.</p>',
-    starter: 'import pandas as pd\n\ndef laporan_kualitas(df):\n    return {"kosong": 0, "duplikat": 0, "negatif": 0}\n\ndf = pd.DataFrame({"kota": ["A", "A", None], "jumlah": [1, 1, -2]})\nprint(laporan_kualitas(df))\n',
-    solution: 'import pandas as pd\n\ndef laporan_kualitas(df):\n    return {\n        "kosong": int(df.isna().sum().sum()),\n        "duplikat": int(df.duplicated().sum()),\n        "negatif": int((df["jumlah"] < 0).sum()),\n    }\n\ndf = pd.DataFrame({"kota": ["A", "A", None], "jumlah": [1, 1, -2]})\nprint(laporan_kualitas(df))\n',
-    test: 'import pandas as pd\nassert laporan_kualitas(pd.DataFrame({"kota": ["A", "A", None], "jumlah": [1, 1, -2]})) == {"kosong": 1, "duplikat": 1, "negatif": 1}\nassert laporan_kualitas(pd.DataFrame({"kota": ["A", "B"], "jumlah": [1, 2]})) == {"kosong": 0, "duplikat": 0, "negatif": 0}',
+    tugas: '<p>Jalankan kode pemeriksaan kualitas data. Ada berapa nilai <code>jumlah</code> yang tidak masuk akal (negatif)? Isi <code>jawaban</code> dengan angkanya.</p>',
+    ...JAWAB({ kode: 'import pandas as pd\ndf = pd.DataFrame({"kota": ["Jakarta", "jakarta", "Bandung", None, "Bandung"], "jumlah": [2, 2, -1, 3, -4]})\nprint("Nilai kosong:", df.isna().sum().to_dict())\nprint("Jumlah negatif:", (df["jumlah"] < 0).sum())\nprint("Penulisan kota:", df["kota"].dropna().unique())', isian: '2', cek: 'assert jawaban == 2, "lihat baris Jumlah negatif"' }),
   }),
 
   'k1-m1-b7': A({
@@ -182,25 +158,12 @@ tabel["perubahan_%"] = (tabel["2024-02"] - tabel["2024-01"]) / tabel["2024-01"] 
 print(tabel.round(1))</code></pre>
 <p>Jakarta memang omzetnya tertinggi di Januari, tetapi turun tajam di Februari, sedangkan Bandung dan Surabaya justru naik. Keputusan berbasis data: selidiki dulu penyebab penurunan di Jakarta (stok, pesaing baru, jam buka), alih-alih memusatkan promosi ke Jakarta hanya karena angkanya terbesar.</p>`,
     ringkasan: ['Keputusan berbasis data menguji intuisi dengan data sebelum bertindak.', 'Alurnya: pertanyaan, data, analisis, rekomendasi.', 'Data sering mengungkap hal berbeda dari dugaan awal.'],
-    tugas: '<p>Tulis fungsi <code>kota_turun(df)</code> yang mengembalikan list kota (urut abjad) yang omzet Februari (<code>"2024-02"</code>) lebih kecil daripada Januari (<code>"2024-01"</code>).</p>',
-    starter: `${DATA_PY.toko}
-
-def kota_turun(df):
-    return []
-
-print(kota_turun(toko))
-`,
-    solution: `${DATA_PY.toko}
-
-def kota_turun(df):
-    d = df.copy()
-    d["bulan"] = d["tanggal"].str[:7]
-    t = d.pivot_table(index="kota", columns="bulan", values="omzet", aggfunc="sum")
-    return sorted(t.index[t["2024-02"] < t["2024-01"]].tolist())
-
-print(kota_turun(toko))
-`,
-    test: 'assert kota_turun(toko) == ["Jakarta"]',
+    tugas: '<p>Jalankan tabel omzet per kota per bulan. Kota mana yang omzetnya <b>turun</b> dari Januari ke Februari? Isi <code>jawaban</code> dengan nama kotanya.</p>',
+    ...JAWAB({ kode: `${DATA_PY.toko}
+toko["bulan"] = toko["tanggal"].str[:7]
+tabel = toko.pivot_table(index="kota", columns="bulan", values="omzet", aggfunc="sum")
+tabel["perubahan_%"] = ((tabel["2024-02"] - tabel["2024-01"]) / tabel["2024-01"] * 100).round(1)
+print(tabel)`, isian: '"Jakarta"', cek: 'assert str(jawaban).strip().lower() == "jakarta", "cari perubahan yang bernilai negatif"' }),
   }),
 
   'k1-m1-b8': UJI('The Power of Data', [

@@ -22,10 +22,8 @@ lowongan = [
 c = Counter(s.strip() for l in lowongan for s in l.split(","))
 print(c.most_common(3))</code></pre>`,
     ringkasan: ['Posisi awal umum: data analyst, BI analyst, junior data scientist, junior data engineer.', 'Data analyst biasanya titik masuk dengan lowongan terbanyak.', 'Hitung keterampilan yang paling sering diminta lowongan untuk menentukan prioritas belajar.'],
-    tugas: '<p>Tulis fungsi <code>skill_teratas(lowongan, n)</code> yang menerima list teks keterampilan dipisah koma (seperti contoh) dan mengembalikan list <code>n</code> keterampilan yang paling sering muncul. Bila jumlahnya sama, urutkan abjad.</p>',
-    starter: 'from collections import Counter\n\ndef skill_teratas(lowongan, n):\n    return []\n\nprint(skill_teratas(["SQL, Excel", "SQL, Python", "Python, SQL"], 2))\n',
-    solution: 'from collections import Counter\n\ndef skill_teratas(lowongan, n):\n    c = Counter(s.strip() for l in lowongan for s in l.split(","))\n    urut = sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))\n    return [k for k, _ in urut[:n]]\n\nprint(skill_teratas(["SQL, Excel", "SQL, Python", "Python, SQL"], 2))\n',
-    test: 'assert skill_teratas(["SQL, Excel", "SQL, Python", "Python, SQL"], 2) == ["SQL", "Python"]\nassert skill_teratas(["B, A", "C"], 3) == ["A", "B", "C"]',
+    tugas: '<p>Jalankan kode yang menghitung keterampilan paling sering diminta di tiga lowongan. Keterampilan apa yang paling sering muncul? Isi <code>jawaban</code>.</p>',
+    ...JAWAB({ kode: 'from collections import Counter\nlowongan = ["SQL, Excel, Tableau, komunikasi", "SQL, Python, statistik", "Python, SQL, Power BI"]\nhitung = Counter(s.strip() for l in lowongan for s in l.split(","))\nprint(hitung.most_common(3))', isian: '"SQL"', cek: 'assert str(jawaban).strip().upper() == "SQL", "lihat urutan pertama"' }),
   }),
 
   'k1-m6-b2': A({
@@ -48,10 +46,8 @@ print("Kolom lengkap:", all(k in df.columns for k in dibutuhkan))
 print("Rentang tahun:", df["tahun"].min(), "-", df["tahun"].max())
 print("Persen kosong:", round(100 * df["partisipasi"].isna().mean(), 1))</code></pre>`,
     ringkasan: ['data.go.id, BPS, Kaggle, dan UCI adalah sumber dataset terbuka yang umum.', 'Pertanyaan yang baik spesifik, bisa dijawab dengan data, dan bermakna.', 'Periksa kolom, rentang waktu, dan nilai kosong sebelum memilih dataset.'],
-    tugas: '<p>Tulis fungsi <code>dataset_layak(df, kolom_wajib, batas_kosong)</code> yang mengembalikan <code>True</code> bila semua kolom wajib ada dan persentase nilai kosong di setiap kolom wajib tidak lebih dari <code>batas_kosong</code> (persen).</p>',
-    starter: 'import pandas as pd\n\ndef dataset_layak(df, kolom_wajib, batas_kosong):\n    return True\n\ndf = pd.DataFrame({"a": [1, None], "b": [1, 2]})\nprint(dataset_layak(df, ["a", "b"], 10))\n',
-    solution: 'import pandas as pd\n\ndef dataset_layak(df, kolom_wajib, batas_kosong):\n    if not all(k in df.columns for k in kolom_wajib):\n        return False\n    return all(100 * df[k].isna().mean() <= batas_kosong for k in kolom_wajib)\n\ndf = pd.DataFrame({"a": [1, None], "b": [1, 2]})\nprint(dataset_layak(df, ["a", "b"], 10))\n',
-    test: 'import pandas as pd\ndf = pd.DataFrame({"a": [1, None], "b": [1, 2]})\nassert dataset_layak(df, ["a", "b"], 10) is False\nassert dataset_layak(df, ["a", "b"], 50) is True\nassert dataset_layak(df, ["c"], 50) is False',
+    tugas: '<p>Jalankan kode pemeriksaan dataset. Apakah persentase nilai kosong kolom <code>partisipasi</code> lebih dari 20%? Isi <code>jawaban</code> dengan <code>True</code> atau <code>False</code> (tanpa tanda kutip).</p>',
+    ...JAWAB({ kode: 'import pandas as pd\ndf = pd.DataFrame({"provinsi": ["A", "B", "C"], "tahun": [2018, 2018, 2023], "partisipasi": [70.1, None, 80.5]})\npersen = round(100 * df["partisipasi"].isna().mean(), 1)\nprint("Persen kosong:", persen)', isian: 'True', cek: 'assert jawaban is True, "33.3 persen lebih dari 20 persen"' }),
   }),
 
   'k1-m6-b3': A({
@@ -75,24 +71,12 @@ print(toko[toko["hari"] == teramai].groupby("produk")["omzet"].sum())</code></pr
 <h3>Menulis kesimpulan</h3>
 <p>Kesimpulan menyebut jawaban, bukti, dan batasan: "Jumat adalah hari dengan omzet terbesar (Rp250.000 dari Rp786.000), terutama dari kopi. Batasan: hanya 12 transaksi selama dua bulan, perlu data lebih panjang sebelum mengubah jadwal pegawai."</p>`,
     ringkasan: ['Proyek utuh: pertanyaan, data, persiapan, analisis, kesimpulan.', 'Fitur waktu seperti nama hari diturunkan dari kolom tanggal.', 'Kesimpulan menyebut jawaban, bukti, dan batasan data.'],
-    tugas: '<p>Tulis fungsi <code>hari_teramai(df)</code> yang mengembalikan nama hari (bahasa Indonesia, Senin sampai Minggu) dengan total <code>omzet</code> terbesar.</p>',
-    starter: `${DATA_PY.toko}
-
-def hari_teramai(df):
-    return ""
-
-print(hari_teramai(toko))
-`,
-    solution: `${DATA_PY.toko}
-
-def hari_teramai(df):
-    nama = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
-    hari = pd.to_datetime(df["tanggal"]).dt.dayofweek.map(lambda i: nama[i])
-    return df.groupby(hari)["omzet"].sum().idxmax()
-
-print(hari_teramai(toko))
-`,
-    test: 'assert hari_teramai(toko) == "Jumat"',
+    tugas: '<p>Jalankan mini proyek. Hari apa yang omzetnya paling besar? Isi <code>jawaban</code> dengan nama harinya.</p>',
+    ...JAWAB({ kode: `${DATA_PY.toko}
+toko["tanggal"] = pd.to_datetime(toko["tanggal"])
+nama_hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+toko["hari"] = toko["tanggal"].dt.dayofweek.map(lambda i: nama_hari[i])
+print(toko.groupby("hari")["omzet"].sum().sort_values(ascending=False))`, isian: '"Jumat"', cek: 'assert str(jawaban).strip().lower() == "jumat", "lihat urutan teratas"' }),
   }),
 
   'k1-m6-b4': A({
@@ -118,10 +102,8 @@ print(hari_teramai(toko))
 bagian = [b[3:] for b in readme.splitlines() if b.startswith("## ")]
 print(bagian)</code></pre>`,
     ringkasan: ['Sedikit proyek yang tuntas lebih kuat daripada banyak proyek setengah jadi.', 'README memuat ringkasan, data, metode, hasil, dan cara menjalankan.', 'Tampilkan kode di GitHub dan ceritakan prosesnya di LinkedIn atau blog.'],
-    tugas: '<p>Tulis fungsi <code>bagian_kurang(readme)</code> yang mengembalikan list bagian wajib yang belum ada, dalam urutan <code>["Data", "Metode", "Hasil", "Cara menjalankan"]</code>. Bagian dianggap ada bila ada baris persis <code>"## " + nama</code>.</p>',
-    starter: 'def bagian_kurang(readme):\n    return []\n\nprint(bagian_kurang("# Judul\\n## Data"))\n',
-    solution: 'def bagian_kurang(readme):\n    baris = {b.strip() for b in readme.splitlines()}\n    return [n for n in ["Data", "Metode", "Hasil", "Cara menjalankan"] if "## " + n not in baris]\n\nprint(bagian_kurang("# Judul\\n## Data"))\n',
-    test: 'assert bagian_kurang("# Judul\\n## Data") == ["Metode", "Hasil", "Cara menjalankan"]\nassert bagian_kurang("## Data\\n## Metode\\n## Hasil\\n## Cara menjalankan") == []',
+    tugas: '<p>README di editor belum punya bagian <b>Hasil</b>. Tambahkan baris <code>## Hasil</code> di dalam teks README (di antara baris lain), jalankan, lalu Periksa Jawaban.</p>',
+    ...EDIT({ awal: 'readme = """# Analisis Penjualan Toko Kopi\n## Data\n## Metode\n## Cara menjalankan"""\nbagian = [b[3:] for b in readme.splitlines() if b.startswith("## ")]\nprint(bagian)', akhir: 'readme = """# Analisis Penjualan Toko Kopi\n## Data\n## Metode\n## Hasil\n## Cara menjalankan"""\nbagian = [b[3:] for b in readme.splitlines() if b.startswith("## ")]\nprint(bagian)', cek: 'assert "Hasil" in bagian, "tambahkan baris ## Hasil"\nassert {"Data", "Metode", "Cara menjalankan"} <= set(bagian)' }),
   }),
 
   'k1-m6-b5': A({
@@ -141,10 +123,8 @@ print(bagian)</code></pre>`,
 ada_angka = any(ch.isdigit() for ch in poin)
 print("Ada hasil terukur:", ada_angka)</code></pre>`,
     ringkasan: ['Poin CV: kata kerja, apa yang dikerjakan, hasil terukur.', 'Wawancara data meliputi soal teknis, studi kasus, dan presentasi proyek.', 'Lanjutkan belajar SQL, Python, ML, analisis data, matematika, dan penerapan.'],
-    tugas: '<p>Tulis fungsi <code>poin_kuat(poin)</code> yang mengembalikan <code>True</code> bila poin CV diawali salah satu kata kerja <code>"Membangun"</code>, <code>"Menganalisis"</code>, <code>"Mengotomatiskan"</code>, <code>"Meningkatkan"</code> dan mengandung minimal satu angka.</p>',
-    starter: 'def poin_kuat(poin):\n    return True\n\nprint(poin_kuat("Membuat dashboard"))\n',
-    solution: 'def poin_kuat(poin):\n    kata = ("Membangun", "Menganalisis", "Mengotomatiskan", "Meningkatkan")\n    return poin.startswith(kata) and any(ch.isdigit() for ch in poin)\n\nprint(poin_kuat("Membuat dashboard"))\n',
-    test: 'assert poin_kuat("Membuat dashboard") is False\nassert poin_kuat("Membangun dashboard yang memangkas waktu laporan 4 jam") is True\nassert poin_kuat("Meningkatkan akurasi model") is False',
+    tugas: '<p>Tulis ulang <code>poin</code> CV agar lebih kuat: diawali kata kerja (misalnya <i>Membangun</i>) dan memuat hasil terukur berupa angka. Jalankan, lalu Periksa Jawaban.</p>',
+    ...EDIT({ awal: 'poin = "Membuat dashboard"      # tulis ulang dengan hasil terukur\nada_angka = any(ch.isdigit() for ch in poin)\nprint("Ada hasil terukur:", ada_angka)', akhir: 'poin = "Membangun dashboard penjualan yang memangkas waktu laporan dari 4 jam menjadi 15 menit"\nada_angka = any(ch.isdigit() for ch in poin)\nprint("Ada hasil terukur:", ada_angka)', cek: 'assert ada_angka, "tambahkan angka hasil, misalnya waktu yang dihemat"\nassert len(poin.split()) >= 6, "tulis kalimat yang lebih lengkap"' }),
   }),
 
   'k1-m6-b6': UJI('Mulailah Mencari Peluang', [

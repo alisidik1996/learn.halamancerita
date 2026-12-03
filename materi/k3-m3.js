@@ -17,10 +17,12 @@ print(18 <= umur < 60)
 print("apel" < "jeruk", "Zebra" < "apel")
 print(0.1 + 0.2 == 0.3, abs((0.1 + 0.2) - 0.3) < 1e-9)</code></pre>`,
     ringkasan: ['Ekspresi menghasilkan nilai; pernyataan menjalankan perintah.', 'Operator perbandingan menghasilkan True atau False dan bisa dirangkai.', 'Bandingkan float dengan toleransi, bukan ==.'],
-    tugas: '<p>Tulis fungsi <code>usia_produktif(umur)</code> yang mengembalikan <code>True</code> bila umur di antara 15 sampai 64 (inklusif), memakai perbandingan berantai.</p>',
-    starter: 'def usia_produktif(umur):\n    return False\n\nprint(usia_produktif(30))\n',
-    solution: 'def usia_produktif(umur):\n    return 15 <= umur <= 64\n\nprint(usia_produktif(30))\n',
-    test: 'assert usia_produktif(30) and usia_produktif(15) and usia_produktif(64)\nassert not usia_produktif(14) and not usia_produktif(65)',
+    tugas: '<p>Usia produktif adalah 15 sampai 64 tahun. Ganti <code>None</code> dengan perbandingan berantai <code>15 &lt;= umur &lt;= 64</code>.</p>',
+    ...EDIT({ awal: `umur = 30
+usia_produktif = None      # tulis perbandingan berantai di sini
+print("Usia produktif?", usia_produktif)`, akhir: `umur = 30
+usia_produktif = 15 <= umur <= 64
+print("Usia produktif?", usia_produktif)`, cek: 'assert umur == 30, "jangan ubah umur"\nassert usia_produktif is True, "15 <= umur <= 64 menghasilkan True untuk umur 30"' }),
   }),
 
   'k3-m3-b2': A({
@@ -41,10 +43,17 @@ print(masukan or "Tamu")
 data = []
 print(len(data) > 0 and data[0] > 10)    # tidak error karena berhenti di False</code></pre>`,
     ringkasan: ['and butuh keduanya benar, or cukup salah satu, not membalik.', 'Short-circuit menghentikan evaluasi lebih awal.', 'Falsy: False, 0, string kosong, list kosong, None.'],
-    tugas: '<p>Tulis fungsi <code>boleh_pinjam(umur, punya_ktp, ada_tunggakan)</code> yang mengembalikan <code>True</code> bila umur minimal 21, punya KTP, dan tidak ada tunggakan.</p>',
-    starter: 'def boleh_pinjam(umur, punya_ktp, ada_tunggakan):\n    return True\n\nprint(boleh_pinjam(25, True, False))\n',
-    solution: 'def boleh_pinjam(umur, punya_ktp, ada_tunggakan):\n    return umur >= 21 and punya_ktp and not ada_tunggakan\n\nprint(boleh_pinjam(25, True, False))\n',
-    test: 'assert boleh_pinjam(25, True, False) is True\nassert not boleh_pinjam(20, True, False) and not boleh_pinjam(30, False, False) and not boleh_pinjam(30, True, True)',
+    tugas: '<p>Pinjaman boleh diberikan bila umur minimal 21, punya KTP, dan <b>tidak</b> punya tunggakan. Ganti <code>None</code> dengan <code>umur &gt;= 21 and punya_ktp and not ada_tunggakan</code>, lalu coba ubah <code>ada_tunggakan</code> menjadi <code>True</code> untuk melihat hasilnya berubah (kembalikan ke <code>False</code> sebelum memeriksa).</p>',
+    ...EDIT({ awal: `umur = 25
+punya_ktp = True
+ada_tunggakan = False
+boleh_pinjam = None        # gabungkan tiga syarat dengan and dan not
+print("Boleh pinjam?", boleh_pinjam)`, akhir: `umur = 25
+punya_ktp = True
+ada_tunggakan = False
+boleh_pinjam = umur >= 21 and punya_ktp and not ada_tunggakan
+print("Boleh pinjam?", boleh_pinjam)`, cek: `assert (umur, punya_ktp, ada_tunggakan) == (25, True, False), "kembalikan nilai umur, punya_ktp, dan ada_tunggakan ke semula"
+assert boleh_pinjam is True, "ketiga syarat terpenuhi, hasilnya True"` }),
   }),
 
   'k3-m3-b3': A({
@@ -64,10 +73,12 @@ print(a == b, a is b, a is c)
 nilai = None
 print(nilai is None)</code></pre>`,
     ringkasan: ['in memeriksa keanggotaan pada string, list, set, dan kunci dictionary.', 'Pencarian di set jauh lebih cepat daripada di list.', '== membandingkan nilai, is membandingkan objek; is dipakai untuk None.'],
-    tugas: '<p>Tulis fungsi <code>ada_kata_terlarang(teks, terlarang)</code> yang mengembalikan <code>True</code> bila salah satu kata dalam list <code>terlarang</code> muncul sebagai kata utuh di teks (abaikan huruf besar-kecil).</p>',
-    starter: 'def ada_kata_terlarang(teks, terlarang):\n    return False\n\nprint(ada_kata_terlarang("Tempatnya JELEK", ["jelek"]))\n',
-    solution: 'def ada_kata_terlarang(teks, terlarang):\n    kata = set(teks.lower().split())\n    return any(t.lower() in kata for t in terlarang)\n\nprint(ada_kata_terlarang("Tempatnya JELEK", ["jelek"]))\n',
-    test: 'assert ada_kata_terlarang("Tempatnya JELEK", ["jelek"]) is True\nassert ada_kata_terlarang("kopinya enak", ["jelek"]) is False\nassert ada_kata_terlarang("jelekan sedikit", ["jelek"]) is False',
+    tugas: '<p>Periksa apakah komentar mengandung kata terlarang. Ganti <code>None</code> dengan <code>"judi" in teks or "pinjol" in teks</code>.</p>',
+    ...EDIT({ awal: `teks = "promo judi online gratis"
+ada_kata_terlarang = None     # pakai operator in
+print("Perlu disaring?", ada_kata_terlarang)`, akhir: `teks = "promo judi online gratis"
+ada_kata_terlarang = "judi" in teks or "pinjol" in teks
+print("Perlu disaring?", ada_kata_terlarang)`, cek: 'assert teks == "promo judi online gratis", "jangan ubah teks"\nassert ada_kata_terlarang is True, "teks mengandung kata judi"' }),
   }),
 
   'k3-m3-b4': A({
@@ -87,22 +98,38 @@ total = 120000
 ongkir = 0 if total >= 100000 else 15000
 print(ongkir)</code></pre>`,
     ringkasan: ['Pangkat dikerjakan sebelum kali-bagi, lalu tambah-kurang, lalu perbandingan dan logika.', 'Gunakan kurung bila ragu agar jelas.', 'Ekspresi kondisional: a if kondisi else b.'],
-    tugas: '<p>Tulis fungsi <code>ongkir(total)</code> yang mengembalikan 0 bila total minimal 100000, dan 15000 bila kurang, dalam satu baris ekspresi kondisional.</p>',
-    starter: 'def ongkir(total):\n    return 15000\n\nprint(ongkir(120000))\n',
-    solution: 'def ongkir(total):\n    return 0 if total >= 100000 else 15000\n\nprint(ongkir(120000))\n',
-    test: 'assert ongkir(120000) == 0 and ongkir(100000) == 0 and ongkir(99999) == 15000',
+    tugas: '<p>Gratis ongkir bila total belanja minimal 100000, selain itu 15000. Ganti <code>0</code> dengan ekspresi kondisional <code>0 if total &gt;= 100000 else 15000</code>.</p>',
+    ...EDIT({ awal: `total = 85000
+ongkir = 0               # tulis ekspresi kondisional di sini
+bayar = total + ongkir
+print("Ongkir:", ongkir, "| Bayar:", bayar)`, akhir: `total = 85000
+ongkir = 0 if total >= 100000 else 15000
+bayar = total + ongkir
+print("Ongkir:", ongkir, "| Bayar:", bayar)`, cek: 'assert total == 85000, "jangan ubah total"\nassert ongkir == 15000 and bayar == 100000, "belanja 85000 belum gratis ongkir"' }),
   }),
 
   'k3-m3-b5': K({
     judul: 'Kuis Coding: Kategori Indeks Massa Tubuh',
     ringkas: 'Gabungkan operator aritmetika, perbandingan, dan logika untuk mengategorikan BMI.',
-    tugas: '<p>Tulis fungsi <code>kategori_bmi(berat_kg, tinggi_cm)</code>. Hitung <code>bmi = berat / (tinggi_m ** 2)</code>. Kembalikan tuple <code>(bmi dibulatkan 1 desimal, kategori)</code> dengan kategori: <code>"kurus"</code> bila bmi &lt; 18.5, <code>"normal"</code> bila 18.5 sampai &lt; 25, <code>"gemuk"</code> bila 25 sampai &lt; 30, dan <code>"obesitas"</code> bila 30 ke atas. Gunakan nilai bmi sebelum dibulatkan untuk menentukan kategori.</p>',
-    contoh: '<pre><code>kategori_bmi(70, 175)  # (22.9, "normal")\nkategori_bmi(90, 170)  # (31.1, "obesitas")</code></pre>',
-    kriteria: ['Tinggi diubah dari cm ke meter.', 'Batas kategori sesuai soal (batas bawah inklusif).', 'Mengembalikan tuple (bmi_bulat, kategori).'],
-    penjelasan: '<p>Hitung bmi, lalu periksa batas dari yang terkecil dengan perbandingan berantai atau if-elif. Kategori ditentukan dari bmi asli agar nilai seperti 24.96 tidak salah masuk "gemuk" akibat pembulatan.</p>',
-    starter: 'def kategori_bmi(berat_kg, tinggi_cm):\n    return (0.0, "")\n\nprint(kategori_bmi(70, 175))\n',
-    solution: 'def kategori_bmi(berat_kg, tinggi_cm):\n    bmi = berat_kg / (tinggi_cm / 100) ** 2\n    if bmi < 18.5:\n        kat = "kurus"\n    elif bmi < 25:\n        kat = "normal"\n    elif bmi < 30:\n        kat = "gemuk"\n    else:\n        kat = "obesitas"\n    return (round(bmi, 1), kat)\n\nprint(kategori_bmi(70, 175))\n',
-    test: 'assert kategori_bmi(70, 175) == (22.9, "normal")\nassert kategori_bmi(90, 170) == (31.1, "obesitas")\nassert kategori_bmi(50, 175)[1] == "kurus"\nassert kategori_bmi(80, 175)[1] == "gemuk"',
+    tugas: '<p>Hitung BMI dari <code>berat_kg</code> dan <code>tinggi_cm</code>: <code>bmi = berat_kg / (tinggi_cm / 100) ** 2</code>. Simpan <code>bmi_bulat = round(bmi, 1)</code>. Tentukan <code>kategori</code> dari <code>bmi</code> (bukan yang dibulatkan) dengan ekspresi kondisional: <code>"kurus"</code> bila &lt; 18.5, <code>"normal"</code> bila &lt; 25, <code>"gemuk"</code> bila &lt; 30, selain itu <code>"obesitas"</code>.</p>',
+    contoh: '<pre><code>berat_kg = 70, tinggi_cm = 175  # bmi_bulat 22.9, kategori "normal"\nberat_kg = 90, tinggi_cm = 170  # bmi_bulat 31.1, kategori "obesitas"</code></pre>',
+    kriteria: ['Tinggi diubah dari cm ke meter sebelum dikuadratkan.', 'Batas kategori sesuai soal dan memakai bmi asli.', 'bmi_bulat dibulatkan 1 desimal.'],
+    penjelasan: '<p>Tanda kurung memastikan tinggi dibagi 100 dulu, baru dikuadratkan, karena <code>**</code> lebih dulu dikerjakan daripada <code>/</code>. Ekspresi kondisional bisa dirangkai: <code>"kurus" if bmi &lt; 18.5 else "normal" if bmi &lt; 25 else ...</code>, diperiksa dari kiri ke kanan.</p>',
+    ...EDIT({ awal: `berat_kg = 70
+tinggi_cm = 175
+
+bmi = 0              # rumus BMI
+bmi_bulat = 0        # bmi dibulatkan 1 desimal
+kategori = ""        # ekspresi kondisional berantai
+print(bmi_bulat, kategori)`, akhir: `berat_kg = 70
+tinggi_cm = 175
+
+bmi = berat_kg / (tinggi_cm / 100) ** 2
+bmi_bulat = round(bmi, 1)
+kategori = "kurus" if bmi < 18.5 else "normal" if bmi < 25 else "gemuk" if bmi < 30 else "obesitas"
+print(bmi_bulat, kategori)`, cek: `assert (berat_kg, tinggi_cm) == (70, 175), "jangan ubah berat dan tinggi"
+assert bmi_bulat == 22.9, "bmi 70 kg dan 175 cm adalah 22.9; periksa tanda kurung"
+assert kategori == "normal", "bmi 22.9 termasuk normal"` }),
   }),
 
   'k3-m3-b6': UJI('Ekspresi', [

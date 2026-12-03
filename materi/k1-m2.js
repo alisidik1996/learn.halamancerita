@@ -26,10 +26,8 @@ Object.assign(window.MATERI, {
 terlemah = min(keahlian, key=keahlian.get)
 print("Fokus belajar berikutnya:", terlemah)</code></pre>`,
     ringkasan: ['Data science mengambil wawasan dari data dengan statistik, pemrograman, dan pengetahuan domain.', 'BI melihat masa lalu, ML adalah alat pembelajaran pola, AI adalah payung yang lebih luas.', 'Data science dipakai luas: e-commerce, transportasi, perbankan, dan pemerintahan.'],
-    tugas: '<p>Tulis fungsi <code>bidang(contoh_hasil)</code> yang mengembalikan <code>"BI"</code> untuk <code>"dashboard"</code>, <code>"ML"</code> untuk <code>"model prediksi"</code>, <code>"Statistik"</code> untuk <code>"uji hipotesis"</code>, dan <code>"AI"</code> untuk <code>"chatbot"</code>. Selain itu <code>"Data Science"</code>.</p>',
-    starter: 'def bidang(contoh_hasil):\n    return ""\n\nprint(bidang("dashboard"))\n',
-    solution: 'def bidang(contoh_hasil):\n    peta = {"dashboard": "BI", "model prediksi": "ML", "uji hipotesis": "Statistik", "chatbot": "AI"}\n    return peta.get(contoh_hasil, "Data Science")\n\nprint(bidang("dashboard"))\n',
-    test: 'assert bidang("dashboard") == "BI" and bidang("model prediksi") == "ML"\nassert bidang("uji hipotesis") == "Statistik" and bidang("chatbot") == "AI"\nassert bidang("analisis churn") == "Data Science"',
+    tugas: '<p>Dashboard omzet bulanan paling dekat dengan bidang apa: <code>"BI"</code>, <code>"ML"</code>, <code>"AI"</code>, atau <code>"Statistik"</code>? Isi <code>jawaban</code>.</p>',
+    ...JAWAB({ isian: '"BI"', cek: 'assert str(jawaban).strip().upper() in ("BI", "BUSINESS INTELLIGENCE"), "dashboard melaporkan apa yang sudah terjadi"' }),
   }),
 
   'k1-m2-b2': A({
@@ -55,10 +53,8 @@ print("Fokus belajar berikutnya:", terlemah)</code></pre>`,
 for i, t in enumerate(tahap, 1):
     print(i, t)</code></pre>`,
     ringkasan: ['Siklus hidup: pemahaman bisnis, pemahaman data, persiapan, pemodelan, evaluasi, penerapan.', 'Tiap tahap punya keluaran yang jelas.', 'Prosesnya iteratif dan persiapan data biasanya paling lama.'],
-    tugas: '<p>Tulis fungsi <code>tahap_untuk(kegiatan)</code> yang memetakan kegiatan ke tahapnya: <code>"menentukan metrik sukses"</code> ke <code>"pemahaman bisnis"</code>, <code>"membuat kamus data"</code> ke <code>"pemahaman data"</code>, <code>"menghapus duplikat"</code> ke <code>"persiapan data"</code>, <code>"melatih model"</code> ke <code>"pemodelan"</code>, <code>"menghitung akurasi"</code> ke <code>"evaluasi"</code>, <code>"membuat dashboard rutin"</code> ke <code>"penerapan"</code>. Lainnya <code>None</code>.</p>',
-    starter: 'def tahap_untuk(kegiatan):\n    return None\n\nprint(tahap_untuk("melatih model"))\n',
-    solution: 'def tahap_untuk(kegiatan):\n    peta = {\n        "menentukan metrik sukses": "pemahaman bisnis",\n        "membuat kamus data": "pemahaman data",\n        "menghapus duplikat": "persiapan data",\n        "melatih model": "pemodelan",\n        "menghitung akurasi": "evaluasi",\n        "membuat dashboard rutin": "penerapan",\n    }\n    return peta.get(kegiatan)\n\nprint(tahap_untuk("melatih model"))\n',
-    test: 'assert tahap_untuk("melatih model") == "pemodelan"\nassert tahap_untuk("menghapus duplikat") == "persiapan data"\nassert tahap_untuk("membuat dashboard rutin") == "penerapan"\nassert tahap_untuk("makan siang") is None',
+    tugas: '<p>Pada tahap mana kegiatan <b>menghapus data duplikat</b> dilakukan? Pilih dari daftar <code>tahap</code> yang tercetak, lalu isi <code>jawaban</code> dengan teksnya.</p>',
+    ...JAWAB({ kode: 'tahap = ["pemahaman bisnis", "pemahaman data", "persiapan data", "pemodelan", "evaluasi", "penerapan"]\nfor i, t in enumerate(tahap, 1):\n    print(i, t)', isian: '"persiapan data"', cek: 'assert str(jawaban).strip().lower() == "persiapan data", "membersihkan data termasuk menyiapkan data"' }),
   }),
 
   'k1-m2-b3': A({
@@ -77,10 +73,8 @@ for i, t in enumerate(tahap, 1):
 for peran, tugas in tim.items():
     print(f"{peran:15} -> {tugas}")</code></pre>`,
     ringkasan: ['Analyst menjawab pertanyaan bisnis, scientist membangun model, engineer membangun pipeline.', 'ML engineer memasang dan merawat model di produksi.', 'Di tim kecil satu orang merangkap beberapa peran.'],
-    tugas: '<p>Tulis fungsi <code>peran(tugas)</code>: bila teks tugas mengandung <code>"pipeline"</code> kembalikan <code>"Data Engineer"</code>, <code>"dashboard"</code> atau <code>"laporan"</code> kembalikan <code>"Data Analyst"</code>, <code>"deploy"</code> kembalikan <code>"ML Engineer"</code>, <code>"model"</code> kembalikan <code>"Data Scientist"</code>. Periksa sesuai urutan itu dan abaikan huruf besar-kecil. Selain itu <code>"Tidak diketahui"</code>.</p>',
-    starter: 'def peran(tugas):\n    return ""\n\nprint(peran("Membuat dashboard penjualan"))\n',
-    solution: 'def peran(tugas):\n    t = tugas.lower()\n    if "pipeline" in t:\n        return "Data Engineer"\n    if "dashboard" in t or "laporan" in t:\n        return "Data Analyst"\n    if "deploy" in t:\n        return "ML Engineer"\n    if "model" in t:\n        return "Data Scientist"\n    return "Tidak diketahui"\n\nprint(peran("Membuat dashboard penjualan"))\n',
-    test: 'assert peran("Membuat dashboard penjualan") == "Data Analyst"\nassert peran("Membangun pipeline harian") == "Data Engineer"\nassert peran("Deploy model ke server") == "ML Engineer"\nassert peran("Melatih model churn") == "Data Scientist"\nassert peran("Rapat") == "Tidak diketahui"',
+    tugas: '<p>Peran apa yang bertugas membangun pipeline agar data tersedia, bersih, dan tepat waktu? Isi <code>jawaban</code>, misalnya <code>"Data Analyst"</code>.</p>',
+    ...JAWAB({ isian: '"Data Engineer"', cek: 'assert str(jawaban).strip().lower() == "data engineer", "peran yang membangun pipeline"' }),
   }),
 
   'k1-m2-b4': A({
@@ -103,10 +97,8 @@ print("Rentang:", toko["omzet"].max() - toko["omzet"].min())
 print("Simpangan baku:", round(toko["omzet"].std(), 1))
 print(toko["omzet"].describe())</code></pre>`,
     ringkasan: ['Mean, median, dan modus mengukur pusat data.', 'Rentang dan simpangan baku mengukur sebaran.', 'Median lebih tahan terhadap nilai ekstrem daripada rata-rata.'],
-    tugas: '<p>Tulis fungsi <code>ringkas(data)</code> yang menerima list angka dan mengembalikan dictionary <code>{"mean": ..., "median": ..., "rentang": ...}</code>. Mean dibulatkan 2 desimal.</p>',
-    starter: 'import statistics\n\ndef ringkas(data):\n    return {"mean": 0, "median": 0, "rentang": 0}\n\nprint(ringkas([5, 6, 6, 7, 50]))\n',
-    solution: 'import statistics\n\ndef ringkas(data):\n    return {\n        "mean": round(statistics.mean(data), 2),\n        "median": statistics.median(data),\n        "rentang": max(data) - min(data),\n    }\n\nprint(ringkas([5, 6, 6, 7, 50]))\n',
-    test: 'assert ringkas([5, 6, 6, 7, 50]) == {"mean": 14.8, "median": 6, "rentang": 45}\nassert ringkas([1, 2, 3, 4]) == {"mean": 2.5, "median": 2.5, "rentang": 3}',
+    tugas: '<p>Jalankan kode yang menghitung rata-rata dan median gaji. Ukuran mana yang lebih mewakili gaji kebanyakan karyawan: <code>"mean"</code> atau <code>"median"</code>?</p>',
+    ...JAWAB({ kode: 'import statistics\ngaji = [5, 6, 6, 7, 50]      # juta rupiah\nprint("rata-rata (mean):", statistics.mean(gaji))\nprint("median:", statistics.median(gaji))', isian: '"median"', cek: 'assert str(jawaban).strip().lower() == "median", "satu gaji 50 juta menarik rata-rata ke atas"' }),
   }),
 
   'k1-m2-b5': A({
@@ -129,10 +121,8 @@ jkt = toko[toko["kota"] == "Jakarta"]
 print(jkt.pivot_table(index="produk", columns="bulan", values="omzet", aggfunc="sum", fill_value=0))</code></pre>
 <p>Diagnostik menunjukkan penurunan Jakarta terutama berasal dari kopi: Rp200.000 di Januari menjadi tidak ada transaksi kopi sama sekali di Februari.</p>`,
     ringkasan: ['Deskriptif: apa yang terjadi; diagnostik: mengapa.', 'Prediktif: apa yang akan terjadi; preskriptif: apa yang sebaiknya dilakukan.', 'Makin lanjut jenisnya, makin besar nilai dan kebutuhan datanya.'],
-    tugas: '<p>Tulis fungsi <code>jenis_analitik(pertanyaan)</code>: bila diawali <code>"Berapa"</code> atau <code>"Apa yang terjadi"</code> kembalikan <code>"deskriptif"</code>; diawali <code>"Mengapa"</code> kembalikan <code>"diagnostik"</code>; mengandung <code>"akan"</code> kembalikan <code>"prediktif"</code>; mengandung <code>"sebaiknya"</code> kembalikan <code>"preskriptif"</code>. Periksa <code>"sebaiknya"</code> dan <code>"akan"</code> lebih dulu.</p>',
-    starter: 'def jenis_analitik(pertanyaan):\n    return ""\n\nprint(jenis_analitik("Mengapa omzet turun?"))\n',
-    solution: 'def jenis_analitik(pertanyaan):\n    if "sebaiknya" in pertanyaan:\n        return "preskriptif"\n    if "akan" in pertanyaan:\n        return "prediktif"\n    if pertanyaan.startswith("Mengapa"):\n        return "diagnostik"\n    if pertanyaan.startswith("Berapa") or pertanyaan.startswith("Apa yang terjadi"):\n        return "deskriptif"\n    return "tidak diketahui"\n\nprint(jenis_analitik("Mengapa omzet turun?"))\n',
-    test: 'assert jenis_analitik("Mengapa omzet turun?") == "diagnostik"\nassert jenis_analitik("Berapa omzet Februari?") == "deskriptif"\nassert jenis_analitik("Berapa penjualan yang akan terjadi minggu depan?") == "prediktif"\nassert jenis_analitik("Berapa stok yang sebaiknya disiapkan?") == "preskriptif"',
+    tugas: '<p>Pertanyaan "Mengapa omzet Jakarta turun di Februari?" termasuk jenis analitik apa: deskriptif, diagnostik, prediktif, atau preskriptif?</p>',
+    ...JAWAB({ isian: '"diagnostik"', cek: 'assert str(jawaban).strip().lower() == "diagnostik", "pertanyaan mengapa mencari penyebab"' }),
   }),
 
   'k1-m2-b6': A({
@@ -158,10 +148,8 @@ aman = df.drop(columns=["nama", "telepon"])
 print(aman)</code></pre>
 <p>Kolom identitas diganti dengan kode, sehingga analisis tetap bisa membedakan pelanggan tanpa membuka identitas mereka.</p>`,
     ringkasan: ['Etika data: persetujuan, minimalisasi, keamanan, transparansi, keadilan.', 'UU PDP No. 27 Tahun 2022 melindungi data pribadi di Indonesia.', 'Bias sampel, historis, dan konfirmasi dapat merusak kesimpulan dan model.'],
-    tugas: '<p>Tulis fungsi <code>buang_identitas(df, kolom_pribadi)</code> yang mengembalikan DataFrame baru tanpa kolom-kolom pada list <code>kolom_pribadi</code> yang memang ada di df (abaikan nama kolom yang tidak ada).</p>',
-    starter: 'import pandas as pd\n\ndef buang_identitas(df, kolom_pribadi):\n    return df\n\ndf = pd.DataFrame({"nama": ["Ani"], "nik": ["327"], "belanja": [75000]})\nprint(buang_identitas(df, ["nama", "nik", "alamat"]))\n',
-    solution: 'import pandas as pd\n\ndef buang_identitas(df, kolom_pribadi):\n    ada = [k for k in kolom_pribadi if k in df.columns]\n    return df.drop(columns=ada)\n\ndf = pd.DataFrame({"nama": ["Ani"], "nik": ["327"], "belanja": [75000]})\nprint(buang_identitas(df, ["nama", "nik", "alamat"]))\n',
-    test: 'import pandas as pd\ndf = pd.DataFrame({"nama": ["Ani"], "nik": ["327"], "belanja": [75000]})\nh = buang_identitas(df, ["nama", "nik", "alamat"])\nassert list(h.columns) == ["belanja"]\nassert list(df.columns) == ["nama", "nik", "belanja"]',
+    tugas: '<p>Lengkapi list <code>kolom_pribadi</code> dengan nama kolom yang mengenali orang (<code>"nama"</code> dan <code>"telepon"</code>) agar dihapus dari tabel. Jalankan, lalu Periksa Jawaban.</p>',
+    ...EDIT({ awal: 'import pandas as pd\ndf = pd.DataFrame({"nama": ["Ani", "Budi"], "telepon": ["0812111", "0813222"], "belanja": [75000, 50000]})\nkolom_pribadi = []      # isi dengan nama kolom yang harus dihapus\naman = df.drop(columns=kolom_pribadi)\nprint(aman)', akhir: 'import pandas as pd\ndf = pd.DataFrame({"nama": ["Ani", "Budi"], "telepon": ["0812111", "0813222"], "belanja": [75000, 50000]})\nkolom_pribadi = ["nama", "telepon"]\naman = df.drop(columns=kolom_pribadi)\nprint(aman)', cek: 'assert list(aman.columns) == ["belanja"], "tabel aman hanya boleh berisi kolom belanja"' }),
   }),
 
   'k1-m2-b7': UJI('Fundamental Data Science', [

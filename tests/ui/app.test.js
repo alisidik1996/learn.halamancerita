@@ -217,7 +217,7 @@ const section = (t) => console.log('\n## ' + t);
       const body = v.querySelector('.vis-body');
       if (!body.innerHTML.trim() || /gagal dimuat/.test(body.textContent)) problems.push(l.id + ': visual ' + v.dataset.vis + ' gagal');
     }
-    if (A.st.cm !== ((await SS('code'))[l.id] ?? l.starter)) problems.push(l.id + ': isi editor salah');
+    if (A.st.cm !== DS.kodeTersimpan(l.id)) problems.push(l.id + ': isi editor salah');
     if (!d.querySelector('#sidebar .active')) problems.push(l.id + ': tidak ada item aktif di sidebar');
     opened++;
   }

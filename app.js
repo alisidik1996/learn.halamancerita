@@ -58,7 +58,18 @@
       Tab: (c) => (c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('    ', 'end')),
     },
   });
-  cm.on('change', () => { saved[current] = cm.getValue(); store.set('code', saved); });
+  // Kode tersimpan diberi sidik kode awal (starter). Bila materi diperbarui dan starter berubah, kode lama tidak dimuat lagi.
+  const sidik = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + s.length; };
+  const kodeTersimpan = (id, l) => { const v = saved[id]; return v && typeof v === 'object' && v.s === sidik(l.starter) ? v.c : l.starter; };
+  DS.kodeTersimpan = (id) => { const l = LESSONS.find((x) => x.id === id); return l ? kodeTersimpan(id, l) : ''; };
+  cm.on('change', () => {
+    const l = LESSONS.find((x) => x.id === current);
+    if (!l) return;
+    const isi = cm.getValue();
+    if (isi === l.starter) { if (!(current in saved)) return; delete saved[current]; }
+    else saved[current] = { s: sidik(l.starter), c: isi };
+    store.set('code', saved);
+  });
 
   // ---------- Sidebar & ringkasan progres ----------
   // Isi sidebar (modul kelas atau materi lepas) dirender kelas.js lewat DS.renderSidebar.
@@ -99,7 +110,7 @@
     $('checkBtn').style.display = isQuiz ? 'none' : '';
     $('hintBtn').style.display = isQuiz ? 'none' : '';
     if (isQuiz) renderQuiz(l);
-    cm.setValue(saved[id] ?? l.starter);
+    cm.setValue(kodeTersimpan(id, l));
     cm.clearHistory();
     cm.refresh();                                   // panel kode mungkin baru tampil lagi setelah halaman butir tanpa editor
     $('resultHeader').textContent = 'Output';

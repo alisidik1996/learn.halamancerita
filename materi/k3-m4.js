@@ -24,10 +24,12 @@ saldo = saldo - 30
 saldo = saldo * 2
 print(saldo)</code></pre>`,
     ringkasan: ['Program sekuensial berjalan dari atas ke bawah.', 'Tabel penelusuran mencatat nilai variabel setelah tiap baris.', 'Variabel menyimpan nilai saat dihitung, bukan rumus.'],
-    tugas: '<p>Tulis fungsi <code>saldo_akhir(awal)</code> yang menjalankan langkah berurutan: kurangi 30000 untuk belanja, tambah bunga 1% dari saldo saat itu, lalu kurangi biaya admin 2500. Kembalikan hasilnya dibulatkan ke bilangan bulat.</p>',
-    starter: 'def saldo_akhir(awal):\n    saldo = awal\n    return saldo\n\nprint(saldo_akhir(100000))\n',
-    solution: 'def saldo_akhir(awal):\n    saldo = awal\n    saldo = saldo - 30000\n    saldo = saldo + saldo * 0.01\n    saldo = saldo - 2500\n    return round(saldo)\n\nprint(saldo_akhir(100000))\n',
-    test: 'assert saldo_akhir(100000) == 68200\nassert saldo_akhir(30000) == -2500',
+    tugas: '<p>Telusuri nilai <code>saldo</code> baris demi baris tanpa menjalankan kode dulu. Tulis tebakanmu di <code>jawaban</code>, lalu jalankan untuk mencocokkan.</p>',
+    ...JAWAB({ kode: `saldo = 100000
+saldo = saldo - 30000      # belanja
+saldo = saldo * 2          # hadiah: saldo dilipatgandakan
+saldo = saldo + 5000       # cashback
+print("Saldo akhir:", saldo)`, isian: '145000', cek: 'assert jawaban == saldo, "telusuri lagi: kurangi, kalikan dua, lalu tambah"' }),
   }),
 
   'k3-m4-b2': A({
@@ -53,10 +55,12 @@ print(tahun, bulan, hari)
 kepala, *ekor = ["id", "nama", "kota"]
 print(kepala, ekor)</code></pre>`,
     ringkasan: ['Beberapa variabel bisa ditugaskan sekaligus.', 'a, b = b, a menukar nilai karena ruas kanan dihitung dulu.', 'Unpacking membongkar tuple, list, atau hasil split; * menampung sisa.'],
-    tugas: '<p>Tulis fungsi <code>pecah_tanggal(teks)</code> yang menerima <code>"YYYY-MM-DD"</code> dan mengembalikan tuple <code>(hari, bulan, tahun)</code> bertipe int.</p>',
-    starter: 'def pecah_tanggal(teks):\n    return (0, 0, 0)\n\nprint(pecah_tanggal("2024-05-17"))\n',
-    solution: 'def pecah_tanggal(teks):\n    tahun, bulan, hari = teks.split("-")\n    return (int(hari), int(bulan), int(tahun))\n\nprint(pecah_tanggal("2024-05-17"))\n',
-    test: 'assert pecah_tanggal("2024-05-17") == (17, 5, 2024)\nassert pecah_tanggal("1999-12-01") == (1, 12, 1999)',
+    tugas: '<p>Pecah teks tanggal menjadi tiga variabel sekaligus. Ganti baris yang diberi komentar dengan <code>tahun, bulan, hari = tanggal.split("-")</code>.</p>',
+    ...EDIT({ awal: `tanggal = "2024-05-17"
+tahun = bulan = hari = None     # ganti baris ini dengan penugasan berganda
+print("Hari", hari, "| Bulan", bulan, "| Tahun", tahun)`, akhir: `tanggal = "2024-05-17"
+tahun, bulan, hari = tanggal.split("-")
+print("Hari", hari, "| Bulan", bulan, "| Tahun", tahun)`, cek: 'assert (tahun, bulan, hari) == ("2024", "05", "17"), "split menghasilkan tiga teks: 2024, 05, 17"' }),
   }),
 
   'k3-m4-b3': A({
@@ -80,10 +84,16 @@ for i, (n, h) in enumerate(zip(nama, harga), start=1):
 print("termahal:", max(zip(nama, harga), key=lambda p: p[1]))
 print(all(h > 10000 for h in harga), any(h > 19000 for h in harga))</code></pre>`,
     ringkasan: ['len, sum, min, max, sorted, round adalah fungsi ringkasan dasar.', 'range membuat deret angka, enumerate memberi nomor, zip memasangkan list.', 'Parameter key mengatur dasar perbandingan pada min, max, sorted.'],
-    tugas: '<p>Tulis fungsi <code>produk_termahal(nama, harga)</code> yang memakai <code>zip</code> dan <code>max</code> untuk mengembalikan nama produk dengan harga tertinggi.</p>',
-    starter: 'def produk_termahal(nama, harga):\n    return nama[0]\n\nprint(produk_termahal(["Kopi", "Teh", "Roti"], [18000, 15000, 20000]))\n',
-    solution: 'def produk_termahal(nama, harga):\n    return max(zip(nama, harga), key=lambda p: p[1])[0]\n\nprint(produk_termahal(["Kopi", "Teh", "Roti"], [18000, 15000, 20000]))\n',
-    test: 'assert produk_termahal(["Kopi", "Teh", "Roti"], [18000, 15000, 20000]) == "Roti"\nassert produk_termahal(["A", "B"], [5, 3]) == "A"',
+    tugas: '<p><code>zip</code> memasangkan harga dengan nama, dan <code>max</code> mencari pasangan dengan harga terbesar. Ganti <code>None</code> dengan <code>max(zip(harga, nama))[1]</code> untuk mengambil nama produknya.</p>',
+    ...EDIT({ awal: `nama = ["Kopi", "Teh", "Roti", "Es Jeruk"]
+harga = [18000, 15000, 20000, 12000]
+print(list(zip(harga, nama)))
+termahal = None          # nama produk dengan harga tertinggi
+print("Termahal:", termahal)`, akhir: `nama = ["Kopi", "Teh", "Roti", "Es Jeruk"]
+harga = [18000, 15000, 20000, 12000]
+print(list(zip(harga, nama)))
+termahal = max(zip(harga, nama))[1]
+print("Termahal:", termahal)`, cek: 'assert termahal == "Roti", "produk termahal adalah Roti"' }),
   }),
 
   'k3-m4-b4': A({
@@ -106,10 +116,18 @@ print(rng.randint(1, 6), rng.choice(["Kopi", "Teh", "Roti"]))
 rng2 = Random(42)
 print(rng2.randint(1, 6))    # sama dengan hasil pertama karena seed sama</code></pre>`,
     ringkasan: ['import modul, from modul import nama, dan import modul as alias.', 'math untuk fungsi matematika, random untuk bilangan acak.', 'Seed membuat hasil acak bisa diulang.'],
-    tugas: '<p>Tulis fungsi <code>jumlah_kardus(barang, isi_per_kardus)</code> yang memakai <code>math.ceil</code> untuk mengembalikan jumlah kardus yang dibutuhkan.</p>',
-    starter: 'import math\n\ndef jumlah_kardus(barang, isi_per_kardus):\n    return barang // isi_per_kardus\n\nprint(jumlah_kardus(25, 12))\n',
-    solution: 'import math\n\ndef jumlah_kardus(barang, isi_per_kardus):\n    return math.ceil(barang / isi_per_kardus)\n\nprint(jumlah_kardus(25, 12))\n',
-    test: 'assert jumlah_kardus(25, 12) == 3 and jumlah_kardus(24, 12) == 2 and jumlah_kardus(0, 12) == 0',
+    tugas: '<p>Satu kardus muat 12 barang. Berapa kardus untuk 53 barang? Sisa barang tetap butuh kardus, jadi bulatkan ke atas. Ganti <code>0</code> dengan <code>math.ceil(barang / isi_per_kardus)</code>.</p>',
+    ...EDIT({ awal: `import math
+barang = 53
+isi_per_kardus = 12
+print("Pembagian biasa:", barang / isi_per_kardus)
+kardus = 0             # bulatkan ke atas dengan math.ceil
+print("Kardus:", kardus)`, akhir: `import math
+barang = 53
+isi_per_kardus = 12
+print("Pembagian biasa:", barang / isi_per_kardus)
+kardus = math.ceil(barang / isi_per_kardus)
+print("Kardus:", kardus)`, cek: 'assert kardus == 5, "53 barang butuh 5 kardus"' }),
   }),
 
   'k3-m4-b5': UJI('Aksi Sekuensial', [

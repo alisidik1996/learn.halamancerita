@@ -58,10 +58,17 @@ dokumen = {"nama": "Kopi Susu", "harga": 18000, "varian": ["panas", "dingin"], "
 print(json.dumps(dokumen, indent=2))
 # Di tabel relasional, varian dan nutrisi biasanya dipecah ke tabel terpisah.</code></pre>`,
     ringkasan: ['RDBMS menyimpan tabel berskema tetap dan diakses dengan SQL.', 'NoSQL meliputi dokumen, key-value, kolom lebar, dan graf.', 'Pilih sesuai kebutuhan; banyak sistem memakai keduanya.'],
-    tugas: '<p>Tulis fungsi <code>jenis_db(nama)</code> yang mengembalikan <code>"relasional"</code> untuk MySQL, PostgreSQL, Oracle, SQLite; <code>"dokumen"</code> untuk MongoDB; <code>"key-value"</code> untuk Redis; <code>"graf"</code> untuk Neo4j. Abaikan huruf besar-kecil, lainnya <code>"tidak diketahui"</code>.</p>',
-    starter: 'def jenis_db(nama):\n    return ""\n\nprint(jenis_db("MongoDB"))\n',
-    solution: 'def jenis_db(nama):\n    peta = {"mysql": "relasional", "postgresql": "relasional", "oracle": "relasional", "sqlite": "relasional",\n            "mongodb": "dokumen", "redis": "key-value", "neo4j": "graf"}\n    return peta.get(nama.lower(), "tidak diketahui")\n\nprint(jenis_db("MongoDB"))\n',
-    test: 'assert jenis_db("MongoDB") == "dokumen" and jenis_db("PostgreSQL") == "relasional"\nassert jenis_db("redis") == "key-value" and jenis_db("Neo4j") == "graf" and jenis_db("Excel") == "tidak diketahui"',
+    tugas: '<p>Jalankan kode. Data pelanggan disimpan sebagai satu dokumen bersarang (pesanan ada di dalamnya), bukan tabel yang dihubungkan dengan kunci. Basis data jenis apa yang menyimpan data seperti ini: <code>"relasional"</code>, <code>"dokumen"</code>, <code>"key-value"</code>, atau <code>"graf"</code>? Isi <code>jawaban</code>.</p>',
+    ...JAWAB({ kode: `import json
+pelanggan = {
+    "nama": "Ani Wijaya",
+    "kota": "Bandung",
+    "pesanan": [
+        {"produk": "Kopi Susu", "jumlah": 2},
+        {"produk": "Roti Bakar", "jumlah": 1},
+    ],
+}
+print(json.dumps(pelanggan, indent=2))`, isian: '"dokumen"', cek: 'assert str(jawaban).strip().lower() == "dokumen", "data berbentuk dokumen JSON seperti MongoDB"' }),
   }),
 
   'k2-m1-b4': A({

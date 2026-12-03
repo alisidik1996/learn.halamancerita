@@ -28,10 +28,11 @@ print("Jumlah modul inti:", len(modul))
 for nomor, judul in enumerate(modul, start=1):
     print(nomor, judul)</code></pre>`,
     ringkasan: ['Kelas 1 membahas data, data science, analisis data, tools, machine learning, dan portofolio.', 'Tiap modul menjawab satu pertanyaan besar dan saling berurutan.', 'Hasil akhirnya pemahaman konsep, kemampuan membaca data dengan pandas, dan rencana proyek.'],
-    tugas: '<p>Tulis fungsi <code>modul_ke(n)</code> yang mengembalikan judul modul ke-<code>n</code> dari list <code>modul</code> (modul pertama adalah n = 1). Bila n di luar rentang, kembalikan <code>None</code>.</p>',
-    starter: 'modul = ["The Power of Data", "Fundamental Data Science", "Menjelajahi Analisis Data",\n         "Teknologi dan Perangkat", "Machine Learning", "Mencari Peluang", "Penutup"]\n\ndef modul_ke(n):\n    # gunakan indeks list: modul pertama ada di indeks 0\n    return None\n\nprint(modul_ke(1))\n',
-    solution: 'modul = ["The Power of Data", "Fundamental Data Science", "Menjelajahi Analisis Data",\n         "Teknologi dan Perangkat", "Machine Learning", "Mencari Peluang", "Penutup"]\n\ndef modul_ke(n):\n    if 1 <= n <= len(modul):\n        return modul[n - 1]\n    return None\n\nprint(modul_ke(1))\n',
-    test: 'assert modul_ke(1) == "The Power of Data"\nassert modul_ke(5) == "Machine Learning"\nassert modul_ke(0) is None and modul_ke(8) is None',
+    tugas: '<p>Jalankan kode di editor untuk melihat daftar modul. Modul ke berapa yang membahas <b>Machine Learning</b>? Isi <code>jawaban</code> dengan angkanya, misalnya <code>jawaban = 3</code>.</p>',
+    ...JAWAB({ kode: `modul = ["The Power of Data", "Fundamental Data Science", "Menjelajahi Analisis Data",
+         "Teknologi dan Perangkat", "Machine Learning", "Mencari Peluang", "Penutup"]
+for nomor, judul in enumerate(modul, start=1):
+    print(nomor, judul)`, isian: '5', cek: 'assert jawaban == 5, "lihat lagi nomor di depan Machine Learning"' }),
   }),
 
   'k1-m0-b2': A({
@@ -54,10 +55,8 @@ for nomor, judul in enumerate(modul, start=1):
 jumlah = 3
 print(int(harga) * jumlah)   # ubah ke angka dulu dengan int()</code></pre>`,
     ringkasan: ['Panel tengah untuk materi, editor kanan untuk latihan yang dinilai otomatis.', 'Coba sendiri dulu, baru buka solusi; pesan error dibaca dari baris terakhir.', 'Ringkas tiap artikel dengan kata-katamu sendiri di Catatan.'],
-    tugas: '<p>Variabel <code>harga</code> berisi teks <code>"25000"</code>. Tulis fungsi <code>total_bayar(harga_teks, jumlah)</code> yang mengubah harga menjadi angka lalu mengembalikan hasil kalinya dengan jumlah.</p>',
-    starter: 'def total_bayar(harga_teks, jumlah):\n    return harga_teks * jumlah   # masih salah: teks dikali angka mengulang teks\n\nprint(total_bayar("25000", 3))\n',
-    solution: 'def total_bayar(harga_teks, jumlah):\n    return int(harga_teks) * jumlah\n\nprint(total_bayar("25000", 3))\n',
-    test: 'assert total_bayar("25000", 3) == 75000\nassert total_bayar("15000", 0) == 0',
+    tugas: '<p>Kode di editor menghasilkan teks berulang, bukan angka, karena <code>harga</code> masih berupa teks. Ubah baris <code>total = harga * jumlah</code> menjadi <code>total = int(harga) * jumlah</code>, jalankan, lalu tekan Periksa Jawaban.</p>',
+    ...EDIT({ awal: 'harga = "25000"\njumlah = 3\ntotal = harga * jumlah\nprint(total)', akhir: 'harga = "25000"\njumlah = 3\ntotal = int(harga) * jumlah\nprint(total)', cek: 'assert total == 75000, "total harus 75000; pakai int(harga)"' }),
   }),
 
   'k1-m0-b3': A({
@@ -79,10 +78,8 @@ import pandas as pd
 print("Python", sys.version.split()[0])
 print("pandas", pd.__version__)</code></pre>`,
     ringkasan: ['Untuk mulai cukup editor ini atau Google Colab, tanpa instalasi.', 'Untuk proyek sendiri, pasang Python atau Anaconda beserta Jupyter.', 'Catat versi Python dan pustaka agar hasil bisa diulang.'],
-    tugas: '<p>Tulis fungsi <code>versi_utama(teks_versi)</code> yang menerima teks versi seperti <code>"3.11.4"</code> dan mengembalikan tuple angka <code>(mayor, minor)</code>, misalnya <code>(3, 11)</code>.</p>',
-    starter: 'def versi_utama(teks_versi):\n    # pecah teks dengan .split(".")\n    return (0, 0)\n\nprint(versi_utama("3.11.4"))\n',
-    solution: 'def versi_utama(teks_versi):\n    bagian = teks_versi.split(".")\n    return (int(bagian[0]), int(bagian[1]))\n\nprint(versi_utama("3.11.4"))\n',
-    test: 'assert versi_utama("3.11.4") == (3, 11)\nassert versi_utama("2.2.1") == (2, 2)',
+    tugas: '<p>Jalankan kode untuk melihat versi Python dan pandas di editor ini. Lalu jawab: layanan notebook gratis berbasis cloud dari Google yang dibahas di artikel ini bernama apa? Isi <code>jawaban</code> dengan teks, misalnya <code>jawaban = "nama layanan"</code>.</p>',
+    ...JAWAB({ kode: 'import sys\nimport pandas as pd\nprint("Python", sys.version.split()[0])\nprint("pandas", pd.__version__)', isian: '"Google Colab"', cek: 'assert "colab" in str(jawaban).lower(), "jawabannya layanan notebook dari Google"' }),
   }),
 
   'k1-m0-b4': A({
@@ -109,10 +106,8 @@ print("Rata-rata:", rata_rata(penjualan))
 print(pelanggan["nama"], "tinggal di", pelanggan["kota"])</code></pre>
 <p>Hanya bagian ini yang kamu perlukan untuk Kelas 1. Python lebih lengkap dibahas di Kelas 3.</p>`,
     ringkasan: ['Tipe dasar: int, float, str, bool.', 'List untuk data berurutan, dictionary untuk pasangan kunci dan nilai.', 'for mengulang langkah, def membungkus langkah menjadi fungsi.'],
-    tugas: '<p>Tulis fungsi <code>hari_di_atas(penjualan, batas)</code> yang mengembalikan banyaknya hari dengan penjualan lebih besar dari <code>batas</code>.</p>',
-    starter: 'def hari_di_atas(penjualan, batas):\n    jumlah = 0\n    # ulangi tiap nilai dan tambahkan 1 bila lebih besar dari batas\n    return jumlah\n\nprint(hari_di_atas([120, 95, 150, 80], 100))\n',
-    solution: 'def hari_di_atas(penjualan, batas):\n    jumlah = 0\n    for nilai in penjualan:\n        if nilai > batas:\n            jumlah += 1\n    return jumlah\n\nprint(hari_di_atas([120, 95, 150, 80], 100))\n',
-    test: 'assert hari_di_atas([120, 95, 150, 80], 100) == 2\nassert hari_di_atas([10, 20], 50) == 0\nassert hari_di_atas([100, 101], 100) == 1',
+    tugas: '<p>Lengkapi dua baris yang masih bernilai 0: isi <code>total</code> dengan <code>sum(penjualan)</code> dan <code>rata</code> dengan <code>total / len(penjualan)</code>. Jalankan, lalu Periksa Jawaban.</p>',
+    ...EDIT({ awal: 'penjualan = [120, 95, 150, 80]\ntotal = 0      # ganti dengan sum(penjualan)\nrata = 0       # ganti dengan total / len(penjualan)\nprint("Total:", total)\nprint("Rata-rata:", rata)', akhir: 'penjualan = [120, 95, 150, 80]\ntotal = sum(penjualan)\nrata = total / len(penjualan)\nprint("Total:", total)\nprint("Rata-rata:", rata)', cek: 'assert total == 445, "total belum benar"\nassert rata == 111.25, "rata-rata belum benar"' }),
   }),
 
   'k1-m0-b5': A({
@@ -140,10 +135,8 @@ df["omzet"] = df["terjual"] * df["harga"]   # kolom baru hasil perhitungan
 print(df)</code></pre>
 <p>Perhatikan bahwa perkalian <code>df["terjual"] * df["harga"]</code> berlaku untuk semua baris sekaligus. Inilah yang membuat pandas cepat dan ringkas.</p>`,
     ringkasan: ['DataFrame adalah tabel berkolom bernama, satu kolom disebut Series.', 'head, shape, dan pemilihan kolom adalah langkah pertama mengenal data.', 'Operasi pada kolom berlaku untuk semua baris sekaligus.'],
-    tugas: '<p>Tulis fungsi <code>produk_omzet_terbesar(df)</code> yang menambah kolom <code>omzet</code> (terjual dikali harga) lalu mengembalikan nama produk dengan omzet terbesar.</p>',
-    starter: 'import pandas as pd\n\ndef produk_omzet_terbesar(df):\n    # hitung kolom omzet, lalu cari baris dengan omzet terbesar\n    return ""\n\ndf = pd.DataFrame({"produk": ["Kopi", "Teh", "Roti"], "terjual": [30, 45, 20], "harga": [25000, 15000, 18000]})\nprint(produk_omzet_terbesar(df))\n',
-    solution: 'import pandas as pd\n\ndef produk_omzet_terbesar(df):\n    df = df.copy()\n    df["omzet"] = df["terjual"] * df["harga"]\n    return df.loc[df["omzet"].idxmax(), "produk"]\n\ndf = pd.DataFrame({"produk": ["Kopi", "Teh", "Roti"], "terjual": [30, 45, 20], "harga": [25000, 15000, 18000]})\nprint(produk_omzet_terbesar(df))\n',
-    test: 'import pandas as pd\nassert produk_omzet_terbesar(pd.DataFrame({"produk": ["Kopi", "Teh", "Roti"], "terjual": [30, 45, 20], "harga": [25000, 15000, 18000]})) == "Kopi"\nassert produk_omzet_terbesar(pd.DataFrame({"produk": ["A", "B"], "terjual": [1, 10], "harga": [100, 100]})) == "B"',
+    tugas: '<p>Jalankan kode untuk melihat tabel beserta kolom <code>omzet</code>. Produk apa yang omzetnya paling besar? Isi <code>jawaban</code> dengan nama produknya.</p>',
+    ...JAWAB({ kode: 'import pandas as pd\ndf = pd.DataFrame({"produk": ["Kopi", "Teh", "Roti"], "terjual": [30, 45, 20], "harga": [25000, 15000, 18000]})\ndf["omzet"] = df["terjual"] * df["harga"]\nprint(df)', isian: '"Kopi"', cek: 'assert str(jawaban).strip().lower() == "kopi", "bandingkan angka di kolom omzet"' }),
   }),
 
   'k1-m0-b6': A({
@@ -168,23 +161,9 @@ print("Baris dan kolom:", toko.shape)
 print("Omzet total:", toko["omzet"].sum())
 print(toko["kota"].value_counts())</code></pre>`,
     ringkasan: ['Dataset kelas berisi transaksi toko kopi di tiga kota.', 'Kamus data menjelaskan arti dan tipe setiap kolom.', 'Data yang sama bisa menjawab banyak pertanyaan bisnis.'],
-    tugas: `<p>Dataset <code>toko</code> sudah disiapkan di editor. Tulis fungsi <code>jumlah_transaksi(df, kota)</code> yang mengembalikan banyaknya transaksi di kota tertentu.</p>`,
-    starter: `${DATA_PY.toko}
-
-def jumlah_transaksi(df, kota):
-    # saring baris dengan df["kota"] == kota, lalu hitung barisnya
-    return 0
-
-print(jumlah_transaksi(toko, "Jakarta"))
-`,
-    solution: `${DATA_PY.toko}
-
-def jumlah_transaksi(df, kota):
-    return int((df["kota"] == kota).sum())
-
-print(jumlah_transaksi(toko, "Jakarta"))
-`,
-    test: 'assert jumlah_transaksi(toko, "Jakarta") == 5\nassert jumlah_transaksi(toko, "Bandung") == 4\nassert jumlah_transaksi(toko, "Medan") == 0',
+    tugas: '<p>Jalankan kode untuk menghitung banyaknya transaksi per kota. Berapa transaksi yang terjadi di <b>Jakarta</b>? Isi <code>jawaban</code> dengan angkanya.</p>',
+    ...JAWAB({ kode: `${DATA_PY.toko}
+print(toko["kota"].value_counts())`, isian: '5', cek: 'assert jawaban == 5, "lihat angka di samping Jakarta"' }),
   }),
 
   'k1-m0-b7': A({
@@ -205,10 +184,8 @@ progres = {"Modul 0": True, "Modul 1": True, "Modul 2": False}
 selesai = sum(progres.values())
 print(f"Progres: {selesai}/{len(progres)} modul")</code></pre>`,
     ringkasan: ['Belajar rutin dalam porsi kecil lebih efektif daripada sekaligus.', 'Praktik aktif dan mengingat kembali memperkuat pemahaman.', 'Target harus terukur dan dipantau.'],
-    tugas: '<p>Tulis fungsi <code>persen_progres(progres)</code> yang menerima dictionary <code>{nama_modul: True/False}</code> dan mengembalikan persentase modul selesai sebagai bilangan bulat (dibulatkan dengan <code>round</code>). Dictionary kosong menghasilkan 0.</p>',
-    starter: 'def persen_progres(progres):\n    return -1\n\nprint(persen_progres({"Modul 0": True, "Modul 1": False}))\n',
-    solution: 'def persen_progres(progres):\n    if not progres:\n        return 0\n    return round(100 * sum(progres.values()) / len(progres))\n\nprint(persen_progres({"Modul 0": True, "Modul 1": False}))\n',
-    test: 'assert persen_progres({"Modul 0": True, "Modul 1": False}) == 50\nassert persen_progres({"a": True, "b": True, "c": False}) == 67\nassert persen_progres({}) == 0',
+    tugas: '<p>Ubah <code>jam_per_minggu</code> menjadi waktu belajar yang realistis untukmu (angka 1 sampai 40), lalu jalankan untuk melihat perkiraan minggu yang dibutuhkan kelas ini.</p>',
+    ...EDIT({ awal: 'import math\njam_kelas = 11\njam_per_minggu = 0      # ganti dengan jam belajarmu per minggu\nminggu = math.ceil(jam_kelas / jam_per_minggu)\nprint("Perkiraan selesai dalam", minggu, "minggu")', akhir: 'import math\njam_kelas = 11\njam_per_minggu = 5\nminggu = math.ceil(jam_kelas / jam_per_minggu)\nprint("Perkiraan selesai dalam", minggu, "minggu")', cek: 'assert 1 <= jam_per_minggu <= 40, "isi angka 1 sampai 40"\nassert minggu == math.ceil(11 / jam_per_minggu)' }),
   }),
 
   'k1-m0-b8': A({
@@ -228,9 +205,7 @@ print(f"Progres: {selesai}/{len(progres)} modul")</code></pre>`,
 
 print(samarkan_telepon("081234567890"))</code></pre>`,
     ringkasan: ['data.go.id, BPS, Kaggle, dan UCI adalah sumber data terbuka yang umum.', 'Bertanya dengan menyertakan kode dan pesan error mempercepat bantuan.', 'Hormati lisensi, lindungi data pribadi, dan jujur dengan hasil.'],
-    tugas: '<p>Tulis fungsi <code>samarkan_email(email)</code> yang menyisakan huruf pertama nama pengguna dan seluruh domain, sisanya diganti tiga bintang. Contoh <code>"ani.putri@mail.com"</code> menjadi <code>"a***@mail.com"</code>.</p>',
-    starter: 'def samarkan_email(email):\n    return email\n\nprint(samarkan_email("ani.putri@mail.com"))\n',
-    solution: 'def samarkan_email(email):\n    nama, domain = email.split("@")\n    return nama[0] + "***@" + domain\n\nprint(samarkan_email("ani.putri@mail.com"))\n',
-    test: 'assert samarkan_email("ani.putri@mail.com") == "a***@mail.com"\nassert samarkan_email("budi@kantor.co.id") == "b***@kantor.co.id"',
+    tugas: '<p>Jalankan kode untuk melihat kolom-kolom sebuah tabel pelanggan. Kolom mana saja yang termasuk <b>data pribadi</b> yang harus dilindungi? Isi <code>jawaban</code> dengan list nama kolomnya, misalnya <code>jawaban = ["kolom1", "kolom2"]</code>.</p>',
+    ...JAWAB({ kode: 'kolom = ["nama", "nomor_hp", "kota", "total_belanja", "jumlah_transaksi"]\nprint(kolom)', isian: '["nama", "nomor_hp"]', cek: 'assert set(jawaban) == {"nama", "nomor_hp"}, "data pribadi adalah yang bisa mengenali orangnya"' }),
   }),
 });

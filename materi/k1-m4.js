@@ -17,10 +17,8 @@ Object.assign(window.MATERI, {
 for fungsi, alat in stack_awal.items():
     print(f"{fungsi:7}: {alat}")</code></pre>`,
     ringkasan: ['Setiap tahap proyek punya alat yang umum dipakai.', 'SQL, Python (pandas), satu alat visualisasi, dan Git adalah bekal awal yang cukup.', 'Alat adalah sarana; pemilihan mengikuti kebutuhan tahap dan tim.'],
-    tugas: '<p>Tulis fungsi <code>tahap_alat(alat)</code> yang mengembalikan <code>"penyimpanan"</code> untuk <code>"PostgreSQL"</code> atau <code>"BigQuery"</code>, <code>"pemodelan"</code> untuk <code>"scikit-learn"</code>, <code>"visualisasi"</code> untuk <code>"Tableau"</code> atau <code>"Matplotlib"</code>, <code>"versi"</code> untuk <code>"Git"</code>. Lainnya <code>"lainnya"</code>.</p>',
-    starter: 'def tahap_alat(alat):\n    return ""\n\nprint(tahap_alat("Git"))\n',
-    solution: 'def tahap_alat(alat):\n    peta = {"PostgreSQL": "penyimpanan", "BigQuery": "penyimpanan", "scikit-learn": "pemodelan",\n            "Tableau": "visualisasi", "Matplotlib": "visualisasi", "Git": "versi"}\n    return peta.get(alat, "lainnya")\n\nprint(tahap_alat("Git"))\n',
-    test: 'assert tahap_alat("Git") == "versi" and tahap_alat("BigQuery") == "penyimpanan"\nassert tahap_alat("Matplotlib") == "visualisasi" and tahap_alat("Excel") == "lainnya"',
+    tugas: '<p>Alat apa yang dipakai untuk mencatat riwayat perubahan kode dan berkolaborasi? Isi <code>jawaban</code> dengan nama alatnya.</p>',
+    ...JAWAB({ isian: '"Git"', cek: 'assert str(jawaban).strip().lower() in ("git", "github", "git dan github"), "alat pengelola versi"' }),
   }),
 
   'k1-m4-b2': A({
@@ -41,28 +39,20 @@ toko.to_sql("toko", con, index=False)
 print(con.execute("SELECT kota, SUM(omzet) FROM toko GROUP BY kota ORDER BY kota").fetchall())
 print(toko.groupby("kota")["omzet"].sum())</code></pre>`,
     ringkasan: ['Spreadsheet untuk data kecil, SQL untuk mengambil dan mengagregasi di basis data.', 'Python paling serbaguna, R kuat di statistik.', 'Satu pertanyaan bisa dijawab dengan beberapa alat; pilih yang paling efisien.'],
-    tugas: '<p>Tulis fungsi <code>omzet_sql(df, kota)</code> yang memasukkan df ke SQLite di memori lalu mengembalikan total omzet kota tersebut dengan query SQL berparameter (<code>?</code>). Kota tanpa transaksi menghasilkan 0.</p>',
-    starter: `import sqlite3
+    tugas: '<p>Kode menjalankan SQL untuk menghitung omzet satu kota. Ubah nilai <code>kota</code> dari <code>"Bandung"</code> menjadi <code>"Surabaya"</code>, jalankan, lalu Periksa Jawaban.</p>',
+    ...EDIT({ awal: `import sqlite3
 ${DATA_PY.toko}
-
-def omzet_sql(df, kota):
-    return -1
-
-print(omzet_sql(toko, "Bandung"))
-`,
-    solution: `import sqlite3
+con = sqlite3.connect(":memory:")
+toko.to_sql("toko", con, index=False)
+kota = "Bandung"      # ubah menjadi "Surabaya"
+hasil = con.execute("SELECT SUM(omzet) FROM toko WHERE kota = ?", (kota,)).fetchone()[0]
+print("Omzet", kota, ":", hasil)`, akhir: `import sqlite3
 ${DATA_PY.toko}
-
-def omzet_sql(df, kota):
-    con = sqlite3.connect(":memory:")
-    df.to_sql("toko", con, index=False)
-    hasil = con.execute("SELECT COALESCE(SUM(omzet), 0) FROM toko WHERE kota = ?", (kota,)).fetchone()[0]
-    con.close()
-    return int(hasil)
-
-print(omzet_sql(toko, "Bandung"))
-`,
-    test: 'assert omzet_sql(toko, "Bandung") == 215000\nassert omzet_sql(toko, "Jakarta") == 359000\nassert omzet_sql(toko, "Medan") == 0',
+con = sqlite3.connect(":memory:")
+toko.to_sql("toko", con, index=False)
+kota = "Surabaya"
+hasil = con.execute("SELECT SUM(omzet) FROM toko WHERE kota = ?", (kota,)).fetchone()[0]
+print("Omzet", kota, ":", hasil)`, cek: 'assert kota == "Surabaya", "ubah kota menjadi Surabaya"\nassert hasil == 212000' }),
   }),
 
   'k1-m4-b3': A({
@@ -85,10 +75,8 @@ jenis = [c["cell_type"] for c in nb["cells"]]
 print(jenis)
 print(json.dumps(nb)[:60], "...")</code></pre>`,
     ringkasan: ['Notebook menggabungkan kode, hasil, dan penjelasan dalam satu dokumen.', 'Kernel menyimpan variabel; urutan menjalankan sel memengaruhi hasil.', 'Restart & Run All sebelum membagikan notebook.'],
-    tugas: '<p>Tulis fungsi <code>hitung_sel(nb)</code> yang mengembalikan dictionary <code>{"code": n, "markdown": m}</code> dari notebook berbentuk dictionary seperti contoh.</p>',
-    starter: 'def hitung_sel(nb):\n    return {"code": 0, "markdown": 0}\n\nprint(hitung_sel({"cells": [{"cell_type": "code"}]}))\n',
-    solution: 'def hitung_sel(nb):\n    hasil = {"code": 0, "markdown": 0}\n    for sel in nb["cells"]:\n        if sel["cell_type"] in hasil:\n            hasil[sel["cell_type"]] += 1\n    return hasil\n\nprint(hitung_sel({"cells": [{"cell_type": "code"}]}))\n',
-    test: 'nb = {"cells": [{"cell_type": "markdown"}, {"cell_type": "code"}, {"cell_type": "code"}]}\nassert hitung_sel(nb) == {"code": 2, "markdown": 1}\nassert hitung_sel({"cells": [{"cell_type": "code"}]}) == {"code": 1, "markdown": 0}',
+    tugas: '<p>Pada Jupyter dan Google Colab, tombol keyboard apa yang menjalankan satu sel? Isi <code>jawaban</code>, misalnya <code>"Ctrl + S"</code>.</p>',
+    ...JAWAB({ isian: '"Shift + Enter"', cek: 'assert str(jawaban).lower().replace(" ", "") == "shift+enter", "kombinasi Shift dengan Enter"' }),
   }),
 
   'k1-m4-b4': A({
@@ -116,10 +104,8 @@ fig, ax = plt.subplots()                     # Matplotlib
 ax.scatter(toko["jumlah"], toko["omzet"])
 plt.close(fig)</code></pre>`,
     ringkasan: ['NumPy untuk array angka, pandas untuk tabel.', 'Matplotlib dan Seaborn untuk grafik.', 'scikit-learn untuk machine learning.'],
-    tugas: '<p>Tulis fungsi <code>rata_rata_numpy(nilai)</code> yang memakai NumPy untuk mengembalikan tuple <code>(rata-rata, maksimum)</code> dari list angka, rata-rata dibulatkan 2 desimal dan keduanya bertipe float.</p>',
-    starter: 'import numpy as np\n\ndef rata_rata_numpy(nilai):\n    return (0.0, 0.0)\n\nprint(rata_rata_numpy([1, 2, 4]))\n',
-    solution: 'import numpy as np\n\ndef rata_rata_numpy(nilai):\n    arr = np.array(nilai, dtype=float)\n    return (round(float(arr.mean()), 2), float(arr.max()))\n\nprint(rata_rata_numpy([1, 2, 4]))\n',
-    test: 'assert rata_rata_numpy([1, 2, 4]) == (2.33, 4.0)\nassert rata_rata_numpy([10, 10]) == (10.0, 10.0)',
+    tugas: '<p>Library Python apa yang dipakai untuk machine learning (model, praproses, evaluasi)? Isi <code>jawaban</code> dengan namanya.</p>',
+    ...JAWAB({ isian: '"scikit-learn"', cek: 'assert str(jawaban).strip().lower().replace(" ", "") in ("scikit-learn", "sklearn", "scikitlearn"), "namanya diawali scikit"' }),
   }),
 
   'k1-m4-b5': A({
@@ -149,29 +135,20 @@ for baris in con.execute(query):
     print(baris)</code></pre>
 <p>SQL dibahas lengkap di Kelas 2. Di sini cukup kenali bahwa query ini mengambil, menyaring, mengelompokkan, dan mengurutkan data dalam satu perintah.</p>`,
     ringkasan: ['Basis data relasional menyimpan data di tabel yang dihubungkan dengan kunci.', 'SQL memakai pola SELECT, FROM, WHERE, GROUP BY, ORDER BY, LIMIT.', 'Agregasi di basis data efisien untuk data besar.'],
-    tugas: '<p>Tulis fungsi <code>top_kota(df, n)</code> yang memakai SQL (SQLite di memori) untuk mengembalikan list nama <code>n</code> kota dengan omzet terbesar, urut dari terbesar.</p>',
-    starter: `import sqlite3
+    tugas: '<p>Kueri SQL di editor menghitung total omzet Jakarta. Ubah <code>\'Jakarta\'</code> di dalam teks kueri menjadi <code>\'Bandung\'</code>, jalankan, lalu Periksa Jawaban.</p>',
+    ...EDIT({ awal: `import sqlite3
 ${DATA_PY.toko}
-
-def top_kota(df, n):
-    return []
-
-print(top_kota(toko, 2))
-`,
-    solution: `import sqlite3
+con = sqlite3.connect(":memory:")
+toko.to_sql("toko", con, index=False)
+query = "SELECT SUM(omzet) FROM toko WHERE kota = 'Jakarta'"
+hasil = con.execute(query).fetchone()[0]
+print(hasil)`, akhir: `import sqlite3
 ${DATA_PY.toko}
-
-def top_kota(df, n):
-    con = sqlite3.connect(":memory:")
-    df.to_sql("toko", con, index=False)
-    q = "SELECT kota FROM toko GROUP BY kota ORDER BY SUM(omzet) DESC LIMIT ?"
-    hasil = [r[0] for r in con.execute(q, (n,))]
-    con.close()
-    return hasil
-
-print(top_kota(toko, 2))
-`,
-    test: 'assert top_kota(toko, 2) == ["Jakarta", "Bandung"]\nassert top_kota(toko, 1) == ["Jakarta"]',
+con = sqlite3.connect(":memory:")
+toko.to_sql("toko", con, index=False)
+query = "SELECT SUM(omzet) FROM toko WHERE kota = 'Bandung'"
+hasil = con.execute(query).fetchone()[0]
+print(hasil)`, cek: 'assert "Bandung" in query, "ganti kota di kueri"\nassert hasil == 215000' }),
   }),
 
   'k1-m4-b6': A({
@@ -197,10 +174,8 @@ data/raw/
 __pycache__/"""
 print(gitignore.splitlines())</code></pre>`,
     ringkasan: ['Git mencatat riwayat perubahan; GitHub menyimpannya online untuk kolaborasi.', 'Commit, branch, push, dan pull request adalah alur kerja dasar.', 'Jangan commit rahasia, data besar, atau data pribadi.'],
-    tugas: '<p>Tulis fungsi <code>diabaikan(nama_file, aturan)</code> yang mengembalikan <code>True</code> bila nama file cocok dengan salah satu aturan .gitignore sederhana: aturan berakhiran <code>/</code> cocok bila nama file diawali aturan itu, aturan diawali <code>*</code> cocok bila nama file diakhiri sisa aturan, selain itu harus sama persis.</p>',
-    starter: 'def diabaikan(nama_file, aturan):\n    return False\n\nprint(diabaikan(".env", [".env", "*.csv"]))\n',
-    solution: 'def diabaikan(nama_file, aturan):\n    for a in aturan:\n        if a.endswith("/") and nama_file.startswith(a):\n            return True\n        if a.startswith("*") and nama_file.endswith(a[1:]):\n            return True\n        if nama_file == a:\n            return True\n    return False\n\nprint(diabaikan(".env", [".env", "*.csv"]))\n',
-    test: 'a = [".env", "*.csv", "data/raw/"]\nassert diabaikan(".env", a) and diabaikan("toko.csv", a) and diabaikan("data/raw/x.json", a)\nassert not diabaikan("analisis.ipynb", a)',
+    tugas: '<p>List <code>gitignore</code> berisi berkas yang tidak boleh di-commit. Tambahkan <code>".env"</code> (berkas berisi kunci rahasia) ke dalam list, jalankan, lalu Periksa Jawaban.</p>',
+    ...EDIT({ awal: 'gitignore = ["data/raw/", "*.csv", "__pycache__/"]      # tambahkan ".env"\nfor aturan in gitignore:\n    print(aturan)', akhir: 'gitignore = ["data/raw/", "*.csv", "__pycache__/", ".env"]\nfor aturan in gitignore:\n    print(aturan)', cek: 'assert ".env" in gitignore, "tambahkan .env ke list"' }),
   }),
 
   'k1-m4-b7': A({
@@ -225,10 +200,8 @@ for potongan in pd.read_csv("besar.csv", chunksize=20_000):   # baca 20 ribu bar
     total += potongan["omzet"].sum()
 print("Total:", total)</code></pre>`,
     ringkasan: ['Beralih ke alat big data bila data tidak muat di memori atau proses terlalu lama.', 'Spark, BigQuery, cloud storage, dan platform ML adalah alat umum.', 'Bawa komputasi ke data; tarik hasil ringkas saja.'],
-    tugas: '<p>Tulis fungsi <code>total_per_potongan(nilai, ukuran)</code> yang menjumlahkan list angka dengan memprosesnya per potongan berukuran <code>ukuran</code>, lalu mengembalikan tuple <code>(total, banyak_potongan)</code>.</p>',
-    starter: 'def total_per_potongan(nilai, ukuran):\n    return (0, 0)\n\nprint(total_per_potongan(list(range(10)), 3))\n',
-    solution: 'def total_per_potongan(nilai, ukuran):\n    total, n = 0, 0\n    for i in range(0, len(nilai), ukuran):\n        total += sum(nilai[i:i + ukuran])\n        n += 1\n    return (total, n)\n\nprint(total_per_potongan(list(range(10)), 3))\n',
-    test: 'assert total_per_potongan(list(range(10)), 3) == (45, 4)\nassert total_per_potongan([5, 5], 5) == (10, 1)\nassert total_per_potongan([], 3) == (0, 0)',
+    tugas: '<p>Ubah <code>ukuran</code> potongan menjadi <code>25_000</code>, jalankan, lalu isi <code>jawaban</code> dengan banyaknya potongan yang tercetak.</p>',
+    ...JAWAB({ kode: 'import pandas as pd\ndata = pd.DataFrame({"omzet": range(1, 100_001)})\ndata.to_csv("besar.csv", index=False)\nukuran = 20_000      # ubah menjadi 25_000\ntotal, potongan = 0, 0\nfor bagian in pd.read_csv("besar.csv", chunksize=ukuran):\n    total += bagian["omzet"].sum()\n    potongan += 1\nprint("Total:", total, "| potongan:", potongan)', isian: '4', ubah: ['ukuran = 20_000', 'ukuran = 25_000'], cek: 'assert ukuran == 25_000, "ubah ukuran menjadi 25_000"\nassert jawaban == potongan, "salin angka potongan yang tercetak"' }),
   }),
 
   'k1-m4-b8': UJI('Teknologi dan Perangkat Pendukung Data Science', [

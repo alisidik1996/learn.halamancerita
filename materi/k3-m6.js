@@ -18,10 +18,19 @@ print("hari suhu naik dari hari sebelumnya:", naik)
 selisih = [suhu[i] - suhu[i - 1] for i in range(1, len(suhu))]
 print(selisih)</code></pre>`,
     ringkasan: ['Array adalah deretan elemen berindeks 0 sampai n-1.', 'Di Python diwakili list atau array NumPy.', 'Telusuri per elemen atau dengan indeks bila butuh elemen tetangga.'],
-    tugas: '<p>Tulis fungsi <code>kenaikan_terbesar(data)</code> yang mengembalikan kenaikan terbesar dari satu elemen ke elemen berikutnya. Bila data kurang dari 2 elemen, kembalikan 0.</p>',
-    starter: 'def kenaikan_terbesar(data):\n    return 0\n\nprint(kenaikan_terbesar([30, 32, 31, 35, 29]))\n',
-    solution: 'def kenaikan_terbesar(data):\n    if len(data) < 2:\n        return 0\n    return max(data[i] - data[i - 1] for i in range(1, len(data)))\n\nprint(kenaikan_terbesar([30, 32, 31, 35, 29]))\n',
-    test: 'assert kenaikan_terbesar([30, 32, 31, 35, 29]) == 4\nassert kenaikan_terbesar([5]) == 0\nassert kenaikan_terbesar([5, 3, 1]) == -2',
+    tugas: '<p>Cari kenaikan terbesar dari satu hari ke hari berikutnya. Perulangan sudah menghitung <code>naik</code>. Tambahkan dua baris di dalam perulangan: <code>if naik &gt; terbesar:</code> lalu (lebih menjorok) <code>terbesar = naik</code>.</p>',
+    ...EDIT({ awal: `data = [100, 120, 115, 160, 150]
+terbesar = 0
+for i in range(1, len(data)):
+    naik = data[i] - data[i - 1]
+    # simpan naik ke terbesar bila lebih besar
+print("Kenaikan terbesar:", terbesar)`, akhir: `data = [100, 120, 115, 160, 150]
+terbesar = 0
+for i in range(1, len(data)):
+    naik = data[i] - data[i - 1]
+    if naik > terbesar:
+        terbesar = naik
+print("Kenaikan terbesar:", terbesar)`, cek: 'assert terbesar == 45, "kenaikan terbesar dari 115 ke 160 adalah 45"' }),
   }),
 
   'k3-m6-b2': A({
@@ -44,10 +53,14 @@ print([k.strip().title() for k in kata])
 pasangan = [(x, y) for x in [1, 2] for y in ["a", "b"]]
 print(pasangan)</code></pre>`,
     ringkasan: ['append, insert, pop, remove, dan del adalah operasi dasar.', 'List comprehension: [ekspresi for x in data if kondisi].', 'Comprehension bisa memuat if-else di ekspresi dan beberapa for.'],
-    tugas: '<p>Tulis fungsi <code>diskon_murah(harga, batas, persen)</code> yang mengembalikan list baru: harga di bawah batas didiskon sebesar persen (dibulatkan dengan <code>round</code>), harga lain tetap.</p>',
-    starter: 'def diskon_murah(harga, batas, persen):\n    return harga\n\nprint(diskon_murah([18000, 15000, 12000], 16000, 10))\n',
-    solution: 'def diskon_murah(harga, batas, persen):\n    return [round(h * (1 - persen / 100)) if h < batas else h for h in harga]\n\nprint(diskon_murah([18000, 15000, 12000], 16000, 10))\n',
-    test: 'assert diskon_murah([18000, 15000, 12000], 16000, 10) == [18000, 13500, 10800]\nassert diskon_murah([], 1, 50) == []',
+    tugas: '<p>Harga di bawah 10000 didiskon 10%. Ubah list comprehension menjadi <code>[h * 90 // 100 if h &lt; batas else h for h in harga]</code>.</p>',
+    ...EDIT({ awal: `harga = [8000, 15000, 9000, 25000]
+batas = 10000
+harga_baru = [h for h in harga]      # tambahkan diskon untuk harga di bawah batas
+print(harga_baru)`, akhir: `harga = [8000, 15000, 9000, 25000]
+batas = 10000
+harga_baru = [h * 90 // 100 if h < batas else h for h in harga]
+print(harga_baru)`, cek: 'assert harga_baru == [7200, 15000, 8100, 25000], "hanya 8000 dan 9000 yang didiskon"' }),
   }),
 
   'k3-m6-b3': A({
@@ -81,10 +94,24 @@ print(cari_linear([7, 3, 9], 9))
 print(cari_biner(data, 777_778))</code></pre>
 <p>Di Python, modul <code>bisect</code> menyediakan pencarian biner siap pakai.</p>`,
     ringkasan: ['Pencarian linear memeriksa satu per satu dan bekerja pada data apa pun.', 'Pencarian biner butuh data terurut dan membuang separuh data tiap langkah.', 'bisect menyediakan pencarian biner bawaan.'],
-    tugas: '<p>Tulis fungsi <code>cari_biner(data, target)</code> untuk list terurut yang mengembalikan indeks target atau <code>-1</code> bila tidak ada. Jangan memakai <code>index</code> atau <code>in</code>.</p>',
-    starter: 'def cari_biner(data, target):\n    return -1\n\nprint(cari_biner([1, 3, 5, 7, 9], 7))\n',
-    solution: 'def cari_biner(data, target):\n    kiri, kanan = 0, len(data) - 1\n    while kiri <= kanan:\n        tengah = (kiri + kanan) // 2\n        if data[tengah] == target:\n            return tengah\n        if data[tengah] < target:\n            kiri = tengah + 1\n        else:\n            kanan = tengah - 1\n    return -1\n\nprint(cari_biner([1, 3, 5, 7, 9], 7))\n',
-    test: 'assert cari_biner([1, 3, 5, 7, 9], 7) == 3 and cari_biner([1, 3, 5, 7, 9], 1) == 0\nassert cari_biner([1, 3, 5], 4) == -1 and cari_biner([], 1) == -1',
+    tugas: '<p>Jalankan pencarian biner yang mencetak setiap langkah. Berapa putaran yang dibutuhkan untuk menemukan 31? Isi <code>jawaban</code> dengan angkanya. Bandingkan: pencarian linear butuh 5 putaran.</p>',
+    ...JAWAB({ kode: `data = [3, 8, 12, 20, 31, 45, 60]
+target = 31
+kiri, kanan = 0, len(data) - 1
+indeks = -1
+langkah = 0
+while kiri <= kanan:
+    langkah = langkah + 1
+    tengah = (kiri + kanan) // 2
+    print("Putaran", langkah, "memeriksa indeks", tengah, "nilai", data[tengah])
+    if data[tengah] == target:
+        indeks = tengah
+        break
+    elif data[tengah] < target:
+        kiri = tengah + 1
+    else:
+        kanan = tengah - 1
+print("Ditemukan di indeks", indeks)`, isian: '3', cek: 'assert jawaban == langkah, "hitung baris Putaran yang tercetak"' }),
   }),
 
   'k3-m6-b4': A({
@@ -109,10 +136,14 @@ siswa = [{"nama": "Citra", "nilai": 90}, {"nama": "Ani", "nilai": 90}, {"nama": 
 for s in sorted(siswa, key=lambda s: (-s["nilai"], s["nama"])):
     print(s["nama"], s["nilai"])</code></pre>`,
     ringkasan: ['Selection sort memilih elemen terkecil untuk tiap posisi; sederhana tetapi lambat.', 'sorted dan sort memakai Timsort yang cepat.', 'key dengan tuple mengurutkan berdasarkan beberapa kriteria.'],
-    tugas: '<p>Tulis fungsi <code>peringkat(siswa)</code> yang menerima list dictionary <code>{"nama", "nilai"}</code> dan mengembalikan list nama diurutkan dari nilai tertinggi; bila nilai sama, urut abjad.</p>',
-    starter: 'def peringkat(siswa):\n    return [s["nama"] for s in siswa]\n\nprint(peringkat([{"nama": "Citra", "nilai": 90}, {"nama": "Ani", "nilai": 90}, {"nama": "Budi", "nilai": 75}]))\n',
-    solution: 'def peringkat(siswa):\n    return [s["nama"] for s in sorted(siswa, key=lambda s: (-s["nilai"], s["nama"]))]\n\nprint(peringkat([{"nama": "Citra", "nilai": 90}, {"nama": "Ani", "nilai": 90}, {"nama": "Budi", "nilai": 75}]))\n',
-    test: 'assert peringkat([{"nama": "Citra", "nilai": 90}, {"nama": "Ani", "nilai": 90}, {"nama": "Budi", "nilai": 75}]) == ["Ani", "Citra", "Budi"]',
+    tugas: '<p>Daftar <code>peringkat</code> harus dimulai dari nilai tertinggi. Tambahkan <code>reverse=True</code> ke dalam <code>sorted(...)</code>.</p>',
+    ...EDIT({ awal: `siswa = [{"nama": "Ani", "nilai": 82}, {"nama": "Budi", "nilai": 91}, {"nama": "Citra", "nilai": 77}]
+urut = sorted(siswa, key=lambda s: s["nilai"])     # tambahkan reverse=True
+peringkat = [s["nama"] for s in urut]
+print(peringkat)`, akhir: `siswa = [{"nama": "Ani", "nilai": 82}, {"nama": "Budi", "nilai": 91}, {"nama": "Citra", "nilai": 77}]
+urut = sorted(siswa, key=lambda s: s["nilai"], reverse=True)
+peringkat = [s["nama"] for s in urut]
+print(peringkat)`, cek: 'assert peringkat == ["Budi", "Ani", "Citra"], "urutan dari nilai tertinggi: Budi, Ani, Citra"' }),
   }),
 
   'k3-m6-b5': A({
@@ -134,10 +165,22 @@ print(harga[harga > 15000])
 print(np.round(harga * 1.1).astype(int))
 print(harga.dtype, harga.shape)</code></pre>`,
     ringkasan: ['Array NumPy bertipe seragam dan operasinya divektorisasi.', 'Operasi aritmetika berlaku untuk seluruh elemen tanpa loop.', 'Boolean mask arr[kondisi] menyaring elemen.'],
-    tugas: '<p>Tulis fungsi <code>omzet_di_atas(harga, jumlah, batas)</code> yang memakai NumPy untuk menghitung omzet per produk lalu mengembalikan total omzet produk yang omzetnya di atas batas, sebagai int.</p>',
-    starter: 'import numpy as np\n\ndef omzet_di_atas(harga, jumlah, batas):\n    return 0\n\nprint(omzet_di_atas([18000, 15000, 12000], [3, 5, 2], 30000))\n',
-    solution: 'import numpy as np\n\ndef omzet_di_atas(harga, jumlah, batas):\n    omzet = np.array(harga) * np.array(jumlah)\n    return int(omzet[omzet > batas].sum())\n\nprint(omzet_di_atas([18000, 15000, 12000], [3, 5, 2], 30000))\n',
-    test: 'assert omzet_di_atas([18000, 15000, 12000], [3, 5, 2], 30000) == 129000\nassert omzet_di_atas([1], [1], 5) == 0',
+    tugas: '<p>Dengan NumPy, omzet seluruh produk dihitung sekaligus tanpa perulangan. Ambil omzet di atas <code>batas</code>: ganti <code>None</code> dengan <code>omzet[omzet &gt; batas]</code>.</p>',
+    ...EDIT({ awal: `import numpy as np
+harga = np.array([18000, 15000, 20000, 12000])
+jumlah = np.array([10, 4, 6, 2])
+batas = 100000
+omzet = harga * jumlah
+print("Omzet:", omzet)
+di_atas = None          # saring dengan kondisi omzet > batas
+print("Di atas batas:", di_atas)`, akhir: `import numpy as np
+harga = np.array([18000, 15000, 20000, 12000])
+jumlah = np.array([10, 4, 6, 2])
+batas = 100000
+omzet = harga * jumlah
+print("Omzet:", omzet)
+di_atas = omzet[omzet > batas]
+print("Di atas batas:", di_atas)`, cek: 'assert di_atas is not None, "isi di_atas"\nassert list(di_atas) == [180000, 120000], "omzet di atas 100000 adalah 180000 dan 120000"' }),
   }),
 
   'k3-m6-b7': UJI('Array dan Pemrosesannya', [

@@ -22,10 +22,13 @@ Object.assign(window.MATERI, {
 <pre class="run"><code>print("Halo, Python!")
 print("Kelas ini punya", 14, "modul")</code></pre>`,
     ringkasan: ['Kelas ini mengajarkan Python dari sintaks dasar sampai library populer.', 'Urutannya: data, ekspresi, alur, struktur data, fungsi, OOP, gaya, pengujian, library.', 'Setiap artikel diakhiri latihan yang dinilai otomatis.'],
-    tugas: '<p>Tulis fungsi <code>sapa(nama)</code> yang mengembalikan teks <code>"Halo, NAMA!"</code>, misalnya <code>sapa("Ani")</code> menghasilkan <code>"Halo, Ani!"</code>.</p>',
-    starter: 'def sapa(nama):\n    return ""\n\nprint(sapa("Ani"))\n',
-    solution: 'def sapa(nama):\n    return "Halo, " + nama + "!"\n\nprint(sapa("Ani"))\n',
-    test: 'assert sapa("Ani") == "Halo, Ani!"\nassert sapa("Budi") == "Halo, Budi!"',
+    tugas: '<p>Program pertamamu: isi variabel <code>nama</code> dengan namamu (misalnya <code>"Ani"</code>), lalu tekan Jalankan untuk melihat sapaannya dan Periksa Jawaban untuk dinilai.</p>',
+    ...EDIT({ awal: `nama = ""          # isi dengan namamu, misalnya "Ani"
+sapaan = "Halo, " + nama + "!"
+print(sapaan)`, akhir: `nama = "Ani"
+sapaan = "Halo, " + nama + "!"
+print(sapaan)`, cek: `assert nama.strip() != "", "isi variabel nama dengan namamu"
+assert sapaan == "Halo, " + nama + "!", "jangan ubah baris sapaan"` }),
   }),
 
   'k3-m0-b2': A({
@@ -48,10 +51,13 @@ lambat = time.time() - t
 t = time.time(); total2 = sum(data); cepat = time.time() - t
 print(total == total2, "loop manual lebih lambat:", lambat > cepat)</code></pre>`,
     ringkasan: ['Python mudah dibaca, serbaguna, dan punya ekosistem data terlengkap.', 'Python murni lebih lambat, tetapi library seperti NumPy memakai kode C yang cepat.', 'Gunakan fungsi bawaan dan library daripada loop manual untuk data besar.'],
-    tugas: '<p>Tulis fungsi <code>total(data)</code> yang mengembalikan jumlah semua angka dalam list memakai fungsi bawaan <code>sum</code>.</p>',
-    starter: 'def total(data):\n    return 0\n\nprint(total([1, 2, 3]))\n',
-    solution: 'def total(data):\n    return sum(data)\n\nprint(total([1, 2, 3]))\n',
-    test: 'assert total([1, 2, 3]) == 6\nassert total([]) == 0\nassert total(list(range(101))) == 5050',
+    tugas: '<p>Python punya fungsi bawaan <code>sum</code> untuk menjumlahkan isi list. Ganti <code>0</code> pada baris <code>total</code> dengan <code>sum(penjualan)</code>.</p>',
+    ...EDIT({ awal: `penjualan = [120, 95, 150, 80]   # cangkir kopi terjual per hari
+total = 0                          # ganti 0 dengan sum(penjualan)
+print("Total cangkir:", total)`, akhir: `penjualan = [120, 95, 150, 80]   # cangkir kopi terjual per hari
+total = sum(penjualan)
+print("Total cangkir:", total)`, cek: `assert penjualan == [120, 95, 150, 80], "jangan ubah isi penjualan"
+assert total == 445, "total harus 445; pakai sum(penjualan)"` }),
   }),
 
   'k3-m0-b3': A({
@@ -71,10 +77,14 @@ a = dobel_print(5)     # menampilkan 10, tetapi a bernilai None
 b = dobel_return(5)    # b bernilai 10
 print("a =", a, "| b =", b)</code></pre>`,
     ringkasan: ['Jalankan untuk mencoba, Periksa Jawaban untuk dinilai dengan tes otomatis.', 'return mengembalikan nilai, print hanya menampilkan.', 'Fungsi tanpa return menghasilkan None.'],
-    tugas: '<p>Perbaiki fungsi <code>kuadrat(x)</code> agar <b>mengembalikan</b> x pangkat dua, bukan mencetaknya.</p>',
-    starter: 'def kuadrat(x):\n    print(x ** 2)\n\nprint(kuadrat(4))\n',
-    solution: 'def kuadrat(x):\n    return x ** 2\n\nprint(kuadrat(4))\n',
-    test: 'assert kuadrat(4) == 16\nassert kuadrat(-3) == 9',
+    tugas: '<p>Tekan Jalankan: total yang tercetak salah karena operatornya keliru. Perbaiki baris <code>total</code> agar harga <b>dikali</b> jumlah, jalankan lagi, lalu tekan Periksa Jawaban.</p>',
+    ...EDIT({ awal: `harga = 15000
+jumlah = 3
+total = harga + jumlah     # ada yang salah di baris ini
+print("Total:", total)`, akhir: `harga = 15000
+jumlah = 3
+total = harga * jumlah
+print("Total:", total)`, cek: 'assert total == 45000, "total harus 45000: harga dikali jumlah"' }),
   }),
 
   'k3-m0-b4': A({
@@ -93,10 +103,10 @@ python3 --version     # macOS/Linux</code></pre>
 print(sys.version_info.major, sys.version_info.minor)
 print("Python 3?", sys.version_info.major == 3)</code></pre>`,
     ringkasan: ['Unduh Python dari python.org dan centang Add to PATH di Windows.', 'Anaconda memasang Python beserta alat data science.', 'Periksa dengan python --version; gunakan Python 3.'],
-    tugas: '<p>Tulis fungsi <code>versi_cukup(mayor, minor)</code> yang mengembalikan <code>True</code> bila versi minimal 3.8.</p>',
-    starter: 'def versi_cukup(mayor, minor):\n    return False\n\nprint(versi_cukup(3, 11))\n',
-    solution: 'def versi_cukup(mayor, minor):\n    return (mayor, minor) >= (3, 8)\n\nprint(versi_cukup(3, 11))\n',
-    test: 'assert versi_cukup(3, 11) and versi_cukup(3, 8) and versi_cukup(4, 0)\nassert not versi_cukup(3, 7) and not versi_cukup(2, 7)',
+    tugas: '<p>Jalankan kode untuk melihat versi Python di editor ini. Isi <code>jawaban</code> dengan angka versi mayor (angka paling depan), misalnya <code>jawaban = 2</code>.</p>',
+    ...JAWAB({ kode: `import sys
+print("Versi lengkap:", sys.version)
+print("Mayor:", sys.version_info.major, "| Minor:", sys.version_info.minor)`, isian: '3', cek: 'assert jawaban == sys.version_info.major, "lihat angka setelah Mayor:"' }),
   }),
 
   'k3-m0-b5': A({
@@ -114,10 +124,8 @@ a, b = int(argumen[1]), int(argumen[2])
 print("Jumlah:", a + b)
 print("Argumen asli program ini:", sys.argv[:1])</code></pre>`,
     ringkasan: ['REPL untuk mencoba cepat, skrip untuk program utuh, notebook untuk eksplorasi.', 'Skrip dijalankan dengan python nama_file.py.', 'sys.argv berisi argumen yang diberikan dari terminal.'],
-    tugas: '<p>Tulis fungsi <code>jumlah_argumen(argv)</code> yang menerima list seperti <code>["hitung.py", "5", "7"]</code> dan mengembalikan jumlah semua argumen angka setelah nama file.</p>',
-    starter: 'def jumlah_argumen(argv):\n    return 0\n\nprint(jumlah_argumen(["hitung.py", "5", "7"]))\n',
-    solution: 'def jumlah_argumen(argv):\n    return sum(int(a) for a in argv[1:])\n\nprint(jumlah_argumen(["hitung.py", "5", "7"]))\n',
-    test: 'assert jumlah_argumen(["hitung.py", "5", "7"]) == 12\nassert jumlah_argumen(["x.py"]) == 0\nassert jumlah_argumen(["x.py", "1", "2", "3"]) == 6',
+    tugas: '<p>Cara menjalankan Python mana yang menyimpan kode, hasil, dan catatan dalam satu berkas <code>.ipynb</code>: <code>"interaktif"</code>, <code>"skrip"</code>, atau <code>"notebook"</code>? Isi <code>jawaban</code> dengan teksnya.</p>',
+    ...JAWAB({ isian: '"notebook"', cek: 'assert str(jawaban).strip().lower() == "notebook", "berkas .ipynb adalah Jupyter Notebook"' }),
   }),
 
   'k3-m0-b6': A({
@@ -142,10 +150,13 @@ requests"""
 for baris in teks.splitlines():
     print(baris.split("=="))</code></pre>`,
     ringkasan: ['pip memasang library dari PyPI.', 'requirements.txt mencatat versi library agar bisa dipasang ulang.', 'Virtual environment memisahkan library tiap proyek.'],
-    tugas: '<p>Tulis fungsi <code>baca_requirements(teks)</code> yang mengembalikan dictionary <code>{nama: versi}</code>. Baris tanpa <code>==</code> bernilai <code>None</code>, baris kosong dan komentar <code>#</code> diabaikan.</p>',
-    starter: 'def baca_requirements(teks):\n    return {}\n\nprint(baca_requirements("pandas==2.2.2\\nrequests"))\n',
-    solution: 'def baca_requirements(teks):\n    hasil = {}\n    for baris in teks.splitlines():\n        baris = baris.strip()\n        if not baris or baris.startswith("#"):\n            continue\n        if "==" in baris:\n            nama, versi = baris.split("==", 1)\n            hasil[nama] = versi\n        else:\n            hasil[baris] = None\n    return hasil\n\nprint(baca_requirements("pandas==2.2.2\\nrequests"))\n',
-    test: 'assert baca_requirements("pandas==2.2.2\\nrequests") == {"pandas": "2.2.2", "requests": None}\nassert baca_requirements("# data\\n\\nnumpy==1.26.4") == {"numpy": "1.26.4"}',
+    tugas: '<p>List <code>requirements</code> mewakili isi berkas <code>requirements.txt</code>. Tambahkan <code>"matplotlib==3.8.4"</code> ke dalam list (pisahkan dengan koma), lalu jalankan.</p>',
+    ...EDIT({ awal: `requirements = ["pandas==2.2.2", "numpy==1.26.4"]   # tambahkan "matplotlib==3.8.4"
+print("Isi requirements.txt:", requirements)
+print("Banyaknya paket:", len(requirements))`, akhir: `requirements = ["pandas==2.2.2", "numpy==1.26.4", "matplotlib==3.8.4"]
+print("Isi requirements.txt:", requirements)
+print("Banyaknya paket:", len(requirements))`, cek: `assert "matplotlib==3.8.4" in requirements, "tambahkan teks matplotlib==3.8.4 persis"
+assert len(requirements) == 3, "list harus berisi tiga paket"` }),
   }),
 
   'k3-m0-b7': A({
@@ -168,10 +179,12 @@ for baris in teks.splitlines():
     except ValueError as e:
         print("Gagal mengubah", repr(teks), "->", e)</code></pre>`,
     ringkasan: ['Baca traceback dari bawah: jenis error, pesan, lalu lokasinya.', 'Kenali SyntaxError, NameError, TypeError, ValueError, IndexError, KeyError.', 'try-except menangani error yang memang bisa terjadi.'],
-    tugas: '<p>Tulis fungsi <code>ke_angka(teks)</code> yang mengembalikan <code>int(teks)</code>, atau <code>None</code> bila teks tidak bisa diubah menjadi angka.</p>',
-    starter: 'def ke_angka(teks):\n    return int(teks)\n\nprint(ke_angka("42"))\n',
-    solution: 'def ke_angka(teks):\n    try:\n        return int(teks)\n    except ValueError:\n        return None\n\nprint(ke_angka("42"))\n',
-    test: 'assert ke_angka("42") == 42\nassert ke_angka("abc") is None\nassert ke_angka("-7") == -7',
+    tugas: '<p>Jalankan kode dan baca baris terakhir traceback: <code>TypeError</code> muncul karena teks dijumlahkan dengan angka. Perbaiki baris <code>tahun_depan</code> menjadi <code>int(umur) + 1</code>.</p>',
+    ...EDIT({ awal: `umur = "25"              # umur dibaca sebagai teks
+tahun_depan = umur + 1
+print("Tahun depan:", tahun_depan)`, akhir: `umur = "25"              # umur dibaca sebagai teks
+tahun_depan = int(umur) + 1
+print("Tahun depan:", tahun_depan)`, cek: 'assert tahun_depan == 26, "ubah umur menjadi angka dengan int(umur)"' }),
   }),
 
   'k3-m0-b8': A({
@@ -199,9 +212,18 @@ print(total_belanja([30000, 50000, 40000]))
 print(total_belanja([20000, 15000]))</code></pre>
 <p>Tiga struktur dasar semua algoritma: <b>urutan</b> (langkah berurutan), <b>percabangan</b> (jika ... maka), dan <b>perulangan</b> (ulangi untuk setiap ...).</p>`,
     ringkasan: ['Algoritma adalah langkah jelas dari masukan ke keluaran.', 'Tulis pseudocode sebelum kode.', 'Struktur dasar: urutan, percabangan, perulangan.'],
-    tugas: '<p>Tulis fungsi <code>ongkir(berat_kg)</code>: berat sampai 1 kg ongkos 10000, setiap kg berikutnya (dibulatkan ke atas) tambah 5000. Contoh 2.3 kg menghasilkan 20000.</p>',
-    starter: 'import math\n\ndef ongkir(berat_kg):\n    return 10000\n\nprint(ongkir(2.3))\n',
-    solution: 'import math\n\ndef ongkir(berat_kg):\n    if berat_kg <= 1:\n        return 10000\n    return 10000 + 5000 * math.ceil(berat_kg - 1)\n\nprint(ongkir(2.3))\n',
-    test: 'assert ongkir(0.5) == 10000 and ongkir(1) == 10000\nassert ongkir(2.3) == 20000 and ongkir(3) == 20000',
+    tugas: '<p>Ongkos kirim dipecah menjadi langkah: 1 kg pertama 10000, setiap kg berikutnya 5000. Langkah 1 dan 2 sudah ada. Lengkapi langkah 3: ganti <code>0</code> dengan <code>sisa_kg * 5000</code>.</p>',
+    ...EDIT({ awal: `berat_kg = 3
+ongkos_awal = 10000            # langkah 1: biaya 1 kg pertama
+sisa_kg = berat_kg - 1         # langkah 2: berat setelah 1 kg pertama
+ongkos_tambahan = 0            # langkah 3: ganti 0 dengan sisa_kg * 5000
+total = ongkos_awal + ongkos_tambahan
+print("Ongkir:", total)`, akhir: `berat_kg = 3
+ongkos_awal = 10000            # langkah 1: biaya 1 kg pertama
+sisa_kg = berat_kg - 1         # langkah 2: berat setelah 1 kg pertama
+ongkos_tambahan = sisa_kg * 5000
+total = ongkos_awal + ongkos_tambahan
+print("Ongkir:", total)`, cek: `assert berat_kg == 3, "jangan ubah berat_kg"
+assert total == 20000, "ongkir 3 kg harus 20000"` }),
   }),
 });

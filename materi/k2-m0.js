@@ -90,10 +90,8 @@ df = pd.read_sql("SELECT * FROM produk WHERE harga > 16000", con)
 print(df)</code></pre>
 <p>Pola ini sering dipakai data scientist: agregasi berat di SQL, lalu hasil ringkasnya dianalisis dengan pandas.</p>`,
     ringkasan: ['DBeaver, MySQL Workbench, dan pgAdmin adalah SQL client yang umum.', 'SQLite cukup satu file dan cocok untuk belajar.', 'pandas.read_sql memuat hasil kueri menjadi DataFrame.'],
-    tugas: '<p>Tulis fungsi <code>harga_rata(daftar)</code> yang memasukkan list tuple <code>(nama, harga)</code> ke tabel SQLite di memori, lalu mengembalikan rata-rata harga hasil <code>SELECT AVG(harga)</code>.</p>',
-    starter: 'import sqlite3\n\ndef harga_rata(daftar):\n    return 0\n\nprint(harga_rata([("Kopi", 18000), ("Teh", 15000)]))\n',
-    solution: 'import sqlite3\n\ndef harga_rata(daftar):\n    con = sqlite3.connect(":memory:")\n    con.execute("CREATE TABLE produk (nama TEXT, harga INTEGER)")\n    con.executemany("INSERT INTO produk VALUES (?, ?)", daftar)\n    hasil = con.execute("SELECT AVG(harga) FROM produk").fetchone()[0]\n    con.close()\n    return hasil\n\nprint(harga_rata([("Kopi", 18000), ("Teh", 15000)]))\n',
-    test: 'assert harga_rata([("Kopi", 18000), ("Teh", 15000)]) == 16500\nassert harga_rata([("A", 10)]) == 10',
+    tugas: '<p>Kueri di editor masih menampilkan harga setiap produk. Ubah <code>harga</code> menjadi <code>AVG(harga)</code> agar hasilnya satu angka: rata-rata harga semua produk.</p>',
+    ...SQL_LAB('SELECT AVG(harga) FROM produk', { mulai: 'SELECT harga FROM produk' }),
   }),
 
   'k2-m0-b6': A({
@@ -162,9 +160,22 @@ aman = con.execute("SELECT * FROM pelanggan WHERE nama = ?", (jahat,)).fetchall(
 print("Disambung:", bocor)
 print("Berparameter:", aman)</code></pre>`,
     ringkasan: ['SQL injection terjadi bila kueri disusun dengan menyambung teks masukan.', 'Kueri berparameter mengirim nilai terpisah dari perintah.', 'Tambahkan hak akses minimum dan validasi masukan.'],
-    tugas: '<p>Tulis fungsi <code>cari_pelanggan(con, nama)</code> yang mengembalikan list email pelanggan dengan nama tertentu memakai kueri berparameter <code>?</code>. Masukan jahat harus menghasilkan list kosong.</p>',
-    starter: 'import sqlite3\n\ndef cari_pelanggan(con, nama):\n    q = "SELECT email FROM pelanggan WHERE nama = \'" + nama + "\'"\n    return [r[0] for r in con.execute(q)]\n\ncon = sqlite3.connect(":memory:")\ncon.execute("CREATE TABLE pelanggan (nama TEXT, email TEXT)")\ncon.executemany("INSERT INTO pelanggan VALUES (?, ?)", [("Ani", "ani@mail.com"), ("Budi", "budi@mail.com")])\nprint(cari_pelanggan(con, "Ani"))\n',
-    solution: 'import sqlite3\n\ndef cari_pelanggan(con, nama):\n    return [r[0] for r in con.execute("SELECT email FROM pelanggan WHERE nama = ?", (nama,))]\n\ncon = sqlite3.connect(":memory:")\ncon.execute("CREATE TABLE pelanggan (nama TEXT, email TEXT)")\ncon.executemany("INSERT INTO pelanggan VALUES (?, ?)", [("Ani", "ani@mail.com"), ("Budi", "budi@mail.com")])\nprint(cari_pelanggan(con, "Ani"))\n',
-    test: 'import sqlite3\nc = sqlite3.connect(":memory:")\nc.execute("CREATE TABLE pelanggan (nama TEXT, email TEXT)")\nc.executemany("INSERT INTO pelanggan VALUES (?, ?)", [("Ani", "ani@mail.com"), ("Budi", "budi@mail.com")])\nassert cari_pelanggan(c, "Ani") == ["ani@mail.com"]\nassert cari_pelanggan(c, "\' OR \'1\'=\'1") == []',
+    tugas: '<p>Kode di editor menyusun kueri dengan menyambung teks, sehingga masukan jahat <code>nama</code> berhasil membuka semua email. Ganti baris <code>hasil = ...</code> menjadi kueri berparameter: <code>db.execute("SELECT email FROM pelanggan WHERE nama = ?", (nama,))</code>. Jangan ubah isi <code>nama</code>. Hasil yang benar adalah list kosong.</p>',
+    ...EDIT({ awal: `import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE pelanggan (nama TEXT, email TEXT)")
+db.executemany("INSERT INTO pelanggan VALUES (?, ?)", [("Ani", "ani@mail.com"), ("Budi", "budi@mail.com")])
+
+nama = "' OR '1'='1"   # masukan jahat dari formulir
+hasil = db.execute("SELECT email FROM pelanggan WHERE nama = '" + nama + "'").fetchall()
+print(hasil)`, akhir: `import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE pelanggan (nama TEXT, email TEXT)")
+db.executemany("INSERT INTO pelanggan VALUES (?, ?)", [("Ani", "ani@mail.com"), ("Budi", "budi@mail.com")])
+
+nama = "' OR '1'='1"   # masukan jahat dari formulir
+hasil = db.execute("SELECT email FROM pelanggan WHERE nama = ?", (nama,)).fetchall()
+print(hasil)`, cek: `assert nama == "' OR '1'='1", "jangan ubah isi nama; ubah cara kuerinya"
+assert hasil == [], "masukan jahat masih membuka data; pakai tanda ? dan (nama,)"` }),
   }),
 });

@@ -17,10 +17,8 @@ Object.assign(window.MATERI, {
 terlemah = sorted(skor, key=lambda k: (skor[k], k))[:2]
 print("Ulangi dulu:", terlemah)</code></pre>`,
     ringkasan: ['Kelas 1 membangun fondasi: data, siklus data science, analisis, tools, ML, dan karier.', 'Nilai kesiapanmu per topik dan ulangi yang terlemah.', 'Kelas berikutnya: SQL untuk mengambil dan mengolah data dari basis data.'],
-    tugas: '<p>Tulis fungsi <code>perlu_diulang(skor, batas)</code> yang mengembalikan list topik dengan skor di bawah <code>batas</code>, diurutkan dari skor terendah (bila sama, urut abjad).</p>',
-    starter: 'def perlu_diulang(skor, batas):\n    return []\n\nprint(perlu_diulang({"EDA": 3, "pandas": 2, "SQL": 5}, 4))\n',
-    solution: 'def perlu_diulang(skor, batas):\n    kurang = [k for k, v in skor.items() if v < batas]\n    return sorted(kurang, key=lambda k: (skor[k], k))\n\nprint(perlu_diulang({"EDA": 3, "pandas": 2, "SQL": 5}, 4))\n',
-    test: 'assert perlu_diulang({"EDA": 3, "pandas": 2, "SQL": 5}, 4) == ["pandas", "EDA"]\nassert perlu_diulang({"b": 1, "a": 1}, 2) == ["a", "b"]\nassert perlu_diulang({"x": 5}, 3) == []',
+    tugas: '<p>Isi skor pemahamanmu sendiri (1 sampai 5) untuk setiap topik di dictionary <code>skor</code>, jalankan, dan lihat topik yang perlu diulang.</p>',
+    ...EDIT({ awal: 'skor = {"jenis data": 0, "siklus hidup": 0, "EDA": 0, "pandas": 0, "machine learning": 0}      # ganti setiap 0 dengan 1-5\nterlemah = sorted(skor, key=lambda k: (skor[k], k))[:2]\nprint("Ulangi dulu:", terlemah)', akhir: 'skor = {"jenis data": 4, "siklus hidup": 5, "EDA": 3, "pandas": 2, "machine learning": 3}\nterlemah = sorted(skor, key=lambda k: (skor[k], k))[:2]\nprint("Ulangi dulu:", terlemah)', cek: 'assert all(1 <= v <= 5 for v in skor.values()), "isi setiap skor dengan angka 1 sampai 5"' }),
   }),
 
   'k1-m7-b2': UJI('Penutup Kelas Belajar Dasar Data Science', [

@@ -18,10 +18,14 @@ if rata >= 80:
     print("Rata-rata:", rata)
 print("Selesai")                    # di luar blok, selalu dijalankan</code></pre>`,
     ringkasan: ['Python menjalankan pernyataan dari atas ke bawah tanpa titik koma.', 'Blok ditandai titik dua dan indentasi 4 spasi.', 'Komentar diawali # dan menjelaskan alasan.'],
-    tugas: '<p>Kode di editor gagal karena indentasi. Perbaiki fungsi <code>status(nilai)</code> agar mengembalikan <code>"lulus"</code> bila nilai minimal 70 dan <code>"belum"</code> bila kurang.</p>',
-    starter: 'def status(nilai):\n    if nilai >= 70:\n    return "lulus"\n    return "belum"\n',
-    solution: 'def status(nilai):\n    if nilai >= 70:\n        return "lulus"\n    return "belum"\n\nprint(status(80))\n',
-    test: 'assert status(80) == "lulus" and status(70) == "lulus" and status(69) == "belum"',
+    tugas: '<p>Jalankan kode: muncul <code>IndentationError</code> karena satu baris menjorok tanpa alasan. Hapus spasi di depan baris <code>status = ...</code>, lalu jalankan lagi.</p>',
+    ...EDIT({ awal: `# Menentukan status kelulusan
+nilai = 80
+ status = "lulus"     # baris ini menjorok, padahal tidak berada di dalam blok
+print(nilai, status)`, akhir: `# Menentukan status kelulusan
+nilai = 80
+status = "lulus"
+print(nilai, status)`, cek: 'assert status == "lulus", "hapus spasi di depan baris status"' }),
   }),
 
   'k3-m1-b2': A({
@@ -46,10 +50,14 @@ a, b = 1, 2                  # penugasan ganda
 a, b = b, a                  # menukar nilai
 print(a, b)</code></pre>`,
     ringkasan: ['= menugaskan nilai ke nama variabel.', 'Nama: huruf, angka, garis bawah, tidak diawali angka, peka huruf besar-kecil.', 'Gunakan snake_case untuk variabel dan HURUF_BESAR untuk konstanta.'],
-    tugas: '<p>Tulis fungsi <code>tukar(a, b)</code> yang mengembalikan tuple <code>(b, a)</code> memakai penugasan ganda.</p>',
-    starter: 'def tukar(a, b):\n    return (a, b)\n\nprint(tukar(1, 2))\n',
-    solution: 'def tukar(a, b):\n    a, b = b, a\n    return (a, b)\n\nprint(tukar(1, 2))\n',
-    test: 'assert tukar(1, 2) == (2, 1)\nassert tukar("x", "y") == ("y", "x")',
+    tugas: '<p>Tukar isi <code>a</code> dan <code>b</code> dalam satu baris memakai penugasan ganda: tulis <code>a, b = b, a</code> di tempat komentar.</p>',
+    ...EDIT({ awal: `a = "kopi"
+b = "teh"
+# tulis baris penukar di sini
+print("a =", a, "| b =", b)`, akhir: `a = "kopi"
+b = "teh"
+a, b = b, a
+print("a =", a, "| b =", b)`, cek: 'assert a == "teh" and b == "kopi", "a harus berisi teh dan b berisi kopi"' }),
   }),
 
   'k3-m1-b3': A({
@@ -67,10 +75,12 @@ print(a, b)</code></pre>`,
     print(repr(nilai), "->", type(nilai).__name__)
 print(0.1 + 0.2, round(0.1 + 0.2, 2) == 0.3)</code></pre>`,
     ringkasan: ['Tipe dasar: int, float, str, bool, None.', 'type() dan isinstance() memeriksa tipe.', 'Float punya galat pembulatan; bandingkan dengan round atau math.isclose.'],
-    tugas: '<p>Tulis fungsi <code>nama_tipe(x)</code> yang mengembalikan nama tipe dalam bahasa Indonesia: <code>"bulat"</code> untuk int, <code>"desimal"</code> untuk float, <code>"teks"</code> untuk str, <code>"logika"</code> untuk bool, <code>"kosong"</code> untuk None. Ingat: bool adalah turunan int, jadi periksa bool lebih dulu.</p>',
-    starter: 'def nama_tipe(x):\n    return ""\n\nprint(nama_tipe(5))\n',
-    solution: 'def nama_tipe(x):\n    if x is None:\n        return "kosong"\n    if isinstance(x, bool):\n        return "logika"\n    if isinstance(x, int):\n        return "bulat"\n    if isinstance(x, float):\n        return "desimal"\n    if isinstance(x, str):\n        return "teks"\n    return "lain"\n\nprint(nama_tipe(5))\n',
-    test: 'assert nama_tipe(5) == "bulat" and nama_tipe(2.5) == "desimal" and nama_tipe("a") == "teks"\nassert nama_tipe(True) == "logika" and nama_tipe(None) == "kosong"',
+    tugas: '<p>Jalankan kode untuk melihat tipe setiap variabel. Apa tipe data <code>harga</code>? Isi <code>jawaban</code> dengan nama tipenya sebagai teks, misalnya <code>"str"</code>.</p>',
+    ...JAWAB({ kode: `nama = "Kopi Susu"
+harga = 18000.0
+stok = 50
+tersedia = True
+print(type(nama), type(harga), type(stok), type(tersedia))`, isian: '"float"', cek: 'assert str(jawaban).strip() == "float", "18000.0 punya titik desimal"' }),
   }),
 
   'k3-m1-b4': A({
@@ -88,10 +98,14 @@ print(int(teks_umur) + 1)   # berhitung: 26
 print(int(3.9), round(3.9), float("1e3"))
 print(bool(0), bool(""), bool("0"))</code></pre>`,
     ringkasan: ['int, float, str, bool mengubah tipe nilai.', 'int() memotong desimal; round() membulatkan.', 'input() dan data dari file selalu berupa teks, jadi perlu dikonversi.'],
-    tugas: '<p>Tulis fungsi <code>umur_tahun_depan(teks_umur)</code> yang menerima umur berupa teks (boleh dengan spasi di kiri-kanan) dan mengembalikan umur tahun depan sebagai int.</p>',
-    starter: 'def umur_tahun_depan(teks_umur):\n    return teks_umur + "1"\n\nprint(umur_tahun_depan(" 25 "))\n',
-    solution: 'def umur_tahun_depan(teks_umur):\n    return int(teks_umur.strip()) + 1\n\nprint(umur_tahun_depan(" 25 "))\n',
-    test: 'assert umur_tahun_depan(" 25 ") == 26\nassert umur_tahun_depan("0") == 1',
+    tugas: '<p><code>input()</code> selalu menghasilkan teks, kadang dengan spasi. Ubah baris <code>umur</code> menjadi <code>int(teks_umur.strip())</code> agar bisa dijumlahkan.</p>',
+    ...EDIT({ awal: `teks_umur = " 25 "          # anggap ini hasil input()
+umur = teks_umur             # ubah menjadi int(teks_umur.strip())
+tahun_depan = umur + 1
+print("Tahun depan umurmu", tahun_depan)`, akhir: `teks_umur = " 25 "          # anggap ini hasil input()
+umur = int(teks_umur.strip())
+tahun_depan = umur + 1
+print("Tahun depan umurmu", tahun_depan)`, cek: 'assert umur == 25 and tahun_depan == 26, "ubah teks_umur menjadi angka dengan int(...strip())"' }),
   }),
 
   'k3-m1-b5': A({
@@ -114,10 +128,14 @@ saldo -= 25000
 saldo *= 1.05
 print(round(saldo))</code></pre>`,
     ringkasan: ['/ selalu menghasilkan float, // membagi bulat, % memberi sisa.', '** adalah pangkat.', 'Penugasan gabungan seperti += menyingkat pembaruan nilai.'],
-    tugas: '<p>Tulis fungsi <code>ke_jam_menit(menit)</code> yang mengembalikan tuple <code>(jam, sisa_menit)</code>, misalnya 135 menjadi <code>(2, 15)</code>.</p>',
-    starter: 'def ke_jam_menit(menit):\n    return (0, 0)\n\nprint(ke_jam_menit(135))\n',
-    solution: 'def ke_jam_menit(menit):\n    return (menit // 60, menit % 60)\n\nprint(ke_jam_menit(135))\n',
-    test: 'assert ke_jam_menit(135) == (2, 15)\nassert ke_jam_menit(59) == (0, 59)\nassert ke_jam_menit(120) == (2, 0)',
+    tugas: '<p>Ubah 135 menit menjadi jam dan sisa menit. Ganti <code>0</code> pada <code>jam</code> dengan <code>menit // 60</code> dan pada <code>sisa</code> dengan <code>menit % 60</code>.</p>',
+    ...EDIT({ awal: `menit = 135
+jam = 0          # ganti 0 dengan menit // 60
+sisa = 0         # ganti 0 dengan menit % 60
+print(jam, "jam", sisa, "menit")`, akhir: `menit = 135
+jam = menit // 60
+sisa = menit % 60
+print(jam, "jam", sisa, "menit")`, cek: 'assert menit == 135, "jangan ubah menit"\nassert (jam, sisa) == (2, 15), "135 menit = 2 jam 15 menit"' }),
   }),
 
   'k3-m1-b6': A({
@@ -143,10 +161,14 @@ print(bersih, nama, domain)
 print(nama.replace(".", " ").title())
 print(len(bersih), bersih.endswith(".com"))</code></pre>`,
     ringkasan: ['Indeks dimulai dari 0; slicing s[awal:akhir] tidak menyertakan akhir.', 'strip, lower, replace, split, join adalah method string paling sering.', 'String immutable; method menghasilkan string baru.'],
-    tugas: '<p>Tulis fungsi <code>inisial(nama_lengkap)</code> yang mengembalikan huruf pertama setiap kata dalam huruf besar, misalnya <code>"ani putri wijaya"</code> menjadi <code>"APW"</code>.</p>',
-    starter: 'def inisial(nama_lengkap):\n    return ""\n\nprint(inisial("ani putri wijaya"))\n',
-    solution: 'def inisial(nama_lengkap):\n    return "".join(kata[0].upper() for kata in nama_lengkap.split())\n\nprint(inisial("ani putri wijaya"))\n',
-    test: 'assert inisial("ani putri wijaya") == "APW"\nassert inisial("  Budi  Santoso ") == "BS"',
+    tugas: '<p>Buat inisial dari nama lengkap. Ganti <code>""</code> pada baris <code>inisial</code> dengan <code>kata[0][0].upper() + kata[1][0].upper()</code>.</p>',
+    ...EDIT({ awal: `nama_lengkap = "ani wijaya"
+kata = nama_lengkap.split()      # ["ani", "wijaya"]
+inisial = ""                     # ambil huruf pertama tiap kata, jadikan huruf besar
+print(inisial)`, akhir: `nama_lengkap = "ani wijaya"
+kata = nama_lengkap.split()      # ["ani", "wijaya"]
+inisial = kata[0][0].upper() + kata[1][0].upper()
+print(inisial)`, cek: 'assert inisial == "AW", "inisial ani wijaya adalah AW"' }),
   }),
 
   'k3-m1-b7': A({
@@ -170,22 +192,44 @@ print(f"Rata-rata: {total / 3:.2f}")
 rupiah = f"Rp{total:,}".replace(",", ".")
 print(rupiah)</code></pre>`,
     ringkasan: ['print menerima sep dan end untuk mengatur pemisah dan akhiran.', 'f-string menyisipkan ekspresi dalam {} dan memformatnya.', 'Format umum: .2f, pemisah ribuan, persen, dan perataan.'],
-    tugas: '<p>Tulis fungsi <code>format_rupiah(angka)</code> yang mengembalikan teks seperti <code>"Rp1.250.000"</code> (titik sebagai pemisah ribuan).</p>',
-    starter: 'def format_rupiah(angka):\n    return str(angka)\n\nprint(format_rupiah(1250000))\n',
-    solution: 'def format_rupiah(angka):\n    return f"Rp{angka:,}".replace(",", ".")\n\nprint(format_rupiah(1250000))\n',
-    test: 'assert format_rupiah(1250000) == "Rp1.250.000"\nassert format_rupiah(500) == "Rp500"',
+    tugas: '<p>Ganti <code>""</code> pada baris <code>label</code> dengan f-string <code>f"{produk}: Rp{harga}"</code> agar tercetak <code>Kopi Susu: Rp18000</code>.</p>',
+    ...EDIT({ awal: `produk = "Kopi Susu"
+harga = 18000
+label = ""            # tulis f-string di sini
+print(label)`, akhir: `produk = "Kopi Susu"
+harga = 18000
+label = f"{produk}: Rp{harga}"
+print(label)`, cek: 'assert label == "Kopi Susu: Rp18000", "hasil harus persis Kopi Susu: Rp18000"' }),
   }),
 
   'k3-m1-b8': K({
     judul: 'Kuis Coding: Menghitung Struk Belanja',
     ringkas: 'Gabungkan variabel, operator aritmetika, dan f-string untuk membuat struk belanja.',
-    tugas: '<p>Tulis fungsi <code>struk(harga, jumlah, pajak)</code>. Hitung <code>subtotal = harga * jumlah</code>, <code>nilai_pajak = round(subtotal * pajak)</code>, dan <code>total = subtotal + nilai_pajak</code>. Kembalikan string dengan format persis:</p><pre><code>Subtotal: Rp{subtotal}, Pajak: Rp{nilai_pajak}, Total: Rp{total}</code></pre><p>Angka ditulis dengan titik sebagai pemisah ribuan.</p>',
-    contoh: '<pre><code>struk(25000, 3, 0.11)\n# "Subtotal: Rp75.000, Pajak: Rp8.250, Total: Rp83.250"</code></pre>',
-    kriteria: ['Fungsi bernama struk dengan tiga parameter.', 'Pajak dibulatkan dengan round sebelum dijumlahkan.', 'Format teks dan pemisah ribuan persis seperti contoh.'],
-    penjelasan: '<p>Hitung tiga angka terpisah, lalu buat fungsi kecil <code>rp</code> yang memformat angka dengan <code>f"{x:,}"</code> dan mengganti koma dengan titik. Memecah masalah menjadi fungsi kecil membuat kode mudah diperiksa.</p>',
-    starter: 'def struk(harga, jumlah, pajak):\n    return ""\n\nprint(struk(25000, 3, 0.11))\n',
-    solution: 'def rp(x):\n    return f"Rp{x:,}".replace(",", ".")\n\ndef struk(harga, jumlah, pajak):\n    subtotal = harga * jumlah\n    nilai_pajak = round(subtotal * pajak)\n    total = subtotal + nilai_pajak\n    return f"Subtotal: {rp(subtotal)}, Pajak: {rp(nilai_pajak)}, Total: {rp(total)}"\n\nprint(struk(25000, 3, 0.11))\n',
-    test: 'assert struk(25000, 3, 0.11) == "Subtotal: Rp75.000, Pajak: Rp8.250, Total: Rp83.250"\nassert struk(1000, 1, 0) == "Subtotal: Rp1.000, Pajak: Rp0, Total: Rp1.000"',
+    tugas: '<p>Lengkapi tiga perhitungan struk belanja dari variabel yang sudah disediakan: <code>subtotal = harga * jumlah</code>, <code>nilai_pajak = round(subtotal * pajak)</code>, dan <code>total = subtotal + nilai_pajak</code>. Lalu buat <code>struk</code> dengan f-string berformat persis:</p><pre><code>Subtotal: Rp{subtotal}, Pajak: Rp{nilai_pajak}, Total: Rp{total}</code></pre>',
+    contoh: '<pre><code>harga = 25000, jumlah = 3, pajak = 0.11\n# struk: "Subtotal: Rp75000, Pajak: Rp8250, Total: Rp83250"</code></pre>',
+    kriteria: ['Nilai harga, jumlah, dan pajak tidak diubah.', 'Pajak dibulatkan dengan round sebelum dijumlahkan.', 'Teks struk persis seperti format soal.'],
+    penjelasan: '<p>Hitung tiga angka secara berurutan karena setiap baris memakai hasil baris sebelumnya. Setelah itu susun teks dengan f-string; nama variabel di dalam kurung kurawal diganti nilainya.</p>',
+    ...EDIT({ awal: `harga = 25000
+jumlah = 3
+pajak = 0.11
+
+subtotal = 0        # harga dikali jumlah
+nilai_pajak = 0     # subtotal dikali pajak, dibulatkan dengan round
+total = 0           # subtotal ditambah nilai_pajak
+struk = ""          # f-string sesuai format soal
+print(struk)`, akhir: `harga = 25000
+jumlah = 3
+pajak = 0.11
+
+subtotal = harga * jumlah
+nilai_pajak = round(subtotal * pajak)
+total = subtotal + nilai_pajak
+struk = f"Subtotal: Rp{subtotal}, Pajak: Rp{nilai_pajak}, Total: Rp{total}"
+print(struk)`, cek: `assert (harga, jumlah, pajak) == (25000, 3, 0.11), "jangan ubah harga, jumlah, dan pajak"
+assert subtotal == 75000, "subtotal = harga * jumlah"
+assert nilai_pajak == 8250, "nilai_pajak = round(subtotal * pajak)"
+assert total == 83250, "total = subtotal + nilai_pajak"
+assert struk == "Subtotal: Rp75000, Pajak: Rp8250, Total: Rp83250", "periksa lagi format teks struk"` }),
   }),
 
   'k3-m1-b9': UJI('Berkenalan dengan Python', [

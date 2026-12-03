@@ -14,10 +14,16 @@ Object.assign(window.MATERI, {
 <p>Sebagian buku memasukkan SELECT ke DML. Yang penting: bedakan perintah yang mengubah <b>struktur</b> (DDL) dan yang mengubah <b>isi</b> (DML), karena dampak kesalahannya berbeda. <code>DROP TABLE</code> menghapus tabel beserta seluruh isinya.</p>
 ${SQLRUN(["CREATE TABLE promo (kode TEXT, diskon INTEGER)", "INSERT INTO promo VALUES ('HEMAT10', 10)", 'SELECT * FROM promo'])}`,
     ringkasan: ['DDL mengatur struktur, DML mengubah isi, DQL mengambil data.', 'DCL mengatur hak akses, TCL mengatur transaksi.', 'Kesalahan DDL seperti DROP TABLE berdampak paling besar.'],
-    tugas: '<p>Tulis fungsi <code>kategori_sql(perintah)</code> yang mengembalikan kategori (<code>"DDL"</code>, <code>"DML"</code>, <code>"DQL"</code>, <code>"DCL"</code>, <code>"TCL"</code>) berdasarkan kata pertama perintah, tanpa memandang huruf besar-kecil. Lainnya <code>None</code>.</p>',
-    starter: 'def kategori_sql(perintah):\n    return None\n\nprint(kategori_sql("SELECT * FROM produk"))\n',
-    solution: 'def kategori_sql(perintah):\n    kata = perintah.strip().split()[0].upper()\n    peta = {"CREATE": "DDL", "ALTER": "DDL", "DROP": "DDL", "TRUNCATE": "DDL",\n            "INSERT": "DML", "UPDATE": "DML", "DELETE": "DML", "SELECT": "DQL",\n            "GRANT": "DCL", "REVOKE": "DCL", "BEGIN": "TCL", "COMMIT": "TCL", "ROLLBACK": "TCL", "SAVEPOINT": "TCL"}\n    return peta.get(kata)\n\nprint(kategori_sql("SELECT * FROM produk"))\n',
-    test: 'assert kategori_sql("SELECT * FROM produk") == "DQL"\nassert kategori_sql("drop table x") == "DDL" and kategori_sql("UPDATE p SET a=1") == "DML"\nassert kategori_sql("GRANT SELECT ON p TO ani") == "DCL" and kategori_sql("COMMIT") == "TCL"\nassert kategori_sql("HELLO") is None',
+    tugas: '<p>Jalankan kode untuk melihat lima perintah SQL. Perintah nomor 4 (<code>GRANT</code>) termasuk kategori apa: <code>"DDL"</code>, <code>"DML"</code>, <code>"DQL"</code>, <code>"DCL"</code>, atau <code>"TCL"</code>? Isi <code>jawaban</code>.</p>',
+    ...JAWAB({ kode: `perintah = [
+    "CREATE TABLE produk (id INTEGER, nama TEXT)",
+    "INSERT INTO produk VALUES (1, 'Kopi Susu')",
+    "SELECT * FROM produk",
+    "GRANT SELECT ON produk TO ani",
+    "COMMIT",
+]
+for nomor, p in enumerate(perintah, start=1):
+    print(nomor, p)`, isian: '"DCL"', cek: 'assert str(jawaban).strip().upper() == "DCL", "GRANT dan REVOKE mengatur hak akses: Data Control Language"' }),
   }),
 
   'k2-m3-b2': A({
